@@ -191,11 +191,14 @@ impl DesktopAuthState {
                 Err(InstallError::BeforePending(e)) => Err(e.to_string()),
             },
             None => {
+                // Verrou memoire tenu durant la tombstone durable : finish_oauth
+                // verifie la generation sous ce meme verrou, donc une fin OAuth
+                // tardee ne peut pas resurrecter une session deja deconnectee.
+                let mut current = lock_unpoisoned(&self.memory);
                 let result = self.authority.logout();
-                // La memoire est videe dans tous les cas : echec de la tombstone
-                // ou magasin indisponible apres tombstone durable ne laissent
-                // pas l'ancienne session en memoire.
-                self.forget_memory();
+                *current = SessionMemory::empty();
+                self.session_generation.fetch_add(1, Ordering::Release);
+                drop(current);
                 result.map(|_| ()).map_err(|e| e.to_string())
             }
         }
@@ -2018,5 +2021,114 @@ mod tests {
         let _ = std::fs::rename(&root_bak, &root);
         set_test_session_path_override(None);
         let _ = fs::remove_dir_all(root);
+    }
+
+    // ── qualification t_9e9f93d3 (tests defensifs, copies isolees) ──
+    #[test]
+    fn qual_non_json_401_is_rejected_before_any_purge_and_keeps_session() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            let (mut c, _) = listener.accept().unwrap();
+            let mut b = [0u8; 1024];
+            let _ = c.read(&mut b);
+            let body = "<html>gateway denied</html>";
+            let response = format!(
+                "HTTP/1.1 401 Unauthorized\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            );
+            let mut written = 0;
+            while written < response.len() {
+                written += c
+                    .write(response.as_bytes()[written..].as_ref())
+                    .unwrap_or(0);
+            }
+            let _ = c.shutdown(std::net::Shutdown::Write);
+        });
+        let root = create_test_channel_dir("qual_401_nonjson");
+        set_test_session_path_override(Some(root.join("desktop-session.token")));
+        let state = DesktopAuthState::new();
+        let tok = "A".repeat(48);
+        assert!(state.set_token(Some(tok.clone())).is_ok());
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let res = rt.block_on(async {
+            let r = reqwest::Client::new()
+                .get(format!("http://127.0.0.1:{port}/api/x"))
+                .bearer_auth(&tok)
+                .send()
+                .await
+                .unwrap();
+            read_response_json(r, 4096).await
+        });
+        let err = res.unwrap_err();
+        println!("QUAL401 non-json -> {err}");
+        assert!(err.contains("HTTP 401"));
+        // fetch_api_json propage ce `?` avant la branche 401 : aucune purge.
+        assert_eq!(state.get_token().as_deref(), Some(tok.as_str()));
+        set_test_session_path_override(None);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn qual_stale_401_t1_after_t2_real_install_does_not_purge_t2() {
+        let root = create_test_channel_dir("qual_401_stale");
+        set_test_session_path_override(Some(root.join("desktop-session.token")));
+        let state = DesktopAuthState::new();
+        let (t1, t2) = ("1".repeat(48), "2".repeat(48));
+        state.set_token(Some(t1.clone())).unwrap();
+        state.set_token(Some(t2.clone())).unwrap();
+        state.clear_token_if_matches(&t1);
+        assert_eq!(state.authorized_token().as_deref(), Some(t2.as_str()));
+        assert_eq!(
+            state.authority.read_session().unwrap().token.as_deref(),
+            Some(t2.as_str())
+        );
+        // 401 pour le jeton courant : purge memoire + durable.
+        state.clear_token_if_matches(&t2);
+        assert!(state.get_token().is_none());
+        assert!(state.authority.read_session().unwrap().token.is_none());
+        set_test_session_path_override(None);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn qual_oauth_finish_vs_concurrent_logout_leaves_no_durable_ghost() {
+        let mut violations = 0;
+        let n = 400;
+        for i in 0..n {
+            let root = create_test_channel_dir(&format!("qual_oauth_race_{i}"));
+            set_test_session_path_override(Some(root.join("desktop-session.token")));
+            let state = DesktopAuthState::new();
+            set_test_session_path_override(None);
+            state.set_token(Some("0".repeat(48))).unwrap();
+            let gen = state.session_generation.load(Ordering::Acquire);
+            let late = "L".repeat(48);
+            let barrier = std::sync::Barrier::new(2);
+            std::thread::scope(|s| {
+                s.spawn(|| {
+                    barrier.wait();
+                    let _ = state.finish_oauth(late.clone(), gen);
+                });
+                s.spawn(|| {
+                    barrier.wait();
+                    let _ = state.set_token(None);
+                });
+            });
+            let mem = state.get_token();
+            let durable = state.authority.read_session().unwrap().token;
+            // Apres un logout qui a repondu, une session durable absente de la
+            // memoire serait resurrectee au redemarrage.
+            if durable.is_some() && durable != mem {
+                violations += 1;
+            }
+            let _ = fs::remove_dir_all(root);
+        }
+        println!("QUALRACE iterations={n} ghost_violations={violations}");
+        assert_eq!(violations, 0, "session OAuth tardive durable apres logout");
     }
 }

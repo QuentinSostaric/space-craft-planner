@@ -184,6 +184,7 @@ describe('Account synchronization', () => {
 
   it('unlocks account edits if the sign-out request fails', async () => {
     const signOut = deferred<void>();
+    const apiBase = await import('../services/apiBaseUrl');
     vi.mocked(authService.logoutAuthSession).mockImplementationOnce(() => signOut.promise);
     const { result } = await renderAccount();
     let logout!: Promise<void>;
@@ -192,9 +193,19 @@ describe('Account synchronization', () => {
       signOut.reject(new Error('Network unavailable'));
       await expect(logout).rejects.toThrow('Network unavailable');
     });
+    // La purge locale s'execute meme quand le signe-out reseau est rejete.
+    expect(apiBase.clearDesktopAuthSession).toHaveBeenCalledOnce();
     act(() => result.current.queueAccountStateUpdate((snapshot) => ({ ...snapshot, favoriteBlueprintIds: ['after-failure'] }), { flushAfterMs: 60_000 }));
     expect(result.current.account?.favoriteBlueprintIds).toEqual(['after-failure']);
     expect(result.current.pendingMutationCount).toBe(1);
+  });
+
+  it('QUAL AUTH-CLIENT-1: purges the local desktop session even when the network sign-out is rejected', async () => {
+    const apiBase = await import('../services/apiBaseUrl');
+    vi.mocked(authService.logoutAuthSession).mockRejectedValueOnce(new Error('Network unavailable'));
+    const { result } = await renderAccount();
+    await act(async () => { await result.current.logout().catch(() => undefined); });
+    expect(apiBase.clearDesktopAuthSession).toHaveBeenCalledOnce();
   });
 
   it('does not replace PTU data with the result of a delayed LIVE save', async () => {

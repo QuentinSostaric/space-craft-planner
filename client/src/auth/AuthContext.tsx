@@ -1310,17 +1310,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       sessionRefreshIdRef.current += 1;
       accountRefreshIdRef.current += 1;
-      await logoutAuthSession();
       try {
-        await clearDesktopAuthSession();
+        await logoutAuthSession();
       } finally {
-        activeMutationStorageKeyRef.current = null;
-        clearMutationStorage(mutationStorageKey, mutationLockKey);
-        pendingMutationsRef.current = [];
-        serverAccountRef.current = null;
-        setPendingMutations([]);
-        setServerAccount(null);
-        await refreshSession();
+        // Purge toujours localement : un rejet reseau du signe-out ne doit
+        // pas laisser de session desktop ni de file d'attente cote client.
+        try {
+          await clearDesktopAuthSession();
+        } finally {
+          activeMutationStorageKeyRef.current = null;
+          clearMutationStorage(mutationStorageKey, mutationLockKey);
+          pendingMutationsRef.current = [];
+          serverAccountRef.current = null;
+          setPendingMutations([]);
+          setServerAccount(null);
+          await refreshSession();
+        }
       }
     } finally {
       logoutInProgressRef.current = false;
