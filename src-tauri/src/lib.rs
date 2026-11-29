@@ -15,7 +15,7 @@ use walkdir::WalkDir;
 
 pub mod session_authority;
 use session_authority::{
-    AuthSource, Authority, CommitResult, InstallError, KeyringStore, SessionAuthority,
+    AuthSource, Authority, CommitResult, InstallError, KeyringStore, LogoutResult, SessionAuthority,
 };
 
 // L'ancien mecanisme de session texte clair (write_desktop_session_token,
@@ -164,7 +164,11 @@ impl DesktopAuthState {
         self.session_generation.fetch_add(1, Ordering::Release);
     }
 
-    fn set_token(&self, token: Option<String>) -> Result<(), String> {
+    /// `Some(value)` : installe la session et confirme l'ancrage durable (`Durable`).
+    /// `None` : deconnecte ; le resultat porte explicitement le signal de nettoyage
+    /// (`Durable` ou `DurableDeferred`) -- jamais une promesse de purge physique
+    /// ou de revocation serveur. La memoire est videe dans tous les cas.
+    fn set_token(&self, token: Option<String>) -> Result<LogoutResult, String> {
         match token {
             Some(value) => match self.authority.install_session(&value) {
                 Ok(outcome) => {
@@ -178,7 +182,7 @@ impl DesktopAuthState {
                         source: Some(source),
                     };
                     self.session_generation.fetch_add(1, Ordering::Release);
-                    Ok(())
+                    Ok(LogoutResult::Durable)
                 }
                 // `pending(g)` a ete ecrit (ou peut l'avoir ete) : la memoire
                 // est videe avant de propager l'erreur.
@@ -199,7 +203,7 @@ impl DesktopAuthState {
                 *current = SessionMemory::empty();
                 self.session_generation.fetch_add(1, Ordering::Release);
                 drop(current);
-                result.map(|_| ()).map_err(|e| e.to_string())
+                result.map_err(|e| e.to_string())
             }
         }
     }
@@ -242,6 +246,12 @@ impl DesktopAuthState {
                 Ok(())
             }
             Err(InstallError::AfterPending(e)) => {
+                // Le garde memoire est libere avant forget_memory : le Mutex
+                // n'est jamais repris alors qu'il est deja tenu, ce qui evite
+                // l'interblocage definitif sur l'erreur post-pending. La memoire
+                // est videe et la generation avance ; les appels suivants ne sont
+                // pas bloques.
+                drop(current);
                 self.forget_memory();
                 Err(e.to_string())
             }
@@ -880,11 +890,32 @@ async fn start_desktop_oauth(
     Ok(payload.payload)
 }
 
+#[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
+pub enum CleanupSignal {
+    Durable,
+    DurableDeferred,
+}
+
+/// Resultat non secret de la commande de deconnexion desktop : le client sait
+/// si le nettoyage est durablement consigne ou differe (magasin OS inaccessible).
+#[derive(Serialize)]
+pub struct ClearDesktopAuthSessionOutcome {
+    pub session_cleared: bool,
+    pub cleanup: CleanupSignal,
+}
+
 #[tauri::command]
 fn clear_desktop_auth_session(
     auth_state: tauri::State<'_, DesktopAuthState>,
-) -> Result<(), String> {
-    auth_state.set_token(None)
+) -> Result<ClearDesktopAuthSessionOutcome, String> {
+    let cleanup = match auth_state.set_token(None)? {
+        LogoutResult::Durable => CleanupSignal::Durable,
+        LogoutResult::DurableDeferred => CleanupSignal::DurableDeferred,
+    };
+    Ok(ClearDesktopAuthSessionOutcome {
+        session_cleared: true,
+        cleanup,
+    })
 }
 
 // ─── SC install path detection ────────────────────────────────────────────────

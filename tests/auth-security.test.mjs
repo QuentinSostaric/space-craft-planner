@@ -4,7 +4,7 @@ import { createHmac, createHash } from 'node:crypto';
 import {
   createSessionToken, createDesktopSessionToken, readSessionFromCookies,
   readSessionFromRequest, readOauthStateFromCookies, sanitizeReturnTo,
-  parseCookieHeader, createOauthStateCookie,
+  parseCookieHeader, createOauthStateCookie, revokeWebSessionCookie,
 } from '../shared/discordAuth.mjs';
 import { createCitizenIdStateCookie, readCitizenIdStateFromCookies, resolveCitizenIdAccountData } from '../shared/citizenIdAuth.mjs';
 import {
@@ -20,12 +20,12 @@ import {
 import { normalizeRsiLink } from '../shared/rsiLink.mjs';
 import {
   createDesktopOAuthState, consumeDesktopOAuthState, createDesktopExchangeCode,
-  consumeDesktopExchangeCode,
+  consumeDesktopExchangeCode, cleanupExpiredDesktopAuthArtifacts,
 } from '../shared/desktopAuth.mjs';
 import { buildOrganizationSharedBlueprints, buildOrganizationSharedResources, syncAndDecorateAccountOrganizations, syncCitizenIdAccountOrganizations } from '../shared/organizationService.mjs';
 import { createDefaultOrganizationRecord, getOrganizationObjectKey, getVerifiedOrganizationMemberSnapshot, upsertOrganizationMetadata } from '../shared/organizationStorage.mjs';
 import { createOrganizationCraftRequest } from '../shared/craftRequestService.mjs';
-import { handleRsiLinkRequest } from '../functions/_shared/auth.js';
+import { handleLogoutRequest, handleRsiLinkRequest } from '../functions/_shared/auth.js';
 import { onRequest as authMiddleware } from '../functions/api/auth/_middleware.js';
 
 const env = { AUTH_SESSION_SECRET: 'test-only-secret', AUTH_PUBLIC_ORIGIN: 'https://itemfab.space' };
@@ -348,4 +348,39 @@ test('Citizen iD concurrent callbacks redeem the code once and never clear an ex
     assert.ok(!String(invalid.headers.get('set-cookie')).includes('sc_craft_session='));
     assert.equal(exchanges, 1, 'Invalid browser state never contacts Citizen iD');
   } finally { globalThis.fetch = originalFetch; }
+});
+
+test('web logout revokes the signed session cookie server-side', async () => {
+  const { store } = bucketFixture();
+  const token = await createSessionToken(env, user, accountId);
+  const other = await createSessionToken(env, user, accountId, { sessionEpoch: 1 });
+  const cookie = `sc_craft_session=${token}`;
+  assert.equal((await readSessionFromCookies(cookie, env, store)).accountId, accountId);
+  const response = await handleLogoutRequest(
+    new Request('https://itemfab.space/api/auth/logout', { method: 'POST', headers: { Cookie: cookie } }),
+    { ...env, ACCOUNT_STORE: store },
+  );
+  assert.equal(response.status, 200);
+  assert.equal(await readSessionFromCookies(cookie, env, store), null);
+  assert.equal((await readSessionFromCookies(`sc_craft_session=${other}`, env, store)).accountId, accountId);
+  // Unsigned or absent cookies write nothing.
+  const writes = [];
+  const spy = { writeJson: async (key) => writes.push(key) };
+  assert.equal(await revokeWebSessionCookie(spy, 'sc_craft_session=forged.value', env), false);
+  assert.equal(await revokeWebSessionCookie(spy, '', env), false);
+  assert.deepEqual(writes, []);
+});
+
+test('OAuth-start cleanup is throttled and reads a bounded page per prefix', async () => {
+  const { store } = bucketFixture();
+  for (let i = 0; i < 60; i += 1) {
+    await store.writeJson(`auth/desktop/oauth-state/n${String(i).padStart(2, '0')}.json`, { expiresAt: 1 });
+  }
+  let reads = 0;
+  const counted = { ...store, readJson: async (key) => { reads += 1; return store.readJson(key); } };
+  const later = Date.now() + 3600000;
+  assert.equal(await cleanupExpiredDesktopAuthArtifacts(counted, later), 25);
+  assert.ok(reads <= 25 * 4, `reads=${reads}`);
+  assert.equal(await cleanupExpiredDesktopAuthArtifacts(counted, later + 1000), 0);
+  assert.equal(await cleanupExpiredDesktopAuthArtifacts(counted, later + 61000), 25);
 });

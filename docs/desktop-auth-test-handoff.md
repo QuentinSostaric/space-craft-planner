@@ -1,6 +1,6 @@
 # Desktop session persistence — manual test handoff
 
-This branch is for testing only. Do not merge or publish a release based on this handoff. The original frozen code is `185c0e1f225a3c33283a0f124f3e9b548ecdd9ac`; this branch also carries the subsequent dependency-fix commit `949738b02f2517fce792459d38de8ae7792b38b7`. Two other historical follow-up commits, `bd07e143` and `c5c3fa1`, are not included in this handoff. The historical full browser suite at the frozen revision did not pass; its results do not qualify this branch for release.
+This branch is for testing only. Do not merge or publish a release based on this handoff. The original frozen code is `185c0e1f225a3c33283a0f124f3e9b548ecdd9ac`; this branch also carries the subsequent dependency-fix commit `949738b02f2517fce792459d38de8ae7792b38b7` and the reconstructed Rust and web follow-up changes from `bd07e143` and `c5c3fa1` (new commit ID). The historical full browser suite at the frozen revision did not pass; its results do not qualify this branch for release.
 
 ## Prepare on native Windows and Linux
 

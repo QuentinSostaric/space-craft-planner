@@ -17,6 +17,7 @@ import {
   readOauthStateFromCookies,
   readSessionFromRequest,
   revokeDesktopSessionToken,
+  revokeWebSessionCookie,
   sanitizeReturnTo,
 } from '../../shared/discordAuth.mjs';
 import {
@@ -596,11 +597,13 @@ export async function handleDesktopExchangeRequest(request, env) {
 }
 
 export async function handleLogoutRequest(request, env) {
+  const accountStore = getAccountStore(request, env);
   await revokeDesktopSessionToken(
-    getAccountStore(request, env),
+    accountStore,
     request.headers.get('Authorization'),
     env,
   );
+  await revokeWebSessionCookie(accountStore, request.headers.get('cookie'), env);
   const headers = new Headers({
     'Cache-Control': 'no-store',
   });

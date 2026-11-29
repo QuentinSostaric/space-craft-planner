@@ -10,6 +10,7 @@ const SESSION_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 const DESKTOP_SESSION_MAX_AGE = 60 * 60 * 24 * 7;
 const OAUTH_STATE_COOKIE_MAX_AGE = 60 * 10;
 const DESKTOP_SESSION_PREFIX = 'auth/desktop/sessions/';
+const REVOKED_WEB_SESSION_PREFIX = 'auth/web/revoked-sessions/';
 
 const SESSION_VERSION = 2;
 const DEFAULT_RETURN_TO = '/';
@@ -498,6 +499,30 @@ export async function revokeDesktopSessionToken(store, authorizationHeader, env)
   return true;
 }
 
+// Web cookies are stateless HMAC tokens; logout records a denylist entry keyed
+// by the token hash so a copied cookie stops working before its 30-day expiry.
+async function getRevokedWebSessionKey(token) {
+  const digest = await getCrypto().subtle.digest('SHA-256', textEncoder.encode(String(token)));
+  return `${REVOKED_WEB_SESSION_PREFIX}${encodeBase64Url(new Uint8Array(digest))}.json`;
+}
+
+export async function revokeWebSessionCookie(store, cookieHeader, env) {
+  const sessionSecret = String(env?.AUTH_SESSION_SECRET ?? '').trim();
+  const token = parseCookieHeader(cookieHeader)[SESSION_COOKIE_NAME];
+  if (!store?.writeJson || !sessionSecret || !token) {
+    return false;
+  }
+
+  // Only signed, unexpired web tokens are recorded: junk cookies cause no write.
+  const payload = await decodeSignedPayload(token, sessionSecret);
+  if (!payload || payload.tokenType === 'desktop' || !Number.isFinite(payload.expiresAt) || payload.expiresAt <= Date.now()) {
+    return false;
+  }
+
+  await store.writeJson(await getRevokedWebSessionKey(token), { expiresAt: payload.expiresAt });
+  return true;
+}
+
 async function readSessionFromSignedValue(value, env, store = null) {
   const sessionSecret = String(env?.AUTH_SESSION_SECRET ?? '').trim();
   if (!sessionSecret) {
@@ -521,6 +546,17 @@ async function readSessionFromSignedValue(value, env, store = null) {
 
   if (!await isDesktopSessionActive(store, payload)) {
     return null;
+  }
+
+  // A failed denylist lookup must never authorize a logged-out web token.
+  if (store?.readJson && payload.tokenType !== 'desktop') {
+    try {
+      if (await store.readJson(await getRevokedWebSessionKey(value))) {
+        return null;
+      }
+    } catch {
+      return null;
+    }
   }
 
   const resolvedAccountId =

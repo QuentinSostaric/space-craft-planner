@@ -277,14 +277,18 @@ impl AuthorityFile {
         match self.state.as_str() {
             "pending" => {
                 let g = self.generation?;
-                if !valid_gen(&g) {
+                // R14 : un registre pending portant un champ token est incoherent ;
+                // refus ferme, aucune restauration de ce registre.
+                if self.token.is_some() || !valid_gen(&g) {
                     return None;
                 }
                 Some(Authority::Pending { generation: g })
             }
             "secure" => {
                 let g = self.generation?;
-                if !valid_gen(&g) {
+                // R14 : un registre secure portant un champ token est incoherent ;
+                // refus ferme, aucune restauration de ce registre.
+                if self.token.is_some() || !valid_gen(&g) {
                     return None;
                 }
                 Some(Authority::Secure { generation: g })
@@ -770,10 +774,44 @@ impl<S: CredentialStore> SessionAuthority<S> {
         }
     }
 
-    /// Installe le jeton T2 (login). Retourne le commit et la génération.
+    /// Installe le jeton T2 (login). Retourne le commit et la generation.
     pub fn install_session(&self, token: &str) -> Result<InstallOutcome, InstallError> {
-        // Validation avant toute mutation : refus fermé si le jeton est invalide.
+        // Validation avant toute mutation : refus ferme si le jeton est invalide.
         validate_token(token).map_err(InstallError::BeforePending)?;
+
+        // Une installation ne promet que ce qui peut etre restaure : le jeton
+        // doit tenir dans l'enveloppe du trousseau et le registre fallback dans
+        // leurs bornes durables. Aucun remplacement n'est encore amorce, donc
+        // aucune session precedente n'est perdue en cas de refus de validation.
+        let fixed_generation = "0".repeat(GENERATION_HEX_LEN);
+        let envelope_size = serde_json::to_string(&Envelope {
+            version: 1,
+            generation: fixed_generation.clone(),
+            token: token.to_string(),
+        })
+        .map_err(|e| {
+            InstallError::BeforePending(AuthorityError::Io(format!(
+                "serialize envelope probe: {e}"
+            )))
+        })?
+        .len();
+        let registry_size =
+            serde_json::to_string(&AuthorityFile::from_authority(Authority::Fallback {
+                generation: fixed_generation,
+                token: token.to_string(),
+            }))
+            .map_err(|e| {
+                InstallError::BeforePending(AuthorityError::Io(format!(
+                    "serialize registry probe: {e}"
+                )))
+            })?
+            .len();
+        if envelope_size > MAX_ENVELOPE_BYTES || registry_size > MAX_REGISTRY_BYTES {
+            return Err(InstallError::BeforePending(AuthorityError::Registry(
+                "session token exceeds durable storage bounds".to_string(),
+            )));
+        }
+
         let _lock =
             FileLock::open_and_lock(&self.lock_path).map_err(InstallError::BeforePending)?;
         let generation = new_generation().map_err(InstallError::BeforePending)?;

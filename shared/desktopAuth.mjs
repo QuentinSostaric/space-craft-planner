@@ -2,7 +2,19 @@ const DESKTOP_OAUTH_STATE_PREFIX = 'auth/desktop/oauth-state/';
 const DESKTOP_EXCHANGE_PREFIX = 'auth/desktop/exchange/';
 const DESKTOP_OAUTH_STATE_MAX_AGE_MS = 5 * 60 * 1000;
 const DESKTOP_EXCHANGE_MAX_AGE_MS = 2 * 60 * 1000;
-const DESKTOP_CLEANUP_PREFIXES = [DESKTOP_OAUTH_STATE_PREFIX, DESKTOP_EXCHANGE_PREFIX, 'auth/web/citizenid-state/'];
+const DESKTOP_CLEANUP_PREFIXES = [
+  DESKTOP_OAUTH_STATE_PREFIX,
+  DESKTOP_EXCHANGE_PREFIX,
+  'auth/web/citizenid-state/',
+  'auth/web/revoked-sessions/',
+];
+// Unauthenticated login starts trigger cleanup, so its cost must stay constant:
+// at most one run per isolate per interval, one bounded page per prefix.
+// ponytail: per-isolate throttle and first-page sweep; an R2 lifecycle rule on
+// auth/desktop/ and auth/web/ is the durable fix if expired objects pile up.
+const CLEANUP_INTERVAL_MS = 60 * 1000;
+const CLEANUP_PAGE_SIZE = 25;
+let lastCleanupAt = 0;
 
 const textEncoder = new TextEncoder();
 const hmacKeyCache = new Map();
@@ -88,14 +100,15 @@ async function buildStateSignature(nonce, env) {
 }
 
 export async function cleanupExpiredDesktopAuthArtifacts(store, now = Date.now()) {
-  if (!store?.listJsonKeys || !store?.readJson || !store?.deleteObject) {
+  if (!store?.listJsonPage || !store?.readJson || !store?.deleteObject || now - lastCleanupAt < CLEANUP_INTERVAL_MS) {
     return 0;
   }
+  lastCleanupAt = now;
 
   let deleted = 0;
   for (const prefix of DESKTOP_CLEANUP_PREFIXES) {
-    const keys = await store.listJsonKeys(prefix);
-    for (const key of keys) {
+    const { keys } = await store.listJsonPage(prefix, { limit: CLEANUP_PAGE_SIZE });
+    for (const key of keys.slice(0, CLEANUP_PAGE_SIZE)) {
       const payload = await store.readJson(key);
       if (!payload || Number(payload.expiresAt) < now) {
         await store.deleteObject(key);

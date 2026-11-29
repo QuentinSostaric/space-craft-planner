@@ -21,6 +21,7 @@ import {
   readOauthStateFromCookies,
   readSessionFromRequest,
   revokeDesktopSessionToken,
+  revokeWebSessionCookie,
   sanitizeReturnTo,
   appendQueryParam,
 } from '../shared/discordAuth.mjs';
@@ -664,6 +665,7 @@ async function handleLogout(request, url, response) {
     request.headers.authorization,
     process.env,
   );
+  await revokeWebSessionCookie(accountStore, request.headers.cookie, process.env);
   sendJson(
     response,
     200,
