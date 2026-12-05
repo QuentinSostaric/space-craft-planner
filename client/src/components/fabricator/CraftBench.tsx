@@ -193,7 +193,7 @@ export function SlotRow({
             textOverflow: 'ellipsis',
           }}
         >
-          {isPlaceholderResourceSlot(slot) ? t('System slot', 'Slot système') : requirementName}
+          {isPlaceholderResourceSlot(slot) ? t('System slot', 'Slot système', 'System-Slot') : requirementName}
         </Typography>
         <Typography
           sx={{
@@ -205,7 +205,11 @@ export function SlotRow({
             textOverflow: 'ellipsis',
           }}
         >
-          {loc(slot.label, lang)} · {formatSlotQuantity(slot)} · {t('opt', 'opt')} {optimalStart}–100%
+          {loc(slot.label, lang)} · {formatSlotQuantity(slot)} · {slot.modifiers.length === 0
+            // Slots without modifiers still count in the quality index but move no stat:
+            // say so instead of an "opt 0–100%" range that reads as meaningful.
+            ? t('no effect on stats', 'sans effet sur les statistiques', 'ohne Einfluss auf Werte')
+            : t(`optimal ${optimalStart}–100%`, `optimal ${optimalStart}–100 %`, `optimal ${optimalStart}–100 %`)}
         </Typography>
       </Box>
 

@@ -8,8 +8,8 @@ import { FONT_DISPLAY, FONT_MONO } from '../../theme';
  * Bento card: the single panel shape of the Fabricator work grid.
  *
  * Header = accent tick + title (+ muted mono note), with a free-form `right`
- * slot for the hero number or inline controls. The accent also tints the card's
- * left edge, which is how a section's functional category is read at a glance.
+ * slot for the hero number or inline controls. Colour stays in the header tick:
+ * a coloured left edge on every panel read as decoration without a legend.
  */
 export function BentoPanel({
   id,
@@ -43,12 +43,11 @@ export function BentoPanel({
       className={collapsible ? 'workspace-panel workspace-disclosure fabricator-panel-disclosure' : 'workspace-panel'}
       sx={[
         {
-          borderRadius: '5px',
+          borderRadius: 'var(--sc-radius-panel)',
           backgroundColor: 'ui.surface',
           overflow: 'hidden',
           minWidth: 0,
           gridColumn: span ? { xs: 'span 12', lg: `span ${span}` } : 'span 12',
-          ...(accent ? { boxShadow: `inset 2px 0 0 0 ${accent}` } : null),
         },
         sx,
       ]}
@@ -119,7 +118,7 @@ function BentoHeader({
             <Typography
               sx={{
                 fontFamily: FONT_MONO,
-                fontSize: '0.625rem',
+                fontSize: '0.6875rem',
                 letterSpacing: '0.08em',
                 textTransform: 'uppercase',
                 color: 'text.disabled',
@@ -163,7 +162,7 @@ export function BentoHero({ value, unit, color }: { value: ReactNode; unit?: str
           component="div"
           sx={{
             fontFamily: FONT_MONO,
-            fontSize: '0.5625rem',
+            fontSize: '0.6875rem',
             letterSpacing: '0.06em',
             textTransform: 'uppercase',
             color: 'text.disabled',

@@ -89,14 +89,8 @@ export function installGlobalStyles(theme: Theme) {
         min-height: 44px;
       }
     }
+    /* The global reduced-motion guard lives in ui/workspace.css. */
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
       .if-appear { animation: none !important; }
     }
   `);

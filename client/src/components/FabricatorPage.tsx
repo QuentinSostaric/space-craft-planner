@@ -378,6 +378,8 @@ export function FabricatorPage() {
     toggleFavorite,
     addGoal,
     goals,
+    addToComparison,
+    comparisonItems,
     addPlannerResourceRequirement,
     dismantlingData,
     materialSources,
@@ -655,7 +657,13 @@ export function FabricatorPage() {
     : 0;
   const allSlotsValid = Boolean(selected) && validSlotCount === (selected?.slots.length ?? 0);
 
-  const grade = gradeOf(qualityScore, theme);
+  const hasQuality = validSlotCount > 0;
+  // With no slot set the index is not a verdict on the build: show a neutral
+  // state instead of a red "Defective · Q0".
+  const grade = hasQuality
+    ? gradeOf(qualityScore, theme)
+    : { label: { en: 'Not set', fr: 'Non réglé', de: 'Nicht eingestellt' }, color: theme.palette.text.secondary };
+  const inComparison = Boolean(selected) && comparisonItems.some((item) => item.blueprintId === selected?.id);
   const statMeters = detailReady && selected ? buildStatMeters(selected, projectedStats, lang) : [];
   const craftTimeLabel = selected
     ? selected.craftTimeSecs >= 60 ? `${Math.round(selected.craftTimeSecs / 60)}m` : `${selected.craftTimeSecs}s`
@@ -1042,6 +1050,20 @@ export function FabricatorPage() {
                 note={t('base → simulated · difference', 'base → simulation · écart')}
                 span={5}
                 right={
+                  <>
+                  <ButtonBase
+                    onClick={() => addToComparison(qualityScore, projectedStats, { blueprint: selected, slotAssignments })}
+                    aria-pressed={inComparison}
+                    title={t('Add this build to the comparison', 'Ajouter cette configuration à la comparaison', 'Diese Konfiguration zum Vergleich hinzufügen')}
+                    sx={{
+                      ...ghostButtonSx,
+                      border: `1px solid ${inComparison ? theme.palette.ui.borderAccent : theme.palette.ui.borderStrong}`,
+                      borderRadius: '6px',
+                      ...(inComparison ? { color: 'primary.main', backgroundColor: alpha(theme.palette.primary.main, 0.13) } : null),
+                    }}
+                  >
+                    {t('Compare', 'Comparer', 'Vergleichen')}
+                  </ButtonBase>
                   <ButtonBase
                     onClick={toggleRadar}
                     aria-pressed={radarOpen}
@@ -1055,8 +1077,9 @@ export function FabricatorPage() {
                       ...(radarOpen ? { color: 'primary.main', backgroundColor: alpha(theme.palette.primary.main, 0.13) } : null),
                     }}
                   >
-                    {t('RADAR', 'RADAR')}
+                    {t('Radar', 'Radar', 'Radar')}
                   </ButtonBase>
+                  </>
                 }
                 bodySx={{ p: 1.75 }}
               >
@@ -1078,7 +1101,7 @@ export function FabricatorPage() {
                         fontSize: '0.6875rem',
                       }}
                     >
-                      {loc(grade.label, lang)} · Q{qualityScore}
+                      {loc(grade.label, lang)}{hasQuality ? ` · Q${qualityScore}` : ''}
                     </Box>
                     <Box sx={{ display: 'flex', gap: 1.5, textAlign: 'center' }}>
                       <Box>

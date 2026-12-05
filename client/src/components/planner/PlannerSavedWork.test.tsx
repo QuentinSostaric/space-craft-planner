@@ -23,19 +23,26 @@ beforeEach(() => {
 });
 
 describe('saved planner work', () => {
-  it('opens the saved plans when a same-page navigation targets their fragment', () => {
+  it('shows saved crafts unfolded when the planner opens', () => {
     window.history.replaceState({}, '', '/planner');
     renderWithProviders(<PlannerSavedWork />);
+    expect(document.getElementById('planner-production')).toHaveAttribute('open');
+  });
+
+  it('opens the saved plans when a same-page navigation targets their fragment', () => {
+    window.history.replaceState({}, '', '/planner');
+    craft.value = { ...craft.value, goals: [], plannerResourceRequirements: {}, plannerTodoItems: [] };
+    renderWithProviders(<PlannerSavedWork />);
     expect(document.getElementById('planner-production')).not.toHaveAttribute('open');
+    craft.value = { ...craft.value, goals: [{ id: 'goal', blueprintId: 'rifle', blueprintName: 'Saved Rifle', category: 'fps-weapon', quantity: 2, qualityScore: 500, qualityScoreScale: 1000, slotAssignments: {}, projectedStats: {}, createdAt: 1 }] };
     window.history.pushState({}, '', '/planner#planner-production');
     fireEvent.popState(window);
     expect(document.getElementById('planner-production')).toHaveAttribute('open');
-    expect(screen.getByRole('link', { name: 'Goal: Saved Rifle' })).toBeInTheDocument();
   });
 
   it('shows a saved craft and reopens its configuration in the Fabricator', () => {
     renderWithProviders(<PlannerSavedWork />);
-    fireEvent.click(screen.getByRole('link', { name: 'Goal: Saved Rifle' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Craft: Saved Rifle' }));
     expect(craft.value.selectGoalBlueprint).toHaveBeenCalledWith('goal');
     expect(window.location.pathname).toBe('/item/saved-rifle');
     expect(window.location.search).toBe('?goal=goal');
@@ -54,7 +61,7 @@ describe('saved planner work', () => {
     expect(screen.queryByText('Recover my mission blueprint')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Tasks · 1' }));
     expect(screen.getByText('Recover my mission blueprint')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Goal: Saved Rifle' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Craft: Saved Rifle' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Mark task completed' }));
     expect(craft.value.togglePlannerTodoItem).toHaveBeenCalledWith('task');
   });
@@ -76,7 +83,7 @@ beforeEach(() => {
   craft.value = {
     goals: [goal], blueprints: [blueprint], activeDataset: { datasetId: 'test-dataset', blueprints: [blueprint] }, activeBlueprint: null,
     missionRewards: null, missionRewardsLoading: false, inventoryIds: [], favoriteIds: [], factionContractsByFactionId: {}, dismantlingData: null, materialSources: null,
-    selectGoalBlueprint: vi.fn(), removeGoal: vi.fn(), updateGoalQuantity: vi.fn(), updateGoal: vi.fn(), addGoal: vi.fn(),
+    selectGoalBlueprint: vi.fn(), removeGoal: vi.fn(), updateGoalQuantity: vi.fn(), updateGoal: vi.fn(), addGoal: vi.fn(), addToComparison: vi.fn(), comparisonItems: [],
     ensureBlueprintDetailLoaded: vi.fn(), ensureMissionRewardsLoaded: vi.fn(), ensureFactionContractsLoaded: vi.fn(), ensureResourceDataLoaded: vi.fn(),
     toggleInventory: vi.fn(), toggleFavorite: vi.fn(), addPlannerResourceRequirement: vi.fn(),
   };
@@ -84,7 +91,7 @@ beforeEach(() => {
 
   it('reopens the actual local simulator with the saved quantities and slot qualities', () => {
     const list = renderWithProviders(<GoalsList />);
-    fireEvent.click(screen.getByRole('link', { name: 'Goal: Saved Rifle' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Craft: Saved Rifle' }));
     expect(window.location.search).toBe('?goal=my-saved-goal');
     list.unmount();
     renderWithProviders(<FabricatorPage />);

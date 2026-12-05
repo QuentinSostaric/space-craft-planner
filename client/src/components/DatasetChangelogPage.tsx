@@ -16,7 +16,7 @@ import type {
   LocalizedString,
   Resource,
 } from '../types';
-import { GPP_LABELS, GPP_LOWER_IS_BETTER, STAT_LABELS, STAT_LOWER_IS_BETTER } from '../types';
+import { CATEGORY_LABELS, GPP_LABELS, GPP_LOWER_IS_BETTER, STAT_LABELS, STAT_LOWER_IS_BETTER } from '../types';
 import { AppChip } from './ui/data-display/AppChip';
 import { AppButton, AppSelect, AppTextField } from './ui/controls';
 import { AppDialog } from './ui/overlays/AppDialog';
@@ -34,6 +34,14 @@ function compareDatasetSummaries(a: DatasetSummary, b: DatasetSummary) {
   const buildB = Number(b.buildNumber ?? 0);
   if (buildA !== buildB) return buildB - buildA;
   return b.version.localeCompare(a.version, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+/** Category ids are data keys; show the translated category name instead. */
+function typeLabel(type: string, lang: Lang): string {
+  const label = (CATEGORY_LABELS as Record<string, { en: string; fr: string; de?: string } | undefined>)[type];
+  if (label) return loc(label, lang);
+  if (type === 'resource') return lang === 'fr' ? 'Ressource' : lang === 'de' ? 'Ressource' : 'Resource';
+  return type;
 }
 
 function datasetOptionLabel(dataset: DatasetSummary | GameDataset) {
@@ -580,9 +588,9 @@ function ChangeDetailsCell({ row, lang }: { row: FlatChangeRow; lang: Lang }) {
     ? lang === 'fr' ? (count === 1 ? 'Voir le changement' : `Voir les ${count} changements`) : lang === 'de' ? (count === 1 ? 'Änderung anzeigen' : `Alle ${count} Änderungen`) : (count === 1 ? 'View change' : `View all ${count} changes`)
     : lang === 'fr' ? 'Voir les détails' : lang === 'de' ? 'Details anzeigen' : 'View details';
   return <>
-    <AppButton variant="ghost" size="sm" onClick={() => setOpen(true)} ariaLabel={`${label} — ${row.name}`}>{label} ↗</AppButton>
+    <AppButton variant="ghost" size="sm" onClick={() => setOpen(true)} ariaLabel={`${label} — ${row.name}`}>{label}<span className="sc-arrow" aria-hidden="true"> →</span></AppButton>
     {open && <AppDialog open onOpenChange={setOpen} title={row.name}
-      description={`${row.type} · ${row.status === 'Added' ? (lang === 'fr' ? 'Ajouté' : 'Added') : row.status === 'Removed' ? (lang === 'fr' ? 'Retiré' : 'Removed') : (lang === 'fr' ? 'Modifié' : 'Changed')}`}
+      description={`${typeLabel(row.type, lang)} · ${row.status === 'Added' ? (lang === 'fr' ? 'Ajouté' : lang === 'de' ? 'Neu' : 'Added') : row.status === 'Removed' ? (lang === 'fr' ? 'Retiré' : lang === 'de' ? 'Entfernt' : 'Removed') : (lang === 'fr' ? 'Modifié' : lang === 'de' ? 'Geändert' : 'Changed')}`}
       closeLabel={lang === 'fr' ? 'Fermer' : lang === 'de' ? 'Schließen' : 'Close'} width="min(54rem, calc(100vw - 2rem))"
       partSx={{
         root: { backgroundColor: 'ui.surface', border: '1px solid', borderColor: 'ui.border', borderRadius: '8px', boxShadow: '0 20px 80px #0006', overflow: 'hidden' },
@@ -629,6 +637,7 @@ export function DatasetChangelogPage() {
   const [typeFilter, setTypeFilter] = useState('all');
   const [impactFilter, setImpactFilter] = useState<ImpactFilter>('all');
   const [sortOption, setSortOption] = useState<SortOption>('status');
+  const [swapTurns, setSwapTurns] = useState(0);
 
   const selectableDatasets = useMemo(() => {
     const byId = new Map<string, DatasetSummary>();
@@ -669,14 +678,22 @@ export function DatasetChangelogPage() {
   useEffect(() => {
     if (selectableDatasets.length === 0) return;
     const latestLive = selectableDatasets.find((dataset) => dataset.channel === 'live');
+    const latestPreview = selectableDatasets.find((dataset) => dataset.channel !== 'live');
     const activeSummary = selectableDatasets.find((dataset) => dataset.datasetId === activeDataset.datasetId);
     const firstOther = selectableDatasets.find((dataset) => dataset.datasetId !== activeDataset.datasetId);
-    const defaultBaseDataset =
-      latestLive && latestLive.datasetId !== activeSummary?.datasetId
-        ? latestLive
-        : firstOther;
-    setTargetDatasetId((current) => current && datasetSummaryById.has(current) ? current : activeSummary?.datasetId ?? selectableDatasets[0].datasetId);
-    setBaseDatasetId((current) => current && datasetSummaryById.has(current) ? current : defaultBaseDataset?.datasetId ?? selectableDatasets[0].datasetId);
+    // Read changes forward in time: from the published LIVE build to what is
+    // coming next. Comparing LIVE against PTU the other way round listed every
+    // PTU addition as "Removed".
+    let defaultBase = latestLive ?? firstOther;
+    let defaultTarget = activeSummary ?? selectableDatasets[0];
+    if (activeSummary?.channel === 'live' && latestPreview) {
+      defaultBase = activeSummary;
+      defaultTarget = latestPreview;
+    } else if (defaultBase?.datasetId === defaultTarget?.datasetId) {
+      defaultBase = firstOther;
+    }
+    setTargetDatasetId((current) => current && datasetSummaryById.has(current) ? current : defaultTarget?.datasetId ?? selectableDatasets[0].datasetId);
+    setBaseDatasetId((current) => current && datasetSummaryById.has(current) ? current : defaultBase?.datasetId ?? selectableDatasets[0].datasetId);
   }, [activeDataset.datasetId, datasetSummaryById, selectableDatasets]);
 
   const loadDataset = useCallback(async (datasetId: string) => {
@@ -760,17 +777,21 @@ export function DatasetChangelogPage() {
     >
       <PageHeader
         eyebrow={t('Game updates', 'Évolutions du jeu', 'Spieländerungen')}
-        title={t('Changelog', 'Changelog')}
+        title={t('Changelog', 'Changelog', 'Änderungsprotokoll')}
         description={loadedPair
-          ? `${loadedPair.target.label} vs ${loadedPair.base.label}`
-          : t('Compare published datasets and isolate gameplay stat, modifier, resource and material changes.', 'Comparez les datasets publies et isolez les changements de stats, modifiers, ressources et materiaux.')}
+          ? t(
+              `What changes from ${loadedPair.base.label} to ${loadedPair.target.label}.`,
+              `Ce qui change de ${loadedPair.base.label} à ${loadedPair.target.label}.`,
+              `Was sich von ${loadedPair.base.label} zu ${loadedPair.target.label} ändert.`,
+            )
+          : t('Compare published datasets and isolate gameplay stat, modifier, resource and material changes.', 'Comparez les datasets publiés et isolez les changements de statistiques, de modificateurs, de ressources et de matériaux.', 'Vergleiche veröffentlichte Datensätze und isoliere Änderungen an Werten, Modifikatoren, Ressourcen und Materialien.')}
 
       />
 
-      {loading && !loadedPair && <SurfaceState tone="loading" title={t('Loading datasets', 'Chargement des datasets')} />}
-      {error && <SurfaceState tone="error" title={t('Unable to load datasets', 'Impossible de charger les datasets')} description={error} />}
+      {loading && !loadedPair && <SurfaceState tone="loading" title={t('Loading datasets', 'Chargement des datasets', 'Datensätze werden geladen')} />}
+      {error && <SurfaceState tone="error" title={t('Unable to load datasets', 'Impossible de charger les datasets', 'Datensätze konnten nicht geladen werden')} description={error} />}
       {selectableDatasets.length === 0 && (
-        <SurfaceState title={t('No published dataset is available yet.', 'Aucun dataset publie disponible.')} />
+        <SurfaceState title={t('No published dataset is available yet.', 'Aucun dataset publié n’est encore disponible.', 'Es ist noch kein veröffentlichter Datensatz verfügbar.')} />
       )}
 
       {/* Comparator panel */}
@@ -786,11 +807,22 @@ export function DatasetChangelogPage() {
                 alignItems: 'end',
               }}
             >
-              <DatasetSelect label={t('Base dataset', 'Dataset de base')} value={baseDatasetId} datasets={selectableDatasets} onChange={setBaseDatasetId} />
-              <Box aria-hidden="true" sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', justifyContent: 'center', pb: 0.5 }}>
-                <Typography sx={{ fontFamily: FONT_MONO, fontSize: '1rem', color: 'text.disabled' }}>→</Typography>
+              <DatasetSelect label={t('Base dataset', 'Dataset de référence', 'Referenzdatensatz')} value={baseDatasetId} datasets={selectableDatasets} onChange={setBaseDatasetId} />
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <button
+                  type="button"
+                  className={`changelog-swap${swapTurns % 2 ? ' is-turned' : ''}`}
+                  aria-label={t('Swap the compared datasets', 'Inverser la comparaison', 'Vergleich umkehren')}
+                  onClick={() => {
+                    setBaseDatasetId(targetDatasetId);
+                    setTargetDatasetId(baseDatasetId);
+                    setSwapTurns((turns) => turns + 1);
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </button>
               </Box>
-              <DatasetSelect label={t('Target dataset', 'Dataset cible')} value={targetDatasetId} datasets={selectableDatasets} onChange={setTargetDatasetId} />
+              <DatasetSelect label={t('Target dataset', 'Dataset comparé', 'Vergleichsdatensatz')} value={targetDatasetId} datasets={selectableDatasets} onChange={setTargetDatasetId} />
             </Box>
 
             <div className="changelog-summary" role="group" aria-label={t('Filter changes by status', 'Filtrer les changements par statut', 'Änderungen nach Status filtern')}>
@@ -802,7 +834,7 @@ export function DatasetChangelogPage() {
               ] as const).map((item) => <AppButton key={item.value} size="sm" variant={statusFilter === item.value ? 'secondary' : 'ghost'} ariaPressed={statusFilter === item.value} onClick={() => setStatusFilter(item.value)}>
                 <span className={`changelog-status-dot ${item.tone}`} aria-hidden="true" />{item.label}<strong>{item.count}</strong>
               </AppButton>)}
-              <span className="changelog-stat-count">{changeStats.statRows} {t('with stat changes', 'avec changements de stats', 'mit Statistikänderungen')}</span>
+              <span className="changelog-stat-count">{changeStats.statRows} {t('with stat changes', 'avec changements de statistiques', 'mit Werteänderungen')}</span>
             </div>
             <AppTextField type="search" value={searchQuery} onValueChange={setSearchQuery}
               placeholder={t('Name, type, stat or modifier…', 'Nom, type, stat ou modifier…', 'Name, Typ, Wert oder Modifikator…')}
@@ -828,7 +860,7 @@ export function DatasetChangelogPage() {
                 />
                 <AppSelect
                   value={typeFilter}
-                  options={[{ value: 'all', label: t('All types', 'Tous types') }, ...typeOptions.map((type) => ({ value: type, label: type }))]}
+                  options={[{ value: 'all', label: t('All types', 'Tous types') }, ...typeOptions.map((type) => ({ value: type, label: typeLabel(type, lang) }))]}
                   onValueChange={(value) => setTypeFilter(value ?? 'all')}
                   ariaLabel={t('Filter by type', 'Filtrer par type')}
                 />
@@ -875,7 +907,7 @@ export function DatasetChangelogPage() {
           </Box>
           {filteredRows.length === 0 ? (
             <SurfaceState
-              title={lang === 'fr' ? 'Aucune différence ne correspond aux filtres sélectionnés.' : 'No differences match the selected filters.'}
+              title={t('No differences match the selected filters.', 'Aucune différence ne correspond aux filtres sélectionnés.', 'Keine Unterschiede entsprechen den gewählten Filtern.')}
               sx={{ my: 3 }}
             />
           ) : (
@@ -885,7 +917,7 @@ export function DatasetChangelogPage() {
                   <TableHead>
                     <TableRow sx={{ bgcolor: 'background.paper' }}>
                       <TableCell component="th" scope="col" sx={monoHeaderSx}>{t('Name', 'Nom')}</TableCell>
-                      <TableCell component="th" scope="col" sx={monoHeaderSx}>Type</TableCell>
+                      <TableCell component="th" scope="col" sx={monoHeaderSx}>{t('Category', 'Catégorie', 'Kategorie')}</TableCell>
                       <TableCell component="th" scope="col" sx={monoHeaderSx}>{t('Status', 'Statut')}</TableCell>
                       <TableCell component="th" scope="col" sx={monoHeaderSx}>{t('Modifications', 'Modifications', 'Änderungen')}</TableCell>
                     </TableRow>
@@ -903,7 +935,7 @@ export function DatasetChangelogPage() {
                           <ChangeIdentity row={row} imageUrl={rowImages.get(row.id)} />
                         </TableCell>
                         <TableCell sx={{ borderColor: 'ui.border' }}>
-                          <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: FONT_MONO, fontSize: TEXT_LABEL_SM }}>{row.type}</Typography>
+                          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: TEXT_LABEL_SM }}>{typeLabel(row.type, lang)}</Typography>
                         </TableCell>
                         <TableCell sx={{ borderColor: 'ui.border' }}>
                           <AppChip
@@ -929,7 +961,7 @@ export function DatasetChangelogPage() {
                     <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1, mb: 1.25 }}>
                       <Box sx={{ minWidth: 0 }}>
                         <ChangeIdentity row={row} imageUrl={rowImages.get(row.id)} />
-                        <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: FONT_MONO, fontSize: TEXT_LABEL_SM }}>{row.type}</Typography>
+                        <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: TEXT_LABEL_SM }}>{typeLabel(row.type, lang)}</Typography>
                       </Box>
                       <AppChip
                         label={row.status === 'Added' ? t('Added', 'Ajouté', 'Neu') : row.status === 'Removed' ? t('Removed', 'Retiré', 'Entfernt') : t('Changed', 'Modifié', 'Geändert')}

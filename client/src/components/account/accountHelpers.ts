@@ -62,6 +62,17 @@ export function blurFocusedElement() {
   }
 }
 
+/**
+ * Dates follow the language chosen in the app (mirrored on <html lang>), not
+ * the browser locale: a French interface showed "Sep 1, 2026, 2:00 PM".
+ */
+export function appDateLocale(): string {
+  const lang = typeof document !== 'undefined' ? document.documentElement.lang : '';
+  if (lang.startsWith('fr')) return 'fr-FR';
+  if (lang.startsWith('de')) return 'de-DE';
+  return 'en-US';
+}
+
 export function formatAbsoluteDate(value: string | null | undefined): string | null {
   if (!value) {
     return null;
@@ -72,7 +83,7 @@ export function formatAbsoluteDate(value: string | null | undefined): string | n
     return null;
   }
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(appDateLocale(), {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(timestamp));

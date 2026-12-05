@@ -582,7 +582,12 @@ export function BlueprintExplorer() {
       </Box>
 
       {requiresMissionRewards && !missionRewardsLoading && !missionRewards && !activeDataset.hasMissionRewards && (
-        <DatasetTooOldNotice variant="caption" />
+        <DatasetTooOldNotice
+          variant="caption"
+          action={librarySegment === 'obtainable'
+            ? { label: t('Show all blueprints', 'Afficher tous les blueprints', 'Alle Baupläne anzeigen'), onClick: () => setLibrarySegment('all') }
+            : undefined}
+        />
       )}
 
       <ResponsiveFilters

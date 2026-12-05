@@ -1895,13 +1895,29 @@ function MissionCatalog() {
   );
 
   const factionsLoading = factionContractsLoadingIds.size > 0;
+  // Contracts arrive one employer at a time while scrolling. Until every pool
+  // is loaded, say how many are known in total so a partial list does not read
+  // as the full result (the cards view once showed 6 where rows later showed 24).
+  const totalContractCount = missionRewards?.factionGroups.reduce((sum, group) => sum + (group.contractCount ?? 0), 0) ?? 0;
+  const allFactionsLoaded = Boolean(missionRewards)
+    && missionRewards!.factionGroups.every((group) => !group.id || Boolean(factionContractsByFactionId[group.id]));
+  const shownCount = filteredContracts.length;
+  const contractCountLabel = !allFactionsLoaded && totalContractCount > shownCount
+    ? t(
+        `${shownCount} of ${totalContractCount} contracts loaded · more load as you scroll`,
+        `${shownCount} contrats chargés sur ${totalContractCount} · la suite arrive au défilement`,
+        `${shownCount} von ${totalContractCount} Aufträgen geladen · weitere beim Scrollen`,
+      )
+    : shownCount === 1
+      ? t('1 contract', '1 contrat', '1 Auftrag')
+      : t(`${shownCount} contracts`, `${shownCount} contrats`, `${shownCount} Aufträge`);
 
   if (missionRewardsLoading) {
     return (
       <PageLayout width="wide">
         <SurfaceState
           tone="loading"
-          title={t('Loading mission rewards...', 'Chargement des récompenses de mission...')}
+          title={t('Loading mission rewards…', 'Chargement des récompenses de mission…', 'Missionsbelohnungen werden geladen…')}
         />
       </PageLayout>
     );
@@ -2009,16 +2025,16 @@ function MissionCatalog() {
               sx={{ color: 'text.secondary', fontFamily: FONT_MONO }}
               aria-live="polite"
             >
-              {filteredContracts.length} {t('contracts', 'contrats')}
+              {contractCountLabel}
             </Typography>
-            <Box role="group" aria-label={t('View mode', 'Mode d’affichage')} sx={{ display: 'flex', gap: 0.75 }}>
+            <Box role="group" aria-label={t('View mode', 'Mode d’affichage', 'Ansicht')} sx={{ display: 'flex', gap: 0.75 }}>
               <AppButton
                 variant={missionView === 'cards' ? 'primary' : 'secondary'}
                 size="sm"
                 ariaPressed={missionView === 'cards'}
                 onClick={() => setMissionView('cards')}
               >
-                {t('Cards', 'Cartes')}
+                {t('Cards', 'Cartes', 'Karten')}
               </AppButton>
               <AppButton
                 variant={missionView === 'rows' ? 'primary' : 'secondary'}
@@ -2026,7 +2042,7 @@ function MissionCatalog() {
                 ariaPressed={missionView === 'rows'}
                 onClick={() => setMissionView('rows')}
               >
-                {t('Rows', 'Lignes')}
+                {t('Rows', 'Lignes', 'Zeilen')}
               </AppButton>
             </Box>
           </Box>
@@ -2034,7 +2050,7 @@ function MissionCatalog() {
           {/* Contract grid / rows */}
           {filteredContracts.length === 0 ? (
             <Typography sx={{ color: 'text.secondary', py: 4, textAlign: 'center' }} role="status">
-              {t('No contracts match your filters.', 'Aucun contrat ne correspond à tes filtres.')}
+              {t('No contracts match your filters.', 'Aucun contrat ne correspond à vos filtres.', 'Keine Aufträge entsprechen deinen Filtern.')}
             </Typography>
           ) : (
             <>

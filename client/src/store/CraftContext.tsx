@@ -11,6 +11,8 @@ import {
 } from 'react';
 import { FilterProvider } from './FilterContext';
 import { useAuth } from '../auth/AuthContext';
+import { useI18n } from '../i18n/I18nContext';
+import { useActionToast } from '../components/ui/feedback/ActionToast';
 import { itemSlugFromPathname, navigateToPath, toSlug } from '../utils/slug';
 import { BUILD_INDEX_MAX } from '../hooks/useCraftSimulator';
 import type {
@@ -214,7 +216,11 @@ interface CraftState {
   setResourceCollected: (resourceName: string, amount: number) => void;
   setResourceMethod: (resourceName: string, method: ResourceMethod | null) => void;
   resetResourceProgress: () => void;
-  addToComparison: (score: number, projectedStats: ItemStats) => void;
+  addToComparison: (
+    score: number,
+    projectedStats: ItemStats,
+    source?: { blueprint: Blueprint; slotAssignments: Record<string, number | undefined> },
+  ) => void;
   removeFromComparison: (id: string) => void;
   clearComparison: () => void;
   openComparison: () => void;
@@ -605,6 +611,12 @@ export function CraftProvider({ children }: { children: ReactNode }) {
   const inventoryIds = account?.inventoryBlueprintIds ?? localInventoryIds;
 
   const blueprints = activeDataset.blueprints;
+  const { t } = useI18n();
+  const { notify } = useActionToast();
+  const blueprintName = useCallback(
+    (blueprintId: string) => blueprints.find((blueprint) => blueprint.id === blueprintId)?.name ?? t('Blueprint', 'Blueprint', 'Bauplan'),
+    [blueprints, t],
+  );
   const activeChannel = activeDataset.channel;
 
   const syncAuthenticatedAccountSnapshot = useCallback(
@@ -1224,7 +1236,7 @@ export function CraftProvider({ children }: { children: ReactNode }) {
     }
   }, [activeDataset.blueprints, activeDataset.datasetId]);
 
-  const toggleFavorite = useCallback(
+  const applyFavoriteToggle = useCallback(
     (blueprintId: string) => {
       if (account) {
         void syncAuthenticatedAccountSnapshot((snapshot) => ({
@@ -1243,7 +1255,23 @@ export function CraftProvider({ children }: { children: ReactNode }) {
     [account, setLocalFavoriteIds, syncAuthenticatedAccountSnapshot],
   );
 
-  const toggleInventory = useCallback(
+  const toggleFavorite = useCallback(
+    (blueprintId: string) => {
+      const wasFavorite = favoriteIds.includes(blueprintId);
+      const name = blueprintName(blueprintId);
+      applyFavoriteToggle(blueprintId);
+      notify({
+        message: wasFavorite
+          ? t(`${name} removed from favourites`, `${name} retiré des favoris`, `${name} aus den Favoriten entfernt`)
+          : t(`${name} added to favourites`, `${name} ajouté aux favoris`, `${name} zu den Favoriten hinzugefügt`),
+        actionLabel: t('Undo', 'Annuler', 'Rückgängig'),
+        onAction: () => applyFavoriteToggle(blueprintId),
+      });
+    },
+    [applyFavoriteToggle, blueprintName, favoriteIds, notify, t],
+  );
+
+  const applyInventoryToggle = useCallback(
     (blueprintId: string) => {
       if (account) {
         void syncAuthenticatedAccountSnapshot((snapshot) => ({
@@ -1260,6 +1288,22 @@ export function CraftProvider({ children }: { children: ReactNode }) {
       );
     },
     [account, setLocalInventoryIds, syncAuthenticatedAccountSnapshot],
+  );
+
+  const toggleInventory = useCallback(
+    (blueprintId: string) => {
+      const wasOwned = inventoryIds.includes(blueprintId);
+      const name = blueprintName(blueprintId);
+      applyInventoryToggle(blueprintId);
+      notify({
+        message: wasOwned
+          ? t(`${name} removed from your inventory`, `${name} retiré de votre inventaire`, `${name} aus deinem Inventar entfernt`)
+          : t(`${name} marked as owned`, `${name} marqué comme possédé`, `${name} als besessen markiert`),
+        actionLabel: t('Undo', 'Annuler', 'Rückgängig'),
+        onAction: () => applyInventoryToggle(blueprintId),
+      });
+    },
+    [applyInventoryToggle, blueprintName, inventoryIds, notify, t],
   );
 
   const replaceLocalBlueprintCollections = useCallback(
@@ -1463,6 +1507,16 @@ export function CraftProvider({ children }: { children: ReactNode }) {
         createdAt: Date.now(),
       };
 
+      notify({
+        message: t(
+          `${goal.blueprintName} added to the planner`,
+          `${goal.blueprintName} ajouté au planificateur`,
+          `${goal.blueprintName} zum Planer hinzugefügt`,
+        ),
+        actionLabel: t('Open', 'Ouvrir', 'Öffnen'),
+        onAction: () => navigateToPath('/planner#planner-production'),
+      });
+
       if (account) {
         void syncAuthenticatedAccountSnapshot((snapshot) => ({
           ...snapshot,
@@ -1476,8 +1530,25 @@ export function CraftProvider({ children }: { children: ReactNode }) {
 
       setLocalGoals((prev) => [goal, ...prev]);
     },
-    [account, activeBlueprint, setLocalGoals, slotAssignments, syncAuthenticatedAccountSnapshot],
+    [account, activeBlueprint, notify, setLocalGoals, slotAssignments, syncAuthenticatedAccountSnapshot, t],
   );
+
+  const insertGoal = useCallback((goal: CraftGoal, index: number) => {
+    const insert = (list: CraftGoal[]) => {
+      if (list.some((entry) => entry.id === goal.id)) return list;
+      const next = [...list];
+      next.splice(Math.max(0, Math.min(index, next.length)), 0, goal);
+      return next;
+    };
+    if (account) {
+      void syncAuthenticatedAccountSnapshot((snapshot) => ({
+        ...snapshot,
+        planner: { ...snapshot.planner, goals: insert(snapshot.planner.goals) },
+      }));
+      return;
+    }
+    setLocalGoals(insert);
+  }, [account, setLocalGoals, syncAuthenticatedAccountSnapshot]);
 
   const ensureGoal = useCallback(
     (qualityScore: number, projectedStats: ItemStats, quantity = 1) => {
@@ -1537,7 +1608,7 @@ export function CraftProvider({ children }: { children: ReactNode }) {
     [account, activeBlueprint, setLocalGoals, slotAssignments, syncAuthenticatedAccountSnapshot],
   );
 
-  const removeGoal = useCallback((goalId: string) => {
+  const deleteGoal = useCallback((goalId: string) => {
     if (account) {
       void syncAuthenticatedAccountSnapshot((snapshot) => ({
         ...snapshot,
@@ -1551,6 +1622,22 @@ export function CraftProvider({ children }: { children: ReactNode }) {
 
     setLocalGoals((prev) => prev.filter((goal) => goal.id !== goalId));
   }, [account, setLocalGoals, syncAuthenticatedAccountSnapshot]);
+
+  const removeGoal = useCallback((goalId: string) => {
+    const index = goals.findIndex((goal) => goal.id === goalId);
+    const removed = index >= 0 ? goals[index] : null;
+    deleteGoal(goalId);
+    if (!removed) return;
+    notify({
+      message: t(
+        `${removed.blueprintName} removed from the planner`,
+        `${removed.blueprintName} retiré du planificateur`,
+        `${removed.blueprintName} aus dem Planer entfernt`,
+      ),
+      actionLabel: t('Undo', 'Annuler', 'Rückgängig'),
+      onAction: () => insertGoal(removed, index),
+    });
+  }, [deleteGoal, goals, insertGoal, notify, t]);
 
   const updateGoalQuantity = useCallback((goalId: string, quantity: number) => {
     if (account) {
@@ -1792,27 +1879,49 @@ export function CraftProvider({ children }: { children: ReactNode }) {
   );
 
   const addToComparison = useCallback(
-    (qualityScore: number, projectedStats: ItemStats) => {
-      if (!activeBlueprint || comparisonItems.length >= 4) return;
+    (
+      qualityScore: number,
+      projectedStats: ItemStats,
+      source?: { blueprint: Blueprint; slotAssignments: Record<string, number | undefined> },
+    ) => {
+      const blueprint = source?.blueprint ?? activeBlueprint;
+      if (!blueprint) return;
+      if (comparisonItems.length >= 4) {
+        notify({
+          message: t('The comparison holds four builds at most', 'La comparaison contient quatre configurations au plus', 'Der Vergleich fasst höchstens vier Konfigurationen'),
+          actionLabel: t('Compare', 'Comparer', 'Vergleichen'),
+          onAction: () => setComparisonOpen(true),
+        });
+        return;
+      }
 
       const color = COMPARISON_COLORS[comparisonItems.length];
-      const baseStats = Object.fromEntries(Object.entries(activeBlueprint.baseStats)) as ItemStats;
+      const baseStats = Object.fromEntries(Object.entries(blueprint.baseStats)) as ItemStats;
       const item: ComparisonItem = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        blueprintId: activeBlueprint.id,
-        blueprintName: activeBlueprint.name,
-        category: activeBlueprint.category,
-        slotAssignments: { ...slotAssignments },
+        blueprintId: blueprint.id,
+        blueprintName: blueprint.name,
+        category: blueprint.category,
+        slotAssignments: { ...(source?.slotAssignments ?? slotAssignments) },
         projectedStats,
         baseStats,
         qualityScore,
         color,
       };
 
+      const count = comparisonItems.length + 1;
       setComparisonItems((prev) => [...prev, item]);
-      setComparisonOpen(true);
+      notify({
+        message: t(
+          `${blueprint.name} added to the comparison (${count}/4)`,
+          `${blueprint.name} ajouté à la comparaison (${count}/4)`,
+          `${blueprint.name} zum Vergleich hinzugefügt (${count}/4)`,
+        ),
+        actionLabel: count >= 2 ? t('Compare', 'Comparer', 'Vergleichen') : undefined,
+        onAction: count >= 2 ? () => setComparisonOpen(true) : undefined,
+      });
     },
-    [activeBlueprint, comparisonItems.length, slotAssignments],
+    [activeBlueprint, comparisonItems.length, notify, slotAssignments, t],
   );
 
   const removeFromComparison = useCallback((id: string) => {

@@ -316,23 +316,24 @@ export function ComparisonModal() {
     <AppDialog
       open={comparisonOpen}
       onOpenChange={(open) => { if (!open) closeComparison(); }}
-      title={t('Compare', 'Comparer')}
-      description={`${comparisonItems.length} ${t('item', 'item')}${comparisonItems.length !== 1 ? 's' : ''} · ${t('max 4', 'max 4')}`}
-      closeLabel={t('Close comparison', 'Fermer la comparaison')}
+      title={t('Compare', 'Comparer', 'Vergleichen')}
+      description={comparisonItems.length === 1
+        ? t('1 build · up to 4', '1 configuration · 4 au plus', '1 Konfiguration · höchstens 4')
+        : t(`${comparisonItems.length} builds · up to 4`, `${comparisonItems.length} configurations · 4 au plus`, `${comparisonItems.length} Konfigurationen · höchstens 4`)}
+      closeLabel={t('Close comparison', 'Fermer la comparaison', 'Vergleich schließen')}
       width="min(72rem, calc(100vw - 2rem))"
       partSx={{ root: { maxHeight: '90vh' }, content: { overflowY: 'auto', p: { xs: 1.5, sm: 2 } }, header: { alignItems: 'flex-start' } }}
     >
       {comparisonItems.length > 0 && (
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}>
           <Button variant="ghost" size="sm" onClick={clearComparison} sx={{ minHeight: 44 }}>
-            {t('Clear all', 'Tout effacer')}
+            {t('Clear all', 'Tout effacer', 'Alles löschen')}
           </Button>
         </Box>
       )}
         {comparisonItems.length === 0 ? (
           <Box sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
-            <Typography variant="h4" sx={{ mb: 1, opacity: 0.4 }}>◈</Typography>
-            <Typography>{t('Add items to compare from the Stats panel.', 'Ajoutez des items à comparer depuis le panneau Stats.')}</Typography>
+            <Typography>{t('Add builds from the workbench with “Compare” in the projected result.', 'Ajoutez des configurations depuis l’atelier avec « Comparer » dans le résultat prévu.', 'Füge Konfigurationen in der Werkbank über „Vergleichen“ im erwarteten Ergebnis hinzu.')}</Typography>
           </Box>
         ) : (
           <Box>
@@ -353,13 +354,13 @@ export function ComparisonModal() {
                   }
                   outlined
                   onRemove={() => removeFromComparison(item.id)}
-                  removeLabel={`${t('Remove', 'Retirer')} ${item.blueprintName}`}
+                  removeLabel={`${t('Remove', 'Retirer', 'Entfernen')} ${item.blueprintName}`}
                   sx={{ borderColor: item.color, minHeight: 44 }}
                 />
               ))}
               {comparisonItems.length < 4 && (
                 <AppChip
-                  label={t('+ Add from Stats panel', '+ Ajouter depuis Stats')}
+                  label={t('+ Add from the workbench', '+ Ajouter depuis l’atelier', '+ Aus der Werkbank hinzufügen')}
                   variant="outlined"
                   sx={{ borderStyle: 'dashed', color: 'text.secondary' }}
                 />
@@ -371,14 +372,14 @@ export function ComparisonModal() {
               {allStatKeys.length >= 3 && (
                 <Box sx={{ flex: 1 }}>
                   <Typography variant="h6" sx={{ fontFamily: FONT_HEADING, fontWeight: 700, fontSize: '.9rem', mb: 1 }}>
-                    {t('Radar', 'Radar')}
+                    {t('Radar', 'Radar', 'Radar')}
                   </Typography>
                   <RadarChart items={comparisonItems} statKeys={allStatKeys} lang={lang} />
                 </Box>
               )}
               <Box sx={{ flex: 1 }}>
                 <Typography variant="h6" sx={{ fontFamily: FONT_HEADING, fontWeight: 700, fontSize: '.9rem', mb: 1 }}>
-                  {t('Stat breakdown', 'Detail des stats')}
+                  {t('Stat breakdown', 'Détail des statistiques', 'Werte im Detail')}
                 </Typography>
                 <StatTable items={comparisonItems} statKeys={allStatKeys} lang={lang} />
               </Box>
@@ -388,7 +389,7 @@ export function ComparisonModal() {
 
             {/* Materials section */}
             <Typography variant="h6" sx={{ fontFamily: FONT_HEADING, fontWeight: 700, fontSize: '.9rem', mb: 1.5 }}>
-              {t('Required resources', 'Ressources requises')}
+              {t('Required resources', 'Ressources requises', 'Benötigte Ressourcen')}
             </Typography>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: `repeat(${Math.min(comparisonItems.length, 2)}, 1fr)`, md: `repeat(${comparisonItems.length}, 1fr)` }, gap: 1.5 }}>
               {comparisonItems.map((item) => (

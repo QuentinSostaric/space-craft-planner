@@ -14,6 +14,8 @@ import { useAuth } from './auth/AuthContext';
 import { CraftProvider } from './store/CraftContext';
 import { ScLogProvider } from './hooks/ScLogSyncContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { ActionToastProvider } from './components/ui/feedback/ActionToast';
+import { ComparisonTray } from './components/ComparisonTray';
 import { WorkspaceToolbar } from './components/WorkspaceToolbar';
 import { Header } from './components/Header';
 import { NavRail, NAV_RAIL_DESKTOP_WIDTH } from './components/NavRail';
@@ -493,10 +495,29 @@ function MainContentFallback({ view }: { view: ResolvedMainView }) {
       return <AccountFallback />;
     case 'changelog':
       return <ChangelogFallback />;
+    case 'fabricator':
+      return <WorkbenchFallback />;
     case 'blueprints':
     default:
       return <BlueprintGridFallback />;
   }
+}
+
+/** Mirrors the workbench layout (identity bar, KPI ribbon, simulator and result) so the page does not jump. */
+function WorkbenchFallback() {
+  return (
+    <Box sx={{ p: 'var(--workspace-gutter)', display: 'flex', flexDirection: 'column', gap: 1.5 }} aria-hidden="true">
+      <Skeleton variant="rounded" height={72} />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', lg: 'repeat(5, 1fr)' }, gap: 1.125 }}>
+        {Array.from({ length: 5 }, (_, index) => <Skeleton key={index} variant="rounded" height={74} />)}
+      </Box>
+      <Skeleton variant="rounded" height={40} />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '7fr 5fr' }, gap: 1.5 }}>
+        <Skeleton variant="rounded" height={280} />
+        <Skeleton variant="rounded" height={280} />
+      </Box>
+    </Box>
+  );
 }
 
 function ComparisonModalFallback() {
@@ -903,12 +924,13 @@ function AppShell() {
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, p: 4 }}>
             <Paper variant="outlined" sx={{ p: 4, textAlign: 'center', maxWidth: 480 }}>
               <Typography variant="h6" sx={{ mb: 1 }}>
-                {t('Loading published dataset', 'Chargement du dataset publie')}
+                {t('Loading published dataset', 'Chargement du dataset publié', 'Veröffentlichter Datensatz wird geladen')}
               </Typography>
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t(
                   'The app is connecting to the published dataset API.',
-                  'L\'application se connecte a l API du dataset publie.',
+                  'L’application se connecte à l’API du dataset publié.',
+                  'Die App verbindet sich mit der API des veröffentlichten Datensatzes.',
                 )}
               </Typography>
             </Paper>
@@ -937,10 +959,10 @@ function AppShell() {
               <Box sx={{ textAlign: 'center' }}>
                 <AppProgressSpinner size={56} strokeWidth={2} sx={{ mb: 3 }} />
                 <Typography variant="h6" sx={{ mb: 0.75 }}>
-                  {t('Loading new dataset', 'Chargement du dataset')}
+                  {t('Loading new dataset', 'Chargement du nouveau dataset', 'Neuer Datensatz wird geladen')}
                 </Typography>
                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                  {t('Please wait…', 'Veuillez patienter…')}
+                  {t('Please wait…', 'Veuillez patienter…', 'Bitte warten…')}
                 </Typography>
               </Box>
             </Fade>
@@ -1000,6 +1022,7 @@ function AppShell() {
       >
         <MainContent mainView={guardedMainView} />
       </AppShellFrame>
+      <ComparisonTray />
       {comparisonOpen && (
         <Suspense fallback={<ComparisonModalFallback />}>
           <LazyComparisonModal />
@@ -1066,18 +1089,29 @@ function AppContentInner() {
   return (
     <ThemeModeContext.Provider value={themeModeCtx}>
       <I18nProvider>
-        <AuthProvider>
-          <AnalyticsIdentitySync />
-          <ServerFlagsProvider>
-            <CraftProvider>
-              <ScLogProvider>
-                <AppUpdateProviderInner />
-              </ScLogProvider>
-            </CraftProvider>
-          </ServerFlagsProvider>
-        </AuthProvider>
+        <LocalizedActionToastProvider>
+          <AuthProvider>
+            <AnalyticsIdentitySync />
+            <ServerFlagsProvider>
+              <CraftProvider>
+                <ScLogProvider>
+                  <AppUpdateProviderInner />
+                </ScLogProvider>
+              </CraftProvider>
+            </ServerFlagsProvider>
+          </AuthProvider>
+        </LocalizedActionToastProvider>
       </I18nProvider>
     </ThemeModeContext.Provider>
+  );
+}
+
+function LocalizedActionToastProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <ActionToastProvider closeLabel={t('Dismiss message', 'Fermer le message', 'Meldung schließen')}>
+      {children}
+    </ActionToastProvider>
   );
 }
 
