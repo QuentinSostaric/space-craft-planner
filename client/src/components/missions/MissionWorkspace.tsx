@@ -36,7 +36,7 @@ export function MissionWorkspace({ catalog }: { catalog: ReactNode }) {
   if (route.operation) return <><PageLayout sx={{ pb: 0 }}><BackToMissions /></PageLayout><MissionOperationsPanel operationId={route.operation} /></>;
   return <>
     <PageLayout width="wide" sx={{ pb: 0 }}>
-      <PageHeader title={t('Missions', 'Missions')} description={t('Find a quest, unlock an operation and earn your next blueprints.', 'Trouvez une quête, débloquez une opération et obtenez vos prochains blueprints.')} />
+      <PageHeader title={t('Missions', 'Missions')} description={t('Find a quest, unlock an operation and earn your next blueprints.', 'Trouvez une quête, débloquez une opération et obtenez vos prochains blueprints.', 'Finde eine Quest, schalte eine Operation frei und verdiene deine nächsten Blueprints.')} />
       <MissionOperationShelf />
     </PageLayout>
     {catalog}

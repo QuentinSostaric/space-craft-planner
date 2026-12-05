@@ -300,7 +300,7 @@ export function Header() {
               it's trust information consulted rarely, not primary chrome. */}
           {activeChannel === 'live' && (
             <AppTooltip
-              content={`${t('Game build', 'Build du jeu')} ${liveVersion ?? t('Latest', 'Dernier')}${liveDate ? ` · ${liveDate}` : ''}`}
+              content={`${t('Game build', 'Build du jeu', 'Spiel-Build')} ${liveVersion ?? t('Latest', 'Dernier')}${liveDate ? ` · ${liveDate}` : ''}`}
             >
               <Box
                 sx={{
@@ -312,7 +312,7 @@ export function Header() {
                   flexShrink: 0,
                   cursor: 'default',
                 }}
-                aria-label={`${t('Game build', 'Build du jeu')} ${liveVersion ?? t('Latest', 'Dernier')}${liveDate ? ` · ${liveDate}` : ''}`}
+                aria-label={`${t('Game build', 'Build du jeu', 'Spiel-Build')} ${liveVersion ?? t('Latest', 'Dernier')}${liveDate ? ` · ${liveDate}` : ''}`}
               >
                 <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'success.main', flexShrink: 0 }} />
                 <Typography component="span" sx={{ fontFamily: FONT_MONO, fontWeight: 600, fontSize: TEXT_LABEL, color: 'text.secondary', whiteSpace: 'nowrap' }}>
@@ -352,7 +352,7 @@ export function Header() {
               size="sm"
               variant="secondary"
               startIcon={<DownloadOutlinedIcon sx={{ fontSize: 13 }} />}
-              ariaLabel={t('Download desktop app', 'Telecharger l app desktop', 'Desktop-App herunterladen')}
+              ariaLabel={t('Download desktop app', 'Télécharger l’app desktop', 'Desktop-App herunterladen')}
               sx={{
                 display: { xs: 'none', md: 'flex' },
                 height: 28,
@@ -376,7 +376,7 @@ export function Header() {
               content={
                 watcherError ?? (
                   !isLoggedIn
-                    ? t('Login to watch LIVE logs', 'Connecte-toi pour surveiller les logs LIVE')
+                    ? t('Login to watch LIVE logs', 'Connectez-vous pour surveiller les logs LIVE')
                     : !livePath
                       ? t('No LIVE installation detected', 'Aucune installation LIVE détectée')
                       : watcher.running

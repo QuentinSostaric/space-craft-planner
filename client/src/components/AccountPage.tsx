@@ -61,7 +61,7 @@ export function AccountPage() {
       label: t('Overview', 'Aperçu', 'Übersicht'),
       detail: t(
         'Your workspace at a glance',
-        'Ton espace en un coup d’œil',
+        'Votre espace en un coup d’œil',
         'Dein Arbeitsbereich im Überblick',
       ),
       icon: PersonOutlineOutlinedIcon,
@@ -79,7 +79,7 @@ export function AccountPage() {
     {
       id: 'requests',
       label: t('Craft requests', 'Demandes de craft', 'Craft-Anfragen'),
-      detail: t('Coordinate with other crafters', 'Coordonne tes crafts', 'Crafting gemeinsam planen'),
+      detail: t('Coordinate with other crafters', 'Coordonnez vos crafts', 'Crafting gemeinsam planen'),
       icon: HandymanOutlinedIcon,
     },
     {
@@ -118,7 +118,7 @@ export function AccountPage() {
         <PageHeader title={t('Account', 'Compte', 'Konto')} />
         <SurfaceState
           tone="loading"
-          title={t('Loading your account…', 'Chargement de ton compte…', 'Dein Konto wird geladen…')}
+          title={t('Loading your account…', 'Chargement de votre compte…', 'Dein Konto wird geladen…')}
         />
       </PageLayout>
     );
@@ -127,20 +127,20 @@ export function AccountPage() {
     <PageLayout sx={{ maxWidth: 1640, gap: 2.5 }}>
       <PageHeader
         title={t('Account', 'Compte', 'Konto')}
-        eyebrow={user ? undefined : 'SC CRAFT / ACCOUNT'}
+        eyebrow={user ? undefined : t('Item Fabricator / Account', 'Item Fabricator / Compte', 'Item Fabricator / Konto')}
         description={
           user ? (
             <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
               {t(
                 'Your collection. Your crew. Your way to craft.',
-                'Ta collection. Ton équipage. Ta façon de crafter.',
+                'Votre collection. Votre équipage. Votre façon de fabriquer.',
                 'Deine Sammlung. Deine Crew. Dein Crafting.',
               )}
             </Box>
           ) : (
             t(
               'Take your crafting workspace with you.',
-              'Retrouve ton espace de craft partout.',
+              'Retrouvez votre espace de craft partout.',
               'Dein Crafting-Arbeitsbereich, überall dabei.',
             )
           )
@@ -273,7 +273,7 @@ export function AccountPage() {
                 <Typography>
                   {t(
                     'Please verify your RSI account again to restore access to organization sharing. Your saved inventory is preserved.',
-                    'Vérifie à nouveau ton compte RSI pour rétablir le partage avec tes organisations. Ton inventaire est conservé.',
+                    'Vérifiez à nouveau votre compte RSI pour rétablir le partage avec vos organisations. Votre inventaire est conservé.',
                     'Verifiziere dein RSI-Konto erneut, um die Organisationsfreigabe wieder zu aktivieren. Dein Inventar bleibt erhalten.',
                   )}
                 </Typography>
@@ -293,7 +293,7 @@ export function AccountPage() {
               )}
               description={t(
                 'Refresh to try loading your saved workspace again.',
-                'Actualise pour recharger ton espace sauvegardé.',
+                'Actualisez pour recharger votre espace sauvegardé.',
                 'Aktualisiere, um deinen gespeicherten Arbeitsbereich erneut zu laden.',
               )}
             />
@@ -406,7 +406,7 @@ export function AccountPage() {
                     >
                       {t(
                         'Your inventory stays private until you choose to share it.',
-                        'Ton inventaire reste privé tant que tu ne choisis pas de le partager.',
+                        'Votre inventaire reste privé tant que vous ne choisissez pas de le partager.',
                         'Dein Inventar bleibt privat, bis du es freigibst.',
                       )}
                     </Typography>

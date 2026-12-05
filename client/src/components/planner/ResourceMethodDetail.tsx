@@ -152,7 +152,7 @@ export function ResourceMethodDetail({ resourceName, method }: ResourceMethodDet
           <Typography variant="caption" sx={{ color: 'text.secondary', fontStyle: 'italic' }}>
             {t(
               'Manual collection. Enter what you gathered.',
-              'Collecte manuelle. Saisissez ce que vous avez recolte.',
+              'Collecte manuelle. Saisissez ce que vous avez récolté.',
             )}
           </Typography>
         </Box>
@@ -173,9 +173,9 @@ export function ResourceMethodDetail({ resourceName, method }: ResourceMethodDet
               <TableHead>
                 <TableRow>
                   <TableCell>{t('Provider', 'Fournisseur')}</TableCell>
-                  <TableCell>{t('Method', 'Methode')}</TableCell>
+                  <TableCell>{t('Method', 'Méthode')}</TableCell>
                   <TableCell>{t('Type', 'Type')}</TableCell>
-                  <TableCell>{t('System', 'Systeme')}</TableCell>
+                  <TableCell>{t('System', 'Système')}</TableCell>
                   <TableCell>{t('Share', 'Part')}</TableCell>
                   <TableCell>{t('Tier', 'Tier')}</TableCell>
                   <TableCell>{t('Confidence', 'Confiance')}</TableCell>
@@ -225,7 +225,7 @@ export function ResourceMethodDetail({ resourceName, method }: ResourceMethodDet
       <Typography variant="caption" sx={{ color: 'text.secondary', fontStyle: 'italic' }}>
         {t(
           'Recovered by dismantling. Enter what you got.',
-          'Recupere par demantelement. Saisissez ce que vous avez obtenu.',
+          'Récupéré par démantèlement. Saisissez ce que vous avez obtenu.',
         )}
       </Typography>
     );
@@ -236,7 +236,7 @@ export function ResourceMethodDetail({ resourceName, method }: ResourceMethodDet
       <Typography variant="caption" sx={{ color: 'text.secondary', fontStyle: 'italic' }}>
         {t(
           'Bought from a shop or terminal. Enter what you bought.',
-          'Achete en magasin ou terminal. Saisissez ce que vous avez achete.',
+          'Acheté en magasin ou terminal. Saisissez ce que vous avez acheté.',
         )}
       </Typography>
     );
@@ -260,7 +260,7 @@ export function ResourceMethodDetail({ resourceName, method }: ResourceMethodDet
       <Typography variant="caption" sx={{ color: 'text.secondary', fontStyle: 'italic' }}>
         {t(
           'No contract found with this resource objective in the current dataset.',
-          'Aucun contrat trouve avec cet objectif ressource dans le dataset actuel.',
+          'Aucun contrat trouvé avec cet objectif de ressource dans le dataset actuel.',
         )}
       </Typography>
     );
@@ -285,7 +285,7 @@ export function ResourceMethodDetail({ resourceName, method }: ResourceMethodDet
           activityKind === 'combat'
             ? t('Combat', 'Combat')
             : activityKind === 'recovery'
-              ? t('Recovery', 'Recuperation')
+              ? t('Recovery', 'Récupération')
               : t('Objective', 'Objectif');
         const missionSlug = missionSlugFromContract(
           contract.contractDebugName,

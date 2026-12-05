@@ -33,7 +33,7 @@ export function WorkbenchHome({ onSelect, suggestions }: {
     );
   }, [blueprints, favorites, inventory, query, scope]);
   const modules = [
-    { href: '/blueprints', title: t('Blueprints', 'Blueprints', 'Baupläne'), value: blueprints.length,
+    { href: '/blueprints', title: t('Blueprints', 'Blueprints', 'Blueprints'), value: blueprints.length,
       description: t('Explore recipes & compare builds', 'Explorer les recettes et comparer les builds', 'Rezepte und Builds vergleichen') },
     { href: '/resources', title: t('Resources', 'Ressources', 'Ressourcen'), value: activeDataset.resources.length,
       description: t('Locate materials & supply sources', 'Localiser les matériaux et leurs sources', 'Materialien und Bezugsquellen finden') },
@@ -62,25 +62,25 @@ export function WorkbenchHome({ onSelect, suggestions }: {
         <Box className="workbench-library-toolbar">
           <Box className="workbench-library-heading">
             <Typography component="h2" sx={{ fontSize: '0.875rem', fontWeight: 700 }}>
-              {t('Select a blueprint', 'Sélectionner un blueprint', 'Bauplan auswählen')}
+              {t('Select a blueprint', 'Sélectionner un blueprint', 'Blueprint auswählen')}
             </Typography>
             <span className="workbench-result-count" aria-live="polite">{filtered.length} {t('results', 'résultats', 'Ergebnisse')}</span>
           </Box>
           <Box sx={{ flex: '1 1 260px', minWidth: 0 }}>
           <AppTextField id="workbench-search" type="search" value={query} onValueChange={setQuery}
-            ariaLabel={t('Search the blueprint register', 'Rechercher dans le registre', 'Bauplanregister durchsuchen')}
+            ariaLabel={t('Search the blueprint register', 'Rechercher dans le registre', 'Blueprintregister durchsuchen')}
             placeholder={t('Name, manufacturer, category…', 'Nom, fabricant, catégorie…', 'Name, Hersteller, Kategorie…')}
             sx={{ minHeight: 36, px: 1.25, width: '100%' }} />
           </Box>
           <AppToggleGroup value={scope} onValueChange={setScope}
-            ariaLabel={t('Blueprint scope', 'Collection de blueprints', 'Bauplansammlung')}
+            ariaLabel={t('Blueprint scope', 'Collection de blueprints', 'Blueprintsammlung')}
             options={[
               { value: 'all', label: t('All', 'Tous', 'Alle') },
               { value: 'favorites', label: t('Favorites', 'Favoris', 'Favoriten') },
               { value: 'inventory', label: t('Inventory', 'Inventaire', 'Inventar') },
             ]} partSx={{ button: { minHeight: 32, px: 1.25, fontSize: '0.75rem' } }} />
         </Box>
-        <div className="workbench-item-grid" role="list" aria-label={t('Blueprint register', 'Registre des blueprints', 'Bauplanregister')}>
+        <div className="workbench-item-grid" role="list" aria-label={t('Blueprint register', 'Registre des blueprints', 'Blueprintregister')}>
           {filtered.slice(0, visibleCount).map((bp) => (
             <div role="listitem" key={bp.id}>
               <button type="button" className="workbench-item-choice" onClick={() => onSelect(bp)}
@@ -100,14 +100,14 @@ export function WorkbenchHome({ onSelect, suggestions }: {
           ))}
           {filtered.length === 0 && (
             <div className="workbench-empty">
-              {t('No blueprints in this selection. Try another collection or search.', 'Aucun blueprint dans cette sélection. Changez de collection ou de recherche.', 'Keine Baupläne gefunden. Andere Sammlung oder Suche versuchen.')}
+              {t('No blueprints in this selection. Try another collection or search.', 'Aucun blueprint dans cette sélection. Changez de collection ou de recherche.', 'Keine Blueprints gefunden. Andere Sammlung oder Suche versuchen.')}
             </div>
           )}
         </div>
         {filtered.length > visibleCount && (
           <Box sx={{ p: 1.25, borderTop: '1px solid', borderColor: 'divider' }}>
             <AppButton size="sm" variant="secondary" onClick={() => setVisibleCount((count) => count + 24)}>
-              {t('Show more blueprints', 'Afficher plus de blueprints', 'Weitere Baupläne anzeigen')} ({filtered.length - visibleCount})
+              {t('Show more blueprints', 'Afficher plus de blueprints', 'Weitere Blueprints anzeigen')} ({filtered.length - visibleCount})
             </AppButton>
           </Box>
         )}
@@ -115,8 +115,8 @@ export function WorkbenchHome({ onSelect, suggestions }: {
       <div className="workbench-support">
         {suggestions.length > 0 && (
           <details className="workspace-disclosure fabricator-disclosure workbench-suggestions">
-            <summary><strong>{t('Easiest confirmed drops', 'Drops confirmés les plus accessibles', 'Leichteste bestätigte Drops')}</strong>
-              <span className="fabricator-disclosure-note">{suggestions.length} {t('blueprints', 'blueprints', 'Baupläne')}</span>
+            <summary><strong>{t('Easiest confirmed drops', 'Récompenses confirmées les plus accessibles', 'Leichteste bestätigte Drops')}</strong>
+              <span className="fabricator-disclosure-note">{suggestions.length} {t('blueprints', 'blueprints', 'Blueprints')}</span>
             </summary>
             <div className="workbench-item-grid">
               {suggestions.map((entry) => {

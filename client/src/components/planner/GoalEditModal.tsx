@@ -64,7 +64,7 @@ export function GoalEditModal({ goal, onClose }: GoalEditModalProps) {
           </Typography>
         </Box>
       )}
-      description={`${t('Build index', 'Indice de build')}: ${qualityScore}/1000`}
+      description={`${t('Build index', 'Indice de qualité')}: ${qualityScore}/1000`}
       closeLabel={t('Close', 'Fermer')}
       width="min(40rem, calc(100vw - 1rem))"
       footer={(
@@ -92,7 +92,7 @@ export function GoalEditModal({ goal, onClose }: GoalEditModalProps) {
       }}
     >
       <Typography sx={{ color: 'text.secondary', fontFamily: FONT_MONO, mb: 1.5 }}>
-        {t('Build index', 'Indice de build')}: <strong>{qualityScore}</strong>/1000
+        {t('Build index', 'Indice de qualité')}: <strong>{qualityScore}</strong>/1000
       </Typography>
       {!blueprint.detailsLoaded ? (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -126,7 +126,7 @@ export function GoalEditModal({ goal, onClose }: GoalEditModalProps) {
                     min={0}
                     max={1000}
                     step={1}
-                    ariaLabel={t(`Assigned quality for ${requirementName}`, `Qualité assignée pour ${requirementName}`)}
+                    ariaLabel={t(`Assigned quality for ${requirementName}`, `Qualité assignée pour ${requirementName}`, `Zugewiesene Qualität für ${requirementName}`)}
                     sx={{ width: 88, textAlign: 'center' }}
                   />
                   <AppButton variant="ghost" size="sm" onClick={() => setSlotQuality(slot.id, slot.minQuality ?? 0)}>{t('Min', 'Min')}</AppButton>

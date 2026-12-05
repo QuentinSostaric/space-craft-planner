@@ -90,7 +90,7 @@ export function PrivacyPolicyPage() {
             <Box component="a" sx={{ color: 'brand.blue', '&:hover': { textDecoration: 'underline' } }} href="https://x.com/ThSamon" target="_blank" rel="noopener noreferrer">@ThSamon</Box>
             {t(
               '. This site is not affiliated with Cloud Imperium Games.',
-              '. Ce site n\'est pas affilié à Cloud Imperium Games.',
+              '. Ce site n’est pas affilié à Cloud Imperium Games.',
               '. Diese Website ist nicht mit Cloud Imperium Games verbunden.',
             )}
           </P>
@@ -109,7 +109,7 @@ export function PrivacyPolicyPage() {
               <strong>{t('Discord profile', 'Profil Discord', 'Discord-Profil')}</strong>
               {t(
                 ': your username, display name, and avatar URL, used solely to identify your account.',
-                ' : votre nom d\'utilisateur, votre nom d\'affichage et l\'URL de votre avatar, utilisés uniquement pour identifier votre compte.',
+                ' : votre nom d’utilisateur, votre nom d’affichage et l’URL de votre avatar, utilisés uniquement pour identifier votre compte.',
                 ': Benutzername, Anzeigename und Avatar-URL, ausschließlich zur Kontoidentifikation.',
               )}
             </Li>
@@ -118,7 +118,7 @@ export function PrivacyPolicyPage() {
               {t(
                 ': your favorite blueprints, planner goals and tasks, resource inventory, and organization memberships.',
                 ' : vos plans favoris, vos objectifs et tâches de planification, votre inventaire de ressources et vos adhésions à des organisations.',
-                ': Lieblings-Baupläne, Planungsziele und -aufgaben, Ressourceninventar und Organisationsmitgliedschaften.',
+                ': Lieblings-Blueprints, Planungsziele und -aufgaben, Ressourceninventar und Organisationsmitgliedschaften.',
               )}
             </Li>
             <Li>
@@ -133,7 +133,7 @@ export function PrivacyPolicyPage() {
               <strong>{t('Session credentials', 'Identifiants de session', 'Sitzungsdaten')}</strong>
               {t(
                 ': a signed session token stored in a browser cookie (web, expires after 30 days) or in your operating system\'s secure credential store and a local file (desktop app, expires after 7 days).',
-                ' : un jeton de session signé stocké dans un cookie de navigateur (web, expire après 30 jours) ou dans le magasin d\'identifiants sécurisé de votre système d\'exploitation et un fichier local (application desktop, expire après 7 jours).',
+                ' : un jeton de session signé stocké dans un cookie de navigateur (web, expire après 30 jours) ou dans le magasin d’identifiants sécurisé de votre système d’exploitation et un fichier local (application desktop, expire après 7 jours).',
                 ': Ein signiertes Sitzungs-Token, gespeichert in einem Browser-Cookie (Web, läuft nach 30 Tagen ab) oder im sicheren Anmeldedatenspeicher des Betriebssystems und einer lokalen Datei (Desktop-App, läuft nach 7 Tagen ab).',
               )}
             </Li>
@@ -141,7 +141,7 @@ export function PrivacyPolicyPage() {
           <P>
             {t(
               'Your browser\'s local storage also holds your language preference, color theme, navigation state, and cookie/data consent acknowledgement. This data never leaves your device.',
-              'Le stockage local de votre navigateur contient également votre préférence de langue, votre thème de couleur, l\'état de la navigation et votre consentement. Ces données ne quittent jamais votre appareil.',
+              'Le stockage local de votre navigateur contient également votre préférence de langue, votre thème de couleur, l’état de la navigation et votre consentement. Ces données ne quittent jamais votre appareil.',
               'Im lokalen Browserspeicher werden außerdem Spracheinstellung, Farbthema, Navigationsstatus und Einwilligung gespeichert. Diese Daten verlassen Ihr Gerät nie.',
             )}
           </P>
@@ -237,7 +237,7 @@ export function PrivacyPolicyPage() {
           <P>
             {t(
               'You may also contact us (see below) to request access to, correction, or portability of your personal data.',
-              'Vous pouvez également nous contacter (voir ci-dessous) pour demander l\'accès, la correction ou la portabilité de vos données personnelles.',
+              'Vous pouvez également nous contacter (voir ci-dessous) pour demander l’accès, la correction ou la portabilité de vos données personnelles.',
               'Sie können uns auch kontaktieren (siehe unten), um Zugang zu Ihren personenbezogenen Daten, deren Berichtigung oder Übertragbarkeit zu beantragen.',
             )}
           </P>

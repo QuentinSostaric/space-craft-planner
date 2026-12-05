@@ -300,8 +300,8 @@ export const ShipComponentCard = memo(function ShipComponentCard({
             <Typography variant="caption" sx={{ color: 'text.disabled' }}>
               {t(
                 'Blueprint data pending for this component family.',
-                'Donnees blueprint en attente pour cette famille de composants.',
-                'Blueprint-Daten fur diese Komponentenfamilie folgen spater.',
+                'Données blueprint en attente pour cette famille de composants.',
+                'Blueprint-Daten für diese Komponentenfamilie folgen später.',
               )}
             </Typography>
           )}

@@ -48,14 +48,14 @@ const CATEGORY_FILTERS: Array<{ value: CategoryFilter } & LocalizedOption> = [
   { value: 'fps-backpack', label: ls('Backpacks', 'Sacs', 'Rucksäcke') },
   { value: 'fps-magazine', label: ls('Magazines', 'Chargeurs', 'Magazine') },
   { value: 'powerplant', label: ls('Power', 'Centrales', 'Kraftwerke') },
-  { value: 'cooler', label: ls('Coolers', 'Refroid.', 'Kuhler') },
+  { value: 'cooler', label: ls('Coolers', 'Refroid.', 'Kühler') },
   { value: 'shield-generator', label: ls('Shields', 'Boucliers', 'Schilde') },
   { value: 'quantum-drive', label: ls('Quantum', 'Quantique', 'Quantum') },
   { value: 'radar', label: ls('Radars', 'Radars', 'Radare') },
   { value: 'fuel-nozzle', label: ls('Fuel', 'Carburant', 'Kraftstoff') },
   { value: 'ship-weapon', label: ls('Ship guns', 'Armes v.', 'Schiffswaffen') },
   { value: 'mining-laser', label: ls('Mining', 'Minage', 'Bergbau') },
-  { value: 'salvage-head', label: ls('Salvage', 'Salvage', 'Bergung') },
+  { value: 'salvage-head', label: ls('Salvage', 'Récupération', 'Bergung') },
   { value: 'tractor-beam', label: ls('Tractor', 'Tracteur', 'Traktor') },
 ];
 
@@ -122,16 +122,16 @@ const SHIP_COMPONENT_FAMILY_OPTIONS: Record<string, LocalizedOption> = {
     label: ls('Refueling nozzles', 'Becs de ravitaillement', 'Betankungsdusen'),
   },
   'fuel-pod': { label: ls('Fuel pods', 'Pods carburant', 'Treibstofftanks') },
-  'salvage-head': { label: ls('Salvage heads', 'Tetes de salvage', 'Bergungskopfe') },
+  'salvage-head': { label: ls('Salvage heads', 'Têtes de salvage', 'Bergungskopfe') },
   'salvage-modifier': {
     label: ls('Salvage modifiers', 'Modules salvage', 'Bergungsmodule'),
   },
   'mining-laser': { label: ls('Mining lasers', 'Lasers de minage', 'Bergbaulaser') },
   'mining-module': { label: ls('Mining modules', 'Modules de minage', 'Bergbaumodule') },
   powerplant: { label: ls('Power plants', 'Centrales', 'Kraftwerke') },
-  cooler: { label: ls('Coolers', 'Refroidisseurs', 'Kuhler') },
+  cooler: { label: ls('Coolers', 'Refroidisseurs', 'Kühler') },
   'shield-generator': {
-    label: ls('Shield generators', 'Generateurs de bouclier', 'Schildgeneratoren'),
+    label: ls('Shield generators', 'Générateurs de bouclier', 'Schildgeneratoren'),
   },
   'quantum-drive': { label: ls('Quantum drives', 'Moteurs quantiques', 'Quantenantriebe') },
   radar: { label: ls('Radars', 'Radars', 'Radare') },
@@ -141,7 +141,7 @@ const SHIP_COMPONENT_FAMILY_OPTIONS: Record<string, LocalizedOption> = {
   'qed-qid': { label: ls('QED / QID', 'QED / QID', 'QED / QID') },
   'jump-drive': { label: ls('Jump drives', 'Moteurs de saut', 'Sprungantriebe') },
   thruster: { label: ls('Thrusters', 'Propulseurs', 'Triebwerke') },
-  'fuel-tank': { label: ls('Fuel tanks', 'Reservoirs', 'Treibstofftanks') },
+  'fuel-tank': { label: ls('Fuel tanks', 'Réservoirs', 'Treibstofftanks') },
   'fuel-intake': { label: ls('Fuel intakes', 'Prises carburant', 'Treibstoffaufnahmen') },
   battery: { label: ls('Batteries', 'Batteries', 'Batterien') },
   computer: { label: ls('Computers', 'Ordinateurs', 'Computer') },
@@ -570,12 +570,12 @@ export function BlueprintExplorer() {
           value={String(blueprintStats.manufacturerCount)}
         />
         <PageStatCard
-          label={t('Mission-linked', 'Liees aux missions')}
+          label={t('Mission-linked', 'Liées aux missions')}
           value={String(blueprintStats.missionLinkedCount)}
           domain="blue"
         />
         <PageStatCard
-          label={t('Required materials', 'Materiaux requis')}
+          label={t('Required materials', 'Matériaux requis')}
           value={String(blueprintStats.materialCount)}
           domain="green"
         />
@@ -585,25 +585,25 @@ export function BlueprintExplorer() {
         <DatasetTooOldNotice
           variant="caption"
           action={librarySegment === 'obtainable'
-            ? { label: t('Show all blueprints', 'Afficher tous les blueprints', 'Alle Baupläne anzeigen'), onClick: () => setLibrarySegment('all') }
+            ? { label: t('Show all blueprints', 'Afficher tous les blueprints', 'Alle Blueprints anzeigen'), onClick: () => setLibrarySegment('all') }
             : undefined}
         />
       )}
 
       <ResponsiveFilters
-        title={t('Blueprint filters and sorting', 'Filtres et tri des blueprints')}
-        triggerLabel={t('Filters and sort', 'Filtres et tri')}
-        closeLabel={t('Show results', 'Afficher les résultats')}
-        dismissLabel={t('Close filters', 'Fermer les filtres')}
+        title={t('Blueprint filters and sorting', 'Filtres et tri des blueprints', 'Blueprint-Filter und Sortierung')}
+        triggerLabel={t('Filters and sort', 'Filtres et tri', 'Filter und Sortierung')}
+        closeLabel={t('Show results', 'Afficher les résultats', 'Ergebnisse anzeigen')}
+        dismissLabel={t('Close filters', 'Fermer les filtres', 'Filter schließen')}
         summary={
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            {librarySegment === 'all' ? t('All blueprints', 'Tous les blueprints', 'Alle Baupläne') : getOptionText(SEGMENTS.find((segment) => segment.value === librarySegment)!, lang)}
+            {librarySegment === 'all' ? t('All blueprints', 'Tous les blueprints', 'Alle Blueprints') : getOptionText(SEGMENTS.find((segment) => segment.value === librarySegment)!, lang)}
             {hasActiveFilters ? ` · ${t('Filters active', 'Filtres actifs', 'Filter aktiv')}` : ''}
           </Typography>
         }
         actions={hasActiveFilters ? (
           <AppButton variant="secondary" size="sm" onClick={clearAllFilters}>
-            {t('Reset', 'Reinitialiser', 'Zurucksetzen')}
+            {t('Reset', 'Réinitialiser', 'Zurücksetzen')}
           </AppButton>
         ) : undefined}
       >
@@ -627,7 +627,7 @@ export function BlueprintExplorer() {
           placeholder={t('Search blueprints...', 'Rechercher des blueprints...', 'Blueprints suchen...')}
           value={searchQuery}
           onValueChange={setSearchQuery}
-          ariaLabel={t('Search blueprints', 'Rechercher des blueprints')}
+          ariaLabel={t('Search blueprints', 'Rechercher des blueprints', 'Blueprints durchsuchen')}
           fieldSx={{
             flex: '1 1 auto',
             maxWidth: 360,
@@ -656,7 +656,7 @@ export function BlueprintExplorer() {
             ),
           }))}
           onValueChange={(value) => setLibrarySegment(value)}
-          ariaLabel={t('Library filter', 'Filtre bibliotheque')}
+          ariaLabel={t('Library filter', 'Filtre bibliothèque')}
           sx={{ flexShrink: 0 }}
           partSx={{ button: { fontSize: '.75rem', px: { xs: 0.75, sm: 1.25 }, minHeight: 32, lineHeight: 1.1 } }}
         />
@@ -742,7 +742,7 @@ export function BlueprintExplorer() {
               flexShrink: 0,
             }}
           >
-            {t('Reset', 'Reinitialiser', 'Zurucksetzen')}
+            {t('Reset', 'Réinitialiser', 'Zurücksetzen')}
           </AppButton>
         )}
 
@@ -777,7 +777,7 @@ export function BlueprintExplorer() {
             </Typography>
             <IconButton
               onClick={() => setActiveBlueprint(null)}
-              aria-label={t('Back to library', 'Retour a la bibliotheque')}
+              aria-label={t('Back to library', 'Retour à la bibliothèque')}
               size="small"
               sx={{ p: 0.25 }}
             >
@@ -790,7 +790,7 @@ export function BlueprintExplorer() {
       {/* ── Category chip strip ── */}
       <Box
         component="nav"
-        aria-label={t('Category filter', 'Filtre categorie')}
+        aria-label={t('Category filter', 'Filtre catégorie')}
         sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}
       >
         {CATEGORY_FILTERS.map(({ value, ...option }) => (
@@ -801,7 +801,7 @@ export function BlueprintExplorer() {
             tone="primary"
             outlined={categoryFilter !== value}
             selected={categoryFilter === value}
-            ariaLabel={`${t('Filter by', 'Filtrer par')} ${getOptionText(option, lang)}`}
+            ariaLabel={`${t('Filter by', 'Filtrer par', 'Filtern nach')} ${getOptionText(option, lang)}`}
             onClick={() => setCategoryFilter(value)}
             sx={{ maxWidth: 180 }}
           />
@@ -842,13 +842,13 @@ export function BlueprintExplorer() {
               placeholder={t('Manufacturer', 'Fabricant')}
             />
             <AppSelect
-              label={t('Required material', 'Materiau requis')}
+              label={t('Required material', 'Matériau requis')}
               value={materialFilter}
               options={materials.map((option) => ({ label: option, value: option }))}
               onValueChange={setMaterialFilter}
               clearable
               filterable
-              placeholder={t('Required material', 'Materiau requis')}
+              placeholder={t('Required material', 'Matériau requis')}
             />
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
               <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: TEXT_LABEL, ml: 0.25 }}>
@@ -858,8 +858,8 @@ export function BlueprintExplorer() {
                 value={legalityFilter}
                 options={[
                   { value: 'all', label: t('All', 'Tous') },
-                  { value: 'lawful', label: t('Lawful', 'Legal') },
-                  { value: 'unlawful', label: t('Unlawful', 'Illegal') },
+                  { value: 'lawful', label: t('Lawful', 'Légal') },
+                  { value: 'unlawful', label: t('Unlawful', 'Illégal') },
                 ]}
                 onValueChange={(value) => setLegalityFilter(value)}
                 ariaLabel={t('Legality filter', 'Filtre légalité')}
@@ -984,7 +984,7 @@ export function BlueprintExplorer() {
               value={rarityFilter}
               options={RARITY_OPTIONS.map((option) => ({ value: option.value, label: getOptionText(option, lang) }))}
               onValueChange={(value) => { if (value) setRarityFilter(value); }}
-              ariaLabel={t('Rarity filter', 'Filtre rareté')}
+              ariaLabel={t('Rarity filter', 'Filtre rareté', 'Seltenheitsfilter')}
             />
             <AppSelect
               value={slotCountFilter}
@@ -996,7 +996,7 @@ export function BlueprintExplorer() {
               value={craftTimeFilter}
               options={CRAFT_TIME_OPTIONS.map((option) => ({ value: option.value, label: getOptionText(option, lang) }))}
               onValueChange={(value) => { if (value) setCraftTimeFilter(value); }}
-              ariaLabel={t('Craft time filter', 'Filtre temps de craft')}
+              ariaLabel={t('Craft time filter', 'Filtre temps de fabrication', 'Filter Fertigungszeit')}
             />
             <AppSelect
               label={t('Mission employer', 'Employeur de mission')}
@@ -1058,7 +1058,7 @@ export function BlueprintExplorer() {
               )}
               {rarityFilter !== 'all' && <AppChip label={`${t('Rarity', 'Rareté')}: ${getOptionText(RARITY_OPTIONS.find((option) => option.value === rarityFilter) ?? RARITY_OPTIONS[0], lang)}`} size="small" />}
               {slotCountFilter !== 'all' && <AppChip label={`${t('Slots', 'Slots')}: ${slotCountFilter}`} size="small" />}
-              {craftTimeFilter !== 'all' && <AppChip label={`${t('Craft time', 'Temps de craft')}: ${craftTimeFilter}`} size="small" />}
+              {craftTimeFilter !== 'all' && <AppChip label={`${t('Craft time', 'Temps de fabrication')}: ${craftTimeFilter}`} size="small" />}
               {acquisitionEmployerFilter && <AppChip label={`${t('Employer', 'Employeur')}: ${acquisitionEmployerFilter}`} size="small" />}
               {acquisitionScaleFilter && <AppChip label={`${t('Scale', 'Portée')}: ${acquisitionScaleFilter}`} size="small" />}
               {acquisitionStandingFilter !== 'all' && <AppChip label={`${t('Standing', 'Réputation')}: ${getStandingLabel(acquisitionStandingFilter, lang)}`} size="small" />}

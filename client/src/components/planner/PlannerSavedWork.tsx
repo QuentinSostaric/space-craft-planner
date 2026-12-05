@@ -51,8 +51,8 @@ export function PlannerSavedWork() {
         <AppButton variant={view === 'resources' ? 'secondary' : 'ghost'} size="sm" ariaPressed={view === 'resources'} onClick={() => setView('resources')}>{t('Materials', 'Matériaux', 'Materialien')} · {aggregated.length}</AppButton>
         <AppButton variant={view === 'tasks' ? 'secondary' : 'ghost'} size="sm" ariaPressed={view === 'tasks'} onClick={() => setView('tasks')}>{t('Tasks', 'Tâches', 'Aufgaben')} · {plannerTodoItems.length}</AppButton>
       </div>
-      {view === 'goals' ? <><p className="planner-saved-work-hint">{t('Your saved crafts. Select one to reopen its configuration in the workbench.', 'Vos fabrications enregistrées. Sélectionnez-en une pour retrouver sa configuration dans l’atelier.', 'Ihre gespeicherten Fertigungen. Wählen Sie eine aus, um ihre Konfiguration in der Werkbank zu öffnen.')}</p><GoalsList /></>
-        : view === 'resources' ? <><p className="planner-saved-work-hint">{t('Materials from your craft queue and collection requests, combined in one checklist.', 'Les matériaux de votre file de fabrication et vos demandes de collecte, réunis dans une liste à cocher.', 'Materialien aus Ihrer Fertigungswarteschlange und Ihren Sammelanfragen in einer Checkliste.')}</p><ResourcesList aggregated={aggregated} /></>
+      {view === 'goals' ? <><p className="planner-saved-work-hint">{t('Your saved crafts. Select one to reopen its configuration in the workbench.', 'Vos fabrications enregistrées. Sélectionnez-en une pour retrouver sa configuration dans l’atelier.', 'Deine gespeicherten Fertigungen. Wähle eine aus, um ihre Konfiguration in der Werkbank zu öffnen.')}</p><GoalsList /></>
+        : view === 'resources' ? <><p className="planner-saved-work-hint">{t('Materials from your craft queue and collection requests, combined in one checklist.', 'Les matériaux de votre file de fabrication et vos demandes de collecte, réunis dans une liste à cocher.', 'Materialien aus deiner Fertigungswarteschlange und deinen Sammelanfragen in einer Checkliste.')}</p><ResourcesList aggregated={aggregated} /></>
           : <PlannerTodoBoard />}
     </div>}
   </details>;

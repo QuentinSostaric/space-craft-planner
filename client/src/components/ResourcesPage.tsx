@@ -145,11 +145,11 @@ function getResourceFamilyLabel(
 ): string {
   const labels: Record<ResourceFamilyFilter, { en: string; fr: string; de?: string }> = {
     all: { en: 'All', fr: 'Toutes', de: 'Alle' },
-    metal: { en: 'Metal', fr: 'Metal', de: 'Metall' },
-    mineral: { en: 'Mineral', fr: 'Mineral', de: 'Mineral' },
+    metal: { en: 'Metal', fr: 'Métal', de: 'Metall' },
+    mineral: { en: 'Mineral', fr: 'Minéral', de: 'Mineral' },
     crystal: { en: 'Crystal', fr: 'Cristal', de: 'Kristall' },
     ice: { en: 'Ice', fr: 'Glace', de: 'Eis' },
-    'crafting-slot': { en: 'Crafting part', fr: 'Piece de craft', de: 'Fertigungsteil' },
+    'crafting-slot': { en: 'Crafting part', fr: 'Pièce de craft', de: 'Fertigungsteil' },
   };
 
   return loc(labels[family] ?? labels.all, lang);
@@ -161,8 +161,8 @@ function getSourceTypeLabel(
 ): string {
   const labels: Record<ResourceSourceTypeFilter, { en: string; fr: string; de?: string }> = {
     all: { en: 'All', fr: 'Toutes', de: 'Alle' },
-    planetary: { en: 'Planetary', fr: 'Planetaires', de: 'Planetar' },
-    asteroid: { en: 'Asteroid', fr: 'Asteroides', de: 'Asteroid' },
+    planetary: { en: 'Planetary', fr: 'Planétaires', de: 'Planetar' },
+    asteroid: { en: 'Asteroid', fr: 'Astéroïdes', de: 'Asteroid' },
   };
 
   return loc(labels[type], lang);
@@ -648,13 +648,13 @@ function ResourceMissionSection({
         </Stack>
         {missionRewardsLoading ? (
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            {t('Loading mission data...', 'Chargement des donnees mission...')}
+            {t('Loading mission data...', 'Chargement des données de mission…')}
           </Typography>
         ) : !hasMissionRewardData ? (
           <DatasetTooOldNotice />
         ) : selection.length === 0 ? (
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            {t('No mission objectives currently reference this resource.', 'Aucun objectif de mission ne reference actuellement cette ressource.')}
+            {t('No mission objectives currently reference this resource.', 'Aucun objectif de mission ne référence actuellement cette ressource.')}
           </Typography>
         ) : (
           <Box
@@ -821,12 +821,12 @@ function ResourceBlueprintUsageSection({
         >
           <Stack direction="row" spacing={1} alignItems="center">
             <ViewInArOutlinedIcon sx={{ color: 'secondary.main', fontSize: '1.1rem' }} />
-            <Typography component="h2" variant="overline">{t('Used In Blueprints', 'Utilisee dans les blueprints')}</Typography>
+            <Typography component="h2" variant="overline">{t('Used In Blueprints', 'Utilisée dans les blueprints')}</Typography>
           </Stack>
           {categoryOptions.length > 1 && (
             <Box
               role="group"
-              aria-label={t('Filter blueprints by category', 'Filtrer les blueprints par catégorie')}
+              aria-label={t('Filter blueprints by category', 'Filtrer les blueprints par catégorie', 'Blueprints nach Kategorie filtern')}
               sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}
             >
               <AppButton
@@ -856,7 +856,7 @@ function ResourceBlueprintUsageSection({
 
         {filteredBlueprints.length === 0 ? (
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            {t('No blueprint currently uses this resource.', 'Aucun blueprint n utilise actuellement cette ressource.')}
+            {t('No blueprint currently uses this resource.', 'Aucun blueprint n’utilise actuellement cette ressource.')}
           </Typography>
         ) : (
           <Box
@@ -1029,8 +1029,8 @@ export function ResourcesPage() {
       setInventoryError(
         t(
           'Enter a valid quantity before adding this resource to the inventory.',
-          'Saisis une quantite valide avant d ajouter cette ressource a l inventaire.',
-          'Gib eine gultige Menge ein, bevor du diese Ressource zum Inventar hinzufugst.',
+          'Saisissez une quantité valide avant d’ajouter cette ressource à l’inventaire.',
+          'Gib eine gültige Menge ein, bevor du diese Ressource zum Inventar hinzufügst.',
         ),
       );
       return;
@@ -1083,7 +1083,7 @@ export function ResourcesPage() {
           ? error.message
           : t(
               'Failed to update the resource inventory.',
-              'La mise a jour de l inventaire de ressources a echoue.',
+              'La mise à jour de l’inventaire de ressources a échoué.',
               'Das Ressourceninventar konnte nicht aktualisiert werden.',
             ),
       );
@@ -1369,12 +1369,12 @@ export function ResourcesPage() {
           inventoryDialog
             ? t(
                 `Add ${inventoryDialog.resourceName} to inventory`,
-                `Ajouter ${inventoryDialog.resourceName} a l inventaire`,
-                `${inventoryDialog.resourceName} zum Inventar hinzufugen`,
+                `Ajouter ${inventoryDialog.resourceName} à l’inventaire`,
+                `${inventoryDialog.resourceName} zum Inventar hinzufügen`,
               )
-            : t('Add resource to inventory', 'Ajouter la ressource a l inventaire')
+            : t('Add resource to inventory', 'Ajouter la ressource à l’inventaire')
         }
-        closeLabel={t('Close inventory dialog', 'Fermer la fenêtre d inventaire')}
+        closeLabel={t('Close inventory dialog', 'Fermer la fenêtre d’inventaire', 'Inventardialog schließen')}
         dismissable={!inventoryBusy}
         width="min(28rem, calc(100vw - 2rem))"
         footer={
@@ -1385,7 +1385,7 @@ export function ResourcesPage() {
             <AppButton variant="primary" onClick={() => { void submitInventoryDialog(); }} disabled={inventoryBusy}>
               {inventoryBusy
                 ? t('Saving...', 'Enregistrement...', 'Speichere...')
-                : t('Add entry', 'Ajouter l entree', 'Eintrag hinzufugen')}
+                : t('Add entry', 'Ajouter l’entrée', 'Eintrag hinzufügen')}
             </AppButton>
           </Box>
         }
@@ -1412,11 +1412,11 @@ export function ResourcesPage() {
                   : current,
               );
             }}
-            ariaLabel={`${t('Quantity', 'Quantite', 'Menge')} (${inventoryDialog?.quantityUnit === 'count' ? t('items', 'objets', 'Teile') : 'SCU'})`}
+            ariaLabel={`${t('Quantity', 'Quantité', 'Menge')} (${inventoryDialog?.quantityUnit === 'count' ? t('items', 'objets', 'Teile') : 'SCU'})`}
           />
 
           <AppTextField
-            label={t('Quality (optional)', 'Qualite (optionnelle)', 'Qualitat (optional)')}
+            label={t('Quality (optional)', 'Qualité (facultative)', 'Qualität (optional)')}
             type="number"
             value={inventoryDialog?.quality ?? ''}
             onValueChange={(value) => {
@@ -1429,7 +1429,7 @@ export function ResourcesPage() {
                   : current,
               );
             }}
-            ariaLabel={t('Quality (optional)', 'Qualite (optionnelle)', 'Qualitat (optional)')}
+            ariaLabel={t('Quality (optional)', 'Qualité (facultative)', 'Qualität (optional)')}
             helperText={
               inventoryDialog?.quality.trim()
                 ? formatQualityLabel(
@@ -1438,7 +1438,7 @@ export function ResourcesPage() {
                   )
                 : t(
                     'Leave empty if the resource quality is unknown.',
-                    'Laisse vide si la qualite de la ressource est inconnue.',
+                    'Laissez vide si la qualité de la ressource est inconnue.',
                     'Leer lassen, wenn die Ressourcenqualitat unbekannt ist.',
                   )
             }
@@ -1518,8 +1518,8 @@ export function ResourcesPage() {
       {resourceDataLoading && resources.length === 0 ? (
         <SurfaceState
           tone="loading"
-          title={t('Loading resources', 'Chargement des ressources')}
-          description={t('Preparing material and provider data.', 'Préparation des données de matériaux et de sources.')}
+          title={t('Loading resources', 'Chargement des ressources', 'Ressourcen werden geladen')}
+          description={t('Preparing material and provider data.', 'Préparation des données de matériaux et de sources.', 'Material- und Quellendaten werden vorbereitet.')}
         />
       ) : filteredResources.length === 0 ? (
         <SurfaceState

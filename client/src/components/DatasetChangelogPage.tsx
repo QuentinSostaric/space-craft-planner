@@ -528,15 +528,15 @@ function toneColor(tone: ChangeTone, theme: Theme) {
 }
 
 function domainLabel(domain: ChangeDomain, lang: Lang) {
-  const labels: Record<ChangeDomain, { en: string; fr: string }> = {
-    stats: { en: 'Stats', fr: 'Stats' },
-    modifiers: { en: 'Modifiers', fr: 'Modifiers' },
-    materials: { en: 'Materials', fr: 'Materiaux' },
-    craft: { en: 'Craft', fr: 'Craft' },
-    identity: { en: 'Identity', fr: 'Identite' },
-    resources: { en: 'Resources', fr: 'Ressources' },
+  const labels: Record<ChangeDomain, { en: string; fr: string; de: string }> = {
+    stats: { en: 'Stats', fr: 'Statistiques', de: 'Werte' },
+    modifiers: { en: 'Modifiers', fr: 'Modificateurs', de: 'Modifikatoren' },
+    materials: { en: 'Materials', fr: 'Matériaux', de: 'Materialien' },
+    craft: { en: 'Craft', fr: 'Fabrication', de: 'Fertigung' },
+    identity: { en: 'Identity', fr: 'Identité', de: 'Identität' },
+    resources: { en: 'Resources', fr: 'Ressources', de: 'Ressourcen' },
   };
-  return labels[domain][lang === 'fr' ? 'fr' : 'en'];
+  return loc(labels[domain], lang);
 }
 
 function DetailPill({ item }: { item: StructuredChangeDetail }) {
@@ -850,19 +850,19 @@ export function DatasetChangelogPage() {
                     { value: 'all', label: t('All domains', 'Tous domaines') },
                     { value: 'stats', label: 'Stats' },
                     { value: 'modifiers', label: 'Modifiers' },
-                    { value: 'materials', label: t('Materials', 'Materiaux') },
+                    { value: 'materials', label: t('Materials', 'Matériaux') },
                     { value: 'resources', label: t('Resources', 'Ressources') },
                     { value: 'craft', label: 'Craft' },
-                    { value: 'identity', label: t('Identity', 'Identite') },
+                    { value: 'identity', label: t('Identity', 'Identité', 'Identität') },
                   ]}
                   onValueChange={(value) => setDomainFilter(value ?? 'all')}
-                  ariaLabel={t('Filter by domain', 'Filtrer par domaine')}
+                  ariaLabel={t('Filter by domain', 'Filtrer par domaine', 'Nach Bereich filtern')}
                 />
                 <AppSelect
                   value={typeFilter}
                   options={[{ value: 'all', label: t('All types', 'Tous types') }, ...typeOptions.map((type) => ({ value: type, label: typeLabel(type, lang) }))]}
                   onValueChange={(value) => setTypeFilter(value ?? 'all')}
-                  ariaLabel={t('Filter by type', 'Filtrer par type')}
+                  ariaLabel={t('Filter by type', 'Filtrer par type', 'Nach Typ filtern')}
                 />
                 <AppSelect
                   value={impactFilter}
@@ -873,17 +873,17 @@ export function DatasetChangelogPage() {
                     { value: 'neutral', label: t('Neutral', 'Neutre') },
                   ]}
                   onValueChange={(value) => setImpactFilter(value ?? 'all')}
-                  ariaLabel={t('Filter by impact', 'Filtrer par impact')}
+                  ariaLabel={t('Filter by impact', 'Filtrer par impact', 'Nach Auswirkung filtern')}
                 />
                 <AppSelect
                   value={sortOption}
                   options={[
-                    { value: 'status', label: t('Sort: status', 'Tri : statut') },
-                    { value: 'name', label: t('Sort: name', 'Tri : nom') },
-                    { value: 'type', label: t('Sort: type', 'Tri : type') },
+                    { value: 'status', label: t('Sort: status', 'Tri : statut', 'Sortierung: Status') },
+                    { value: 'name', label: t('Sort: name', 'Tri : nom', 'Sortierung: Name') },
+                    { value: 'type', label: t('Sort: type', 'Tri : type', 'Sortierung: Typ') },
                   ]}
                   onValueChange={(value) => setSortOption(value ?? 'status')}
-                  ariaLabel={t('Sort changes', 'Trier les changements')}
+                  ariaLabel={t('Sort changes', 'Trier les changements', 'Änderungen sortieren')}
                 />
               </Box>
             </details>
@@ -913,12 +913,12 @@ export function DatasetChangelogPage() {
           ) : (
             <>
               <Box sx={{ display: { xs: 'none', md: 'block' }, overflowX: 'auto' }}>
-                <Table size="small" aria-label={t('Dataset changes', 'Changements du dataset')}>
+                <Table size="small" aria-label={t('Dataset changes', 'Changements du dataset', 'Änderungen im Datensatz')}>
                   <TableHead>
                     <TableRow sx={{ bgcolor: 'background.paper' }}>
                       <TableCell component="th" scope="col" sx={monoHeaderSx}>{t('Name', 'Nom')}</TableCell>
                       <TableCell component="th" scope="col" sx={monoHeaderSx}>{t('Category', 'Catégorie', 'Kategorie')}</TableCell>
-                      <TableCell component="th" scope="col" sx={monoHeaderSx}>{t('Status', 'Statut')}</TableCell>
+                      <TableCell component="th" scope="col" sx={monoHeaderSx}>{t('Status', 'Statut', 'Status')}</TableCell>
                       <TableCell component="th" scope="col" sx={monoHeaderSx}>{t('Modifications', 'Modifications', 'Änderungen')}</TableCell>
                     </TableRow>
                   </TableHead>
@@ -955,7 +955,7 @@ export function DatasetChangelogPage() {
                 </Table>
               </Box>
 
-              <Stack role="list" aria-label={t('Dataset changes', 'Changements du dataset')} spacing={1} sx={{ display: { xs: 'flex', md: 'none' }, p: 1.5 }}>
+              <Stack role="list" aria-label={t('Dataset changes', 'Changements du dataset', 'Änderungen im Datensatz')} spacing={1} sx={{ display: { xs: 'flex', md: 'none' }, p: 1.5 }}>
                 {filteredRows.map((row) => (
                   <Paper key={row.id} component="article" role="listitem" variant="outlined" sx={{ p: 1, borderColor: 'ui.border', bgcolor: 'background.paper' }}>
                     <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1, mb: 1.25 }}>
@@ -965,7 +965,7 @@ export function DatasetChangelogPage() {
                       </Box>
                       <AppChip
                         label={row.status === 'Added' ? t('Added', 'Ajouté', 'Neu') : row.status === 'Removed' ? t('Removed', 'Retiré', 'Entfernt') : t('Changed', 'Modifié', 'Geändert')}
-                        ariaLabel={`${t('Status', 'Statut')}: ${row.status}`}
+                        ariaLabel={`${t('Status', 'Statut', 'Status')}: ${row.status}`}
                         size="sm"
                         outlined
                         tone={row.status === 'Added' ? 'success' : row.status === 'Removed' ? 'danger' : 'warning'}

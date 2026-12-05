@@ -141,7 +141,7 @@ export const ResourceAssetCard = memo(function ResourceAssetCard({
             color={missionCount > 0 ? 'primary' : 'default'}
             label={
               missionCount > 0
-                ? t('Mission-linked', 'Liee aux missions', 'Missionsbezogen')
+                ? t('Mission-linked', 'Liée aux missions', 'Missionsbezogen')
                 : t('No missions', 'Sans mission', 'Keine Missionen')
             }
           />

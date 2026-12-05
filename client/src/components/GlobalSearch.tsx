@@ -35,7 +35,7 @@ export function GlobalSearch<T extends SearchOption>({
     matches.findIndex((option) => option.key === active),
   );
   const kindLabels = {
-    blueprint: t('Blueprint', 'Blueprint', 'Bauplan'),
+    blueprint: t('Blueprint', 'Blueprint', 'Blueprint'),
     resource: t('Resource', 'Ressource', 'Ressource'),
     mission: t('Mission', 'Mission', 'Mission'),
   };

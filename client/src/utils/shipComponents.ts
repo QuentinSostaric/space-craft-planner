@@ -504,7 +504,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   standardSensitivity: () =>
     buildMetric(
       'standardSensitivity',
-      ls('Standard sensitivity', 'Sensibilite standard', 'Standardempfindlichkeit'),
+      ls('Standard sensitivity', 'Sensibilité standard', 'Standardempfindlichkeit'),
       `${trimNumber(STANDARD_SCANNER_CONTACT_CURVE[0], 2)}x -> ${trimNumber(STANDARD_SCANNER_CONTACT_CURVE[STANDARD_SCANNER_CONTACT_CURVE.length - 1], 2)}x`,
       STANDARD_SCANNER_CONTACT_CURVE[STANDARD_SCANNER_CONTACT_CURVE.length - 1],
     ),
@@ -512,7 +512,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   rsSensitivity: () =>
     buildMetric(
       'rsSensitivity',
-      ls('RS sensitivity', 'Sensibilite RS', 'RS-Empfindlichkeit'),
+      ls('RS sensitivity', 'Sensibilité RS', 'RS-Empfindlichkeit'),
       `${trimNumber(RS_SCANNER_CONTACT_CURVE[0], 2)}x -> ${trimNumber(RS_SCANNER_CONTACT_CURVE[RS_SCANNER_CONTACT_CURVE.length - 1], 2)}x`,
       RS_SCANNER_CONTACT_CURVE[RS_SCANNER_CONTACT_CURVE.length - 1],
     ),
@@ -535,7 +535,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   size: (context) =>
     buildFactOrPathMetric(
       'size',
-      ls('Size', 'Taille', 'Grosse'),
+      ls('Size', 'Taille', 'Größe'),
       context,
       ['size'],
       [['identity', 'attachDef', 'size']],
@@ -565,7 +565,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   safeFlowRate: (context) =>
     buildFactOrPathMetric(
       'safeFlowRate',
-      ls('Safe flow rate', 'Debit securise', 'Sicherer Durchsatz'),
+      ls('Safe flow rate', 'Débit sécurisé', 'Sicherer Durchsatz'),
       context,
       ['safeFlowRate'],
     ),
@@ -581,7 +581,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
       ? null
       : buildMetric(
           'flowSpeedModifier',
-          ls('Flow speed mod.', 'Mod. vitesse debit', 'Durchsatzmod.'),
+          ls('Flow speed mod.', 'Mod. vitesse débit', 'Durchsatzmod.'),
           formatMultiplier(value),
           value,
         );
@@ -598,7 +598,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
       ? null
       : buildMetric(
           'tankCapacityModifier',
-          ls('Tank capacity mod.', 'Mod. capacite reservoir', 'Tankkapazitatsmod.'),
+          ls('Tank capacity mod.', 'Mod. capacité réservoir', 'Tankkapazitatsmod.'),
           formatMultiplier(value),
           value,
         );
@@ -632,7 +632,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
       ? null
       : buildMetric(
           'fuelDamageMultiplier',
-          ls('Fuel damage mod.', 'Mod. degats carburant', 'Treibstoffschaden-Mod.'),
+          ls('Fuel damage mod.', 'Mod. dégâts carburant', 'Treibstoffschaden-Mod.'),
           formatMultiplier(value),
           value,
         );
@@ -641,7 +641,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   capacity: ({ component, facts }) => {
     const factValue = facts.capacity;
     if (factValue) {
-      return buildMetric('capacity', ls('Capacity', 'Capacite', 'Kapazitat'), factValue, extractFirstNumber(factValue));
+      return buildMetric('capacity', ls('Capacity', 'Capacité', 'Kapazität'), factValue, extractFirstNumber(factValue));
     }
 
     const capacities = readPath(component, ['stats', 'resourceContainer', 'capacity']);
@@ -652,7 +652,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
         if (amount != null) {
           return buildMetric(
             'capacity',
-            ls('Capacity', 'Capacite', 'Kapazitat'),
+            ls('Capacity', 'Capacité', 'Kapazität'),
             formatNumberWithUnit(amount, 'SCU'),
             amount,
           );
@@ -666,7 +666,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   flowRate: (context) =>
     buildFactOrPathMetric(
       'flowRate',
-      ls('Flow rate', 'Debit', 'Durchsatz'),
+      ls('Flow rate', 'Débit', 'Durchsatz'),
       context,
       ['flowRate'],
     ),
@@ -710,7 +710,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   maxRange: (context) =>
     buildFactOrPathMetric(
       'maxRange',
-      ls('Max range', 'Portee max', 'Max. Reichweite'),
+      ls('Max range', 'Portée max.', 'Max. Reichweite'),
       context,
       ['maximumRange', 'maxRange'],
       [['stats', 'weaponComponent', 'weaponAIData', 'maxFiringRange']],
@@ -721,7 +721,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
     if (facts.moduleCapacity) {
       return buildMetric(
         'moduleCapacity',
-        ls('Module capacity', 'Capacite modules', 'Modulkapazitat'),
+        ls('Module capacity', 'Capacité modules', 'Modulkapazitat'),
         facts.moduleCapacity,
         extractFirstNumber(facts.moduleCapacity),
       );
@@ -732,7 +732,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
       ? null
       : buildMetric(
           'moduleCapacity',
-          ls('Module capacity', 'Capacite modules', 'Modulkapazitat'),
+          ls('Module capacity', 'Capacité modules', 'Modulkapazitat'),
           trimNumber(count, 0),
           count,
         );
@@ -863,7 +863,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   fullStrengthDistance: (context) =>
     buildFactOrPathMetric(
       'fullStrengthDistance',
-      ls('Full-strength dist.', 'Distance pleine force', 'Volle-Starke-Distanz'),
+      ls('Full-strength dist.', 'Distance pleine force', 'Volle-Stärke-Distanz'),
       context,
       ['fullStrengthDistance'],
     ),
@@ -887,7 +887,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   optimalRange: (context) =>
     buildFactOrPathMetric(
       'optimalRange',
-      ls('Optimal range', 'Portee optimale', 'Optimale Reichweite'),
+      ls('Optimal range', 'Portée optimale', 'Optimale Reichweite'),
       context,
       ['optimalRange'],
     ),
@@ -905,7 +905,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   resistance: (context) =>
     buildFactOrPathMetric(
       'resistance',
-      ls('Resistance', 'Resistance', 'Widerstand'),
+      ls('Resistance', 'Résistance', 'Widerstand'),
       context,
       ['resistance'],
     ),
@@ -913,7 +913,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   instability: (context) =>
     buildFactOrPathMetric(
       'instability',
-      ls('Instability', 'Instabilite', 'Instabilitat'),
+      ls('Instability', 'Instabilité', 'Instabilität'),
       context,
       ['laserInstability', 'instability'],
     ),
@@ -921,7 +921,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   chargeWindow: ({ component, facts }) =>
     metricFromString(
       'chargeWindow',
-      ls('Charge window', 'Fenetre charge', 'Ladefenster'),
+      ls('Charge window', 'Fenêtre de charge', 'Ladefenster'),
       facts.optimalChargeWindowRate ?? facts.optimalChargeWindowSize ?? getStringAtPaths(
         component,
         facts,
@@ -941,7 +941,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   duration: (context) =>
     buildFactOrPathMetric(
       'duration',
-      ls('Duration', 'Duree', 'Dauer'),
+      ls('Duration', 'Durée', 'Dauer'),
       context,
       ['duration'],
       [],
@@ -977,7 +977,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
       const factLabel = humanizeToken(factId) ?? factId;
       return buildMetric(
         'secondaryEffect',
-        ls('Secondary', 'Secondaire', 'Sekundar'),
+        ls('Secondary', 'Secondaire', 'Sekundär'),
         `${factLabel}: ${value}`,
       );
     }
@@ -1070,7 +1070,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   regenPerSec: (context) =>
     buildFactOrPathMetric(
       'regenPerSec',
-      ls('Regen / s', 'Regen / s', 'Reg. / s'),
+      ls('Regen / s', 'Régén. / s', 'Reg. / s'),
       context,
       ['maxShieldRegen'],
       [['stats', 'shield', 'maxShieldRegen']],
@@ -1080,7 +1080,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   regenDelay: (context) =>
     buildFactOrPathMetric(
       'regenDelay',
-      ls('Regen delay', 'Delai regen', 'Reg.-Verzogerung'),
+      ls('Regen delay', 'Délai de régén.', 'Reg.-Verzögerung'),
       context,
       ['regenDelay'],
       [['stats', 'shield', 'regenDelay']],
@@ -1142,7 +1142,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   passiveSensitivity: (context) =>
     buildFactOrPathMetric(
       'passiveSensitivity',
-      ls('Passive sensitivity', 'Sensibilite passive', 'Passive Empfindlichkeit'),
+      ls('Passive sensitivity', 'Sensibilité passive', 'Passive Empfindlichkeit'),
       context,
       ['passiveSensitivity', 'sensitivity'],
     ),
@@ -1158,7 +1158,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   focusRange: (context) =>
     buildFactOrPathMetric(
       'focusRange',
-      ls('Focus range', 'Portee focus', 'Fokusreichweite'),
+      ls('Focus range', 'Portée focus', 'Fokusreichweite'),
       context,
       ['focusRange', 'passiveRange'],
     ),
@@ -1194,7 +1194,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   launchDelay: (context) =>
     buildFactOrPathMetric(
       'launchDelay',
-      ls('Launch delay', 'Delai tir', 'Startverzogerung'),
+      ls('Launch delay', 'Délai de tir', 'Startverzogerung'),
       context,
       ['launchDelay'],
       [['stats', 'missileRack', 'launchDelay']],
@@ -1244,7 +1244,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   snareRange: (context) =>
     buildFactOrPathMetric(
       'snareRange',
-      ls('Snare range', 'Portee snare', 'Snare-Reichweite'),
+      ls('Snare range', 'Portée snare', 'Snare-Reichweite'),
       context,
       ['snareRange'],
       [['stats', 'qed', 'snareRange']],
@@ -1254,7 +1254,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   dampenerRange: (context) =>
     buildFactOrPathMetric(
       'dampenerRange',
-      ls('Dampener range', 'Portee dampener', 'Dampener-Reichweite'),
+      ls('Dampener range', 'Portée dampener', 'Dampener-Reichweite'),
       context,
       ['dampenerRange'],
       [['stats', 'qed', 'dampenerRange']],
@@ -1284,7 +1284,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   jumpPrep: (context) =>
     buildFactOrPathMetric(
       'jumpPrep',
-      ls('Jump prep', 'Preparation saut', 'Sprungvorbereitung'),
+      ls('Jump prep', 'Préparation du saut', 'Sprungvorbereitung'),
       context,
       ['jumpPrep'],
       [['stats', 'jumpDrive', 'jumpPrep']],
@@ -1294,7 +1294,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   thrust: (context) =>
     buildFactOrPathMetric(
       'thrust',
-      ls('Thrust', 'Poussee', 'Schub'),
+      ls('Thrust', 'Poussée', 'Schub'),
       context,
       ['thrust'],
       [['stats', 'thruster', 'thrust']],
@@ -1304,7 +1304,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   responseTime: (context) =>
     buildFactOrPathMetric(
       'responseTime',
-      ls('Response', 'Reponse', 'Ansprechzeit'),
+      ls('Response', 'Réponse', 'Ansprechzeit'),
       context,
       ['responseTime'],
       [['stats', 'thruster', 'responseTime']],
@@ -1323,7 +1323,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   transferRate: (context) =>
     buildFactOrPathMetric(
       'transferRate',
-      ls('Transfer rate', 'Debit transfert', 'Transferrate'),
+      ls('Transfer rate', 'Débit de transfert', 'Transferrate'),
       context,
       ['transferRate', 'flowRate'],
     ),
@@ -1331,7 +1331,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   intakeRate: (context) =>
     buildFactOrPathMetric(
       'intakeRate',
-      ls('Intake rate', 'Debit intake', 'Aufnahmerate'),
+      ls('Intake rate', 'Débit d’admission', 'Aufnahmerate'),
       context,
       ['intakeRate'],
       [['stats', 'fuelIntake', 'intakeRate']],
@@ -1349,7 +1349,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   operatingEnvelope: (context) =>
     buildFactOrPathMetric(
       'operatingEnvelope',
-      ls('Operating envelope', 'Envelope operationnelle', 'Betriebsbereich'),
+      ls('Operating envelope', 'Envelope opérationnelle', 'Betriebsbereich'),
       context,
       ['operatingEnvelope'],
       [['stats', 'fuelIntake', 'operatingEnvelope']],
@@ -1358,7 +1358,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   rechargeRate: (context) =>
     buildFactOrPathMetric(
       'rechargeRate',
-      ls('Recharge rate', 'Debit recharge', 'Laderate'),
+      ls('Recharge rate', 'Débit de recharge', 'Laderate'),
       context,
       ['rechargeRate'],
       [['stats', 'battery', 'rechargeRate']],
@@ -1367,7 +1367,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   dischargeRate: (context) =>
     buildFactOrPathMetric(
       'dischargeRate',
-      ls('Discharge rate', 'Debit decharge', 'Entladerate'),
+      ls('Discharge rate', 'Débit de décharge', 'Entladerate'),
       context,
       ['dischargeRate'],
       [['stats', 'battery', 'dischargeRate']],
@@ -1386,7 +1386,7 @@ const METRIC_BUILDERS: Record<string, ShipComponentMetricBuilder> = {
   role: ({ component, facts }) =>
     metricFromString(
       'role',
-      ls('Role', 'Role', 'Rolle'),
+      ls('Role', 'Rôle', 'Rolle'),
       facts.role ?? component.displayType ?? null,
     ),
 
@@ -1434,7 +1434,7 @@ export const SHIP_COMPONENT_CARD_PROFILES: Record<
     key: 'salvage-head',
     family: 'salvage-head',
     status: 'now',
-    label: ls('Salvage head', 'Tete de salvage', 'Bergungskopf'),
+    label: ls('Salvage head', 'Tête de récupération', 'Bergungskopf'),
     heroMetricIds: ['size', 'modifierSlots', 'maxRange'],
     chipMetricIds: ['moduleCapacity', 'mass', 'salvageMount'],
     detailMetricIds: ['grade', 'activationMethod'],
@@ -1497,7 +1497,7 @@ export const SHIP_COMPONENT_CARD_PROFILES: Record<
     key: 'powerplant',
     family: 'powerplant',
     status: 'next',
-    label: ls('Power plant', 'Centrale electrique', 'Kraftwerk'),
+    label: ls('Power plant', 'Centrale électrique', 'Kraftwerk'),
     heroMetricIds: ['powerOutput', 'coolantConsumption', 'emSignature'],
     chipMetricIds: ['size', 'grade', 'mass'],
     detailMetricIds: ['irSignature', 'powerDraw'],
@@ -1506,7 +1506,7 @@ export const SHIP_COMPONENT_CARD_PROFILES: Record<
     key: 'cooler',
     family: 'cooler',
     status: 'next',
-    label: ls('Cooler', 'Refroidisseur', 'Kuhler'),
+    label: ls('Cooler', 'Refroidisseur', 'Kühler'),
     heroMetricIds: ['coolingOutput', 'powerConsumption', 'irSignature'],
     chipMetricIds: ['size', 'grade', 'mass'],
     detailMetricIds: ['emSignature'],
@@ -1515,7 +1515,7 @@ export const SHIP_COMPONENT_CARD_PROFILES: Record<
     key: 'shield-generator',
     family: 'shield-generator',
     status: 'next',
-    label: ls('Shield generator', 'Generateur de bouclier', 'Schildgenerator'),
+    label: ls('Shield generator', 'Générateur de bouclier', 'Schildgenerator'),
     heroMetricIds: ['shieldHp', 'regenPerSec', 'regenDelay'],
     chipMetricIds: ['size', 'grade', 'powerDraw'],
     detailMetricIds: ['mass'],
@@ -1596,7 +1596,7 @@ export const SHIP_COMPONENT_CARD_PROFILES: Record<
     key: 'fuel-tank',
     family: 'fuel-tank',
     status: 'later',
-    label: ls('Fuel tank', 'Reservoir', 'Treibstofftank'),
+    label: ls('Fuel tank', 'Réservoir', 'Treibstofftank'),
     heroMetricIds: ['capacity', 'transferRate', 'mass'],
     chipMetricIds: ['size', 'grade', 'compatibleHull'],
     detailMetricIds: ['gridFootprint'],

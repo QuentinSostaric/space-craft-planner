@@ -34,12 +34,12 @@ export function AccountResourceEditor({ model }: { model: AccountController }) {
         editingResourceId
           ? t(
               'Update this lot without changing its organization shares.',
-              'Modifie ce lot en conservant ses partages avec les organisations.',
+              'Modifiez ce lot en conservant ses partages avec les organisations.',
               'Aktualisiere diesen Bestand, ohne seine Freigaben zu ändern.',
             )
           : t(
               'Keep separate lots for different qualities. Leave quality empty when it is unknown.',
-              'Garde des lots séparés pour chaque qualité. Laisse la qualité vide si elle est inconnue.',
+              'Gardez un lot séparé pour chaque qualité. Laissez la qualité vide si elle est inconnue.',
               'Nutze getrennte Bestände für verschiedene Qualitäten. Lasse unbekannte Qualität leer.',
             )
       }

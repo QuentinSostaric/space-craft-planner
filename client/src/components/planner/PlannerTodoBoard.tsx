@@ -459,7 +459,7 @@ export function PlannerTodoBoard() {
             >
               <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
                 <AppCheckbox
-                  label={item.completed ? t('Mark task open', 'Rouvrir la tâche') : t('Mark task completed', 'Marquer la tâche terminée')}
+                  label={item.completed ? t('Mark task open', 'Rouvrir la tâche', 'Aufgabe wieder öffnen') : t('Mark task completed', 'Marquer la tâche terminée', 'Aufgabe als erledigt markieren')}
                   checked={item.completed}
                   onCheckedChange={() => togglePlannerTodoItem(item.id)}
                   sx={{ mt: -0.25, minWidth: 44, minHeight: 44, '& > span': { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' } }}
@@ -586,12 +586,12 @@ export function PlannerTodoBoard() {
                         </Box>
                         <Box sx={{ display: 'flex', gap: 0.25 }}>
                           <AppTooltip content={t('Edit task', 'Modifier la tâche')}>
-                            <IconButton size="small" onClick={() => startEditing(item)} aria-label={t('Edit item', 'Modifier l\'élément')}>
+                            <IconButton size="small" onClick={() => startEditing(item)} aria-label={t('Edit item', 'Modifier l’élément', 'Eintrag bearbeiten')}>
                               <EditOutlinedIcon sx={{ fontSize: 18 }} />
                             </IconButton>
                           </AppTooltip>
                           <AppTooltip content={t('Delete task', 'Supprimer la tâche')}>
-                            <IconButton size="small" onClick={() => removePlannerTodoItem(item.id)} aria-label={t('Remove item', 'Supprimer l\'élément')}>
+                            <IconButton size="small" onClick={() => removePlannerTodoItem(item.id)} aria-label={t('Remove item', 'Supprimer l’élément', 'Eintrag entfernen')}>
                               <DeleteOutlineOutlinedIcon sx={{ fontSize: 18 }} />
                             </IconButton>
                           </AppTooltip>

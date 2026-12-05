@@ -289,12 +289,12 @@ export function AccountInventoryPanel({ model }: { model: AccountController }) {
               fontSize: "1.4rem",
             }}
           >
-            {t("Your inventory", "Ton inventaire", "Dein Inventar")}
+            {t("Your inventory", "Votre inventaire", "Dein Inventar")}
           </Typography>
           <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5 }}>
             {t(
               "Build your collection and decide exactly what to share.",
-              "Complète ta collection et choisis précisément ce que tu partages.",
+              "Complétez votre collection et choisissez précisément ce que vous partagez.",
               "Baue deine Sammlung auf und entscheide, was du teilst.",
             )}
           </Typography>
@@ -341,17 +341,17 @@ export function AccountInventoryPanel({ model }: { model: AccountController }) {
           t(
             `${inventoryCount} owned blueprint${inventoryCount === 1 ? "" : "s"}`,
             `${inventoryCount} blueprint${inventoryCount === 1 ? "" : "s"} possédé${inventoryCount === 1 ? "" : "s"}`,
-            `${inventoryCount} eigene Blueprints`,
+            `${inventoryCount} eigene${inventoryCount === 1 ? 'r' : ''} Blueprint${inventoryCount === 1 ? '' : 's'}`,
           ),
           t(
             `${favoriteCount} favorite${favoriteCount === 1 ? "" : "s"}`,
-            `${favoriteCount} favoris`,
-            `${favoriteCount} Favoriten`,
+            `${favoriteCount} favori${favoriteCount === 1 ? '' : 's'}`,
+            `${favoriteCount} Favorit${favoriteCount === 1 ? '' : 'en'}`,
           ),
           t(
             `${inventoryResources.length} resource lot${inventoryResources.length === 1 ? "" : "s"}`,
-            `${inventoryResources.length} lots de ressources`,
-            `${inventoryResources.length} Ressourcenbestände`,
+            `${inventoryResources.length} lot${inventoryResources.length === 1 ? '' : 's'} de ressources`,
+            `${inventoryResources.length} Ressourcenbest${inventoryResources.length === 1 ? 'and' : 'ände'}`,
           ),
         ].map((text) => (
           <Box component="span" key={text}>
@@ -537,7 +537,7 @@ export function AccountInventoryPanel({ model }: { model: AccountController }) {
         <AppAlert severity="info">
           {t(
             `${model.hiddenBlueprintCount} saved blueprints are unavailable in this dataset. They remain in your account.`,
-            `${model.hiddenBlueprintCount} blueprints sauvegardés sont absents de ce jeu de données. Ils restent dans ton compte.`,
+            `${model.hiddenBlueprintCount} blueprints sauvegardés sont absents de ce dataset. Ils restent dans votre compte.`,
             `${model.hiddenBlueprintCount} gespeicherte Blueprints fehlen in diesem Datensatz. Sie bleiben in deinem Konto.`,
           )}
         </AppAlert>
@@ -569,7 +569,7 @@ export function AccountInventoryPanel({ model }: { model: AccountController }) {
                 )
               : t(
                   "Start your collection",
-                  "Commence ta collection",
+                  "Commencez votre collection",
                   "Starte deine Sammlung",
                 )}
           </Typography>
@@ -579,12 +579,12 @@ export function AccountInventoryPanel({ model }: { model: AccountController }) {
             {filtered
               ? t(
                   "Try a different search or clear your filters.",
-                  "Essaie une autre recherche ou efface les filtres.",
+                  "Essayez une autre recherche ou effacez les filtres.",
                   "Ändere die Suche oder setze die Filter zurück.",
                 )
               : t(
                   "Add blueprints you own or resources you have gathered.",
-                  "Ajoute les blueprints que tu possèdes ou les ressources récoltées.",
+                  "Ajoutez les blueprints que vous possédez ou les ressources récoltées.",
                   "Füge eigene Blueprints oder gesammelte Ressourcen hinzu.",
                 )}
           </Typography>
@@ -702,7 +702,7 @@ export function AccountInventoryPanel({ model }: { model: AccountController }) {
         dismissable={!pickerBusy}
         description={t(
           "Select the blueprints you own. Already owned blueprints are kept.",
-          "Sélectionne les blueprints que tu possèdes. Les blueprints déjà possédés sont conservés.",
+          "Sélectionnez les blueprints que vous possédez. Ceux déjà possédés sont conservés.",
           "Wähle deine Blueprints. Bereits vorhandene Blueprints bleiben erhalten.",
         )}
         footer={
@@ -790,7 +790,7 @@ export function AccountInventoryPanel({ model }: { model: AccountController }) {
               <Typography sx={{ color: "text.secondary" }}>
                 {t(
                   "No blueprints match your search.",
-                  "Aucun blueprint ne correspond à ta recherche.",
+                  "Aucun blueprint ne correspond à votre recherche.",
                   "Keine Blueprints entsprechen deiner Suche.",
                 )}
               </Typography>
@@ -800,7 +800,7 @@ export function AccountInventoryPanel({ model }: { model: AccountController }) {
             <Typography variant="caption" sx={{ color: "text.secondary" }}>
               {t(
                 "Showing the first 100 results. Refine your search to find more.",
-                "Les 100 premiers résultats sont affichés. Affine ta recherche pour trouver les autres.",
+                "Les 100 premiers résultats sont affichés. Affinez votre recherche pour trouver les autres.",
                 "Die ersten 100 Ergebnisse werden angezeigt. Grenze deine Suche ein.",
               )}
             </Typography>

@@ -282,7 +282,7 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
     {
       key: 'fabricator',
       active: mainView === 'fabricator',
-      label: t('Fabricator', 'Fabricator'),
+      label: t('Fabricator', 'Atelier', 'Werkbank'),
       icon: <TravelExploreOutlinedIcon sx={{ fontSize: MOBILE_ICON_SIZE }} />,
       href: '/',
       onNavigate: goToFabricator,
@@ -485,7 +485,7 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
         <NavSectionLabel>{t('Craft', 'Fabrication', 'Fertigung')}</NavSectionLabel>
         <NavItem
           active={mainView === 'fabricator'}
-          label={t('Fabricator', 'Fabricator')}
+          label={t('Fabricator', 'Atelier', 'Werkbank')}
           icon={<TravelExploreOutlinedIcon sx={{ fontSize: DESKTOP_ICON_SIZE }} />}
           href="/"
           onNavigate={goToFabricator}

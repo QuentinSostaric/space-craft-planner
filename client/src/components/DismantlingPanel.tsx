@@ -47,7 +47,7 @@ export function DismantlingPanel() {
   const observedFields = perItemYieldModel?.observedRuntimeFields ?? [];
 
   return (
-    <Panel component="section" title={t('Dismantling', 'Demontage')} titleComponent="h2" variant="raised">
+    <Panel component="section" title={t('Dismantling', 'Démontage')} titleComponent="h2" variant="raised">
 
       {activeBlueprint ? (
         <Paper sx={{
@@ -73,7 +73,7 @@ export function DismantlingPanel() {
           <Typography variant="body2" sx={{color: 'text.secondary' }}>
             {t(
               'Select an item from your inventory to inspect the dismantling process metadata.',
-              'Selectionnez un item de votre inventaire pour consulter les metadonnees de demontage.',
+              'Sélectionnez un objet de votre inventaire pour consulter ses données de démontage.',
             )}
           </Typography>
         </Paper>
@@ -81,9 +81,9 @@ export function DismantlingPanel() {
 
       <Box sx={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 1.5 }}>
         {[
-          { label: t('Efficiency', 'Efficacite'), value: `${Math.round(dismantleBlueprint.efficiency * 100)}%` },
+          { label: t('Efficiency', 'Efficacité'), value: `${Math.round(dismantleBlueprint.efficiency * 100)}%` },
           { label: t('Time', 'Temps'), value: `${dismantleBlueprint.dismantleTimeSecs}s` },
-          { label: t('Output Quality', 'Qualite de sortie'), value: globalParams.defaultCompositionQuality },
+          { label: t('Output Quality', 'Qualité de sortie'), value: globalParams.defaultCompositionQuality },
           { label: t('Fabricator SCU', 'SCU fabricateur'), value: fabricator?.inventoryOccupancyScu ?? '—' },
         ].map((stat) => (
           <Paper key={stat.label} sx={{
@@ -133,7 +133,7 @@ export function DismantlingPanel() {
             <Typography variant="body2">
               {t(
                 'This dataset includes a resolved per-item dismantle yield table.',
-                'Ce dataset inclut une table resolue des rendements par item.',
+                'Ce dataset inclut une table résolue des rendements par objet.',
               )}
             </Typography>
           ) : (
@@ -141,13 +141,13 @@ export function DismantlingPanel() {
               <Typography variant="body2" sx={{color: 'text.secondary', fontStyle: 'italic' }}>
                 {perItemYieldModel?.reason ?? t(
                   'The current dataset does not expose an authoritative per-item dismantle yield table.',
-                  'Le dataset actuel n expose pas de table fiable des rendements par item.',
+                  'Le dataset actuel ne fournit pas de table fiable des rendements par objet.',
                 )}
               </Typography>
               {observedFields.length > 0 && (
                 <Box>
                   <Typography variant="caption" sx={{color: 'text.secondary', display: 'block', mb: 0.5 }}>
-                    {t('Observed runtime result fields:', 'Champs observes dans les resultats runtime :')}
+                    {t('Observed runtime result fields:', 'Champs observés dans les résultats runtime :')}
                   </Typography>
                   <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                     {observedFields.map((field) => (
@@ -163,7 +163,7 @@ export function DismantlingPanel() {
 
       <Box>
         <Typography variant="overline" sx={{color: 'primary.main', fontWeight: 700 }}>
-          {t('Data Confidence', 'Fiabilite des donnees')}
+          {t('Data Confidence', 'Fiabilité des données')}
         </Typography>
         <Paper sx={{p: 2, mt: 1, backgroundColor: theme.palette.ui.surface1 }}>
           <Stack spacing={1.5}>

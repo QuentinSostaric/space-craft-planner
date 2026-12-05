@@ -268,7 +268,7 @@ export function StatImpactRadar({
           variant="body2"
           sx={{ fontWeight: 700, fontFamily: FONT_HEADING, mb: 0.5, fontSize: '.85rem' }}
         >
-          {t('Quality Impact Profile', 'Profil d impact qualite')}
+          {t('Quality Impact Profile', 'Profil d’impact de la qualité')}
         </Typography>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           {t(
@@ -296,7 +296,7 @@ export function StatImpactRadar({
             variant="body2"
             sx={{ fontWeight: 700, fontFamily: FONT_HEADING, fontSize: '.85rem' }}
           >
-            {t('Quality Impact Profile', 'Profil d impact qualite')}
+            {t('Quality Impact Profile', 'Profil d’impact de la qualité')}
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             {t('Baseline index = 100', 'Indice de base = 100')}

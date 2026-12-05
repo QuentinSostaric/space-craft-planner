@@ -159,7 +159,7 @@ export function SlotCard({
               whiteSpace: 'nowrap',
             }}
           >
-            {isPlaceholderResource ? t('System slot', 'Slot systeme') : requirementName}
+            {isPlaceholderResource ? t('System slot', 'Slot système') : requirementName}
           </Typography>
           {/* Slot label as secondary */}
           <Typography
@@ -195,7 +195,7 @@ export function SlotCard({
       <Box sx={{ minWidth: 0, overflow: 'hidden' }}>
         <Box sx={{ display: { xs: 'flex', md: 'none' }, justifyContent: 'space-between', mb: 0.3 }}>
           <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500, fontSize: TEXT_LABEL }}>
-            {t('Quality', 'Qualite')}
+            {t('Quality', 'Qualité')}
           </Typography>
           <Typography variant="caption" sx={{ color: isAssigned ? 'primary.light' : 'text.disabled', fontWeight: 800 }}>
             {isAssigned ? `${qualityPercent}%` : '-'}
@@ -207,7 +207,7 @@ export function SlotCard({
             size="small"
             disabled={!isAssigned || currentQuality <= 0}
             sx={{ p: 0.25 }}
-            aria-label={t('Decrease quality', 'Reduire qualite')}
+            aria-label={t('Decrease quality', 'Réduire la qualité')}
           >
             <RemoveIcon sx={{ fontSize: '0.86rem' }} />
           </IconButton>
@@ -219,8 +219,8 @@ export function SlotCard({
             onValueChange={(value) => onQualityChange(clampQualityValue(value))}
             label={t(
               `Quality for ${requirementName}`,
-              `Qualite pour ${requirementName}`,
-              `Qualitat fur ${requirementName}`,
+              `Qualité pour ${requirementName}`,
+              `Qualität für ${requirementName}`,
             )}
             formatValue={(value) => `${Math.round(value / 10)}% quality, ${value} of 1000`}
             marks={[
@@ -245,7 +245,7 @@ export function SlotCard({
             size="small"
             disabled={currentQuality >= 1000}
             sx={{ p: 0.25 }}
-            aria-label={t('Increase quality', 'Augmenter qualite')}
+            aria-label={t('Increase quality', 'Augmenter la qualité')}
           >
             <AddIcon sx={{ fontSize: '0.86rem' }} />
           </IconButton>
@@ -377,7 +377,7 @@ export function SlotCard({
         >
           <InventoryIcon sx={{ fontSize: '0.85rem', color: 'text.disabled', flexShrink: 0 }} />
           <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: TEXT_LABEL, flexShrink: 0 }}>
-            {t('Inventory lot', 'Lot d\'inventaire')}
+            {t('Inventory lot', 'Lot d’inventaire')}
           </Typography>
           <AppSelect
             value={null}
@@ -391,7 +391,7 @@ export function SlotCard({
               const found = inventoryLots.find((lot) => lot.id === id);
               if (found) onQualityChange(found.quality);
             }}
-            ariaLabel={t('Select inventory lot', 'Sélectionner un lot d\'inventaire')}
+            ariaLabel={t('Select inventory lot', 'Sélectionner un lot d’inventaire')}
             sx={{ ml: 'auto', minWidth: 140, minHeight: 44, fontSize: TEXT_LABEL, fontFamily: FONT_MONO, backgroundColor: alpha(theme.palette.background.default, 0.3) }}
             partSx={{ input: { py: 0.5, px: 1 }, trigger: { width: 36 } }}
           />

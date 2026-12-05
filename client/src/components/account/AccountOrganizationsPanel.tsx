@@ -59,7 +59,7 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
           <Typography variant="body2" sx={{ mt: 0.5, color: 'text.secondary', maxWidth: 660 }}>
             {t(
               'Control your access and choose what you share with each group.',
-              'Gère tes accès et choisis ce que tu partages avec chaque groupe.',
+              'Gérez vos accès et choisissez ce que vous partagez avec chaque groupe.',
               'Verwalte deinen Zugang und entscheide, was du mit jeder Gruppe teilst.',
             )}
           </Typography>
@@ -80,14 +80,14 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
             <Typography component="h3" variant="h6">
               {t(
                 'Verify your RSI identity to get started',
-                'Vérifie ton identité RSI pour commencer',
+                'Vérifiez votre identité RSI pour commencer',
                 'Verifiziere zuerst deine RSI-Identität',
               )}
             </Typography>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {t(
                 'A verified RSI account gives you access to your organizations and their shared blueprints and resources.',
-                'Un compte RSI vérifié donne accès à tes organisations et à leurs blueprints et ressources partagés.',
+                'Un compte RSI vérifié donne accès à vos organisations ainsi qu’à leurs blueprints et ressources partagés.',
                 'Ein verifiziertes RSI-Konto ermöglicht den Zugang zu deinen Organisationen und ihren geteilten Blueprints und Ressourcen.',
               )}
             </Typography>
@@ -215,7 +215,7 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
                           tone="primary"
                           label={t(
                             'You manage this group',
-                            'Tu gères ce groupe',
+                            'Vous gérez ce groupe',
                             'Du verwaltest diese Gruppe',
                           )}
                         />
@@ -247,7 +247,7 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
                   >
                     <Box>
                       <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {t('Your shared items', 'Tes éléments partagés', 'Deine Freigaben')}
+                        {t('Your shared items', 'Vos éléments partagés', 'Deine Freigaben')}
                       </Typography>
                       <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.25 }}>
                         {t(
@@ -321,7 +321,7 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
                         <AppAlert severity="info">
                           {t(
                             'The stored member snapshot is old. Sync with Citizen iD to verify your current role.',
-                            'Le relevé des membres est ancien. Synchronise avec Citizen iD pour vérifier ton rôle actuel.',
+                            'Le relevé des membres est ancien. Synchronisez avec Citizen iD pour vérifier votre rôle actuel.',
                             'Der gespeicherte Mitgliederstand ist veraltet. Synchronisiere mit Citizen iD, um deine aktuelle Rolle zu prüfen.',
                           )}
                         </AppAlert>
@@ -400,15 +400,15 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
                             disabled={busy}
                             onClick={() => openDeleteOrganizationDialog(organization.sid)}
                           >
-                            {t('Delete from SC Craft', 'Supprimer de SC Craft', 'Aus SC Craft löschen')}
+                            {t('Delete from Item Fabricator', 'Supprimer d’Item Fabricator', 'Aus Item Fabricator löschen')}
                           </Button>
                         )}
                       </Stack>
                       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                         {t(
-                          'Removing this group from SC Craft does not change your RSI membership.',
-                          'Retirer ce groupe de SC Craft ne modifie pas ton appartenance sur RSI.',
-                          'Das Entfernen aus SC Craft ändert deine RSI-Mitgliedschaft nicht.',
+                          'Removing this group from Item Fabricator does not change your RSI membership.',
+                          'Retirer ce groupe d’Item Fabricator ne modifie pas votre appartenance sur RSI.',
+                          'Das Entfernen aus Item Fabricator ändert deine RSI-Mitgliedschaft nicht.',
                         )}
                       </Typography>
                     </Stack>
@@ -429,7 +429,7 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
                     )
                   : t(
                       'Your organizations will appear here',
-                      'Tes organisations apparaîtront ici',
+                      'Vos organisations apparaîtront ici',
                       'Deine Organisationen erscheinen hier',
                     )}
               </Typography>
@@ -437,12 +437,12 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
                 {query
                   ? t(
                       'Try another name or SID.',
-                      'Essaie un autre nom ou SID.',
+                      'Essayez un autre nom ou SID.',
                       'Versuche einen anderen Namen oder eine andere SID.',
                     )
                   : t(
                       'Sync with Citizen iD or add a public organization below.',
-                      'Synchronise avec Citizen iD ou ajoute une organisation publique ci-dessous.',
+                      'Synchronisez avec Citizen iD ou ajoutez une organisation publique ci-dessous.',
                       'Synchronisiere mit Citizen iD oder füge unten eine öffentliche Organisation hinzu.',
                     )}
               </Typography>
@@ -465,14 +465,14 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
                 <Typography component="h3" variant="subtitle1" sx={{ fontWeight: 700 }}>
                   {t(
                     'Keep your memberships up to date',
-                    'Actualiser tes appartenances',
+                    'Actualiser vos appartenances',
                     'Mitgliedschaften aktuell halten',
                   )}
                 </Typography>
                 <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
                   {t(
                     'Citizen iD imports your public organizations and verifies your role.',
-                    'Citizen iD importe tes organisations publiques et vérifie ton rôle.',
+                    'Citizen iD importe vos organisations publiques et vérifie votre rôle.',
                     'Citizen iD importiert deine öffentlichen Organisationen und verifiziert deine Rolle.',
                   )}
                 </Typography>
@@ -502,7 +502,7 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
               <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
                 {t(
                   'Citizen iD sync is unavailable in this environment. You can add a public organization below.',
-                  'La synchronisation Citizen iD est indisponible ici. Tu peux ajouter une organisation publique ci-dessous.',
+                  'La synchronisation Citizen iD est indisponible ici. Vous pouvez ajouter une organisation publique ci-dessous.',
                   'Die Citizen iD-Synchronisierung ist hier nicht verfügbar. Du kannst unten eine öffentliche Organisation hinzufügen.',
                 )}
               </Typography>
@@ -530,7 +530,7 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
                   <Typography variant="body2" sx={{ mt: 0.5, color: 'text.secondary' }}>
                     {t(
                       'Use its public RSI SID or URL when Citizen iD has not imported it.',
-                      'Utilise son SID ou son URL RSI publique si Citizen iD ne l’a pas importée.',
+                      'Utilisez son SID ou son URL RSI publique si Citizen iD ne l’a pas importée.',
                       'Nutze ihre öffentliche RSI-SID oder URL, wenn Citizen iD sie nicht importiert hat.',
                     )}
                   </Typography>

@@ -614,7 +614,7 @@ export function CraftProvider({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const { notify } = useActionToast();
   const blueprintName = useCallback(
-    (blueprintId: string) => blueprints.find((blueprint) => blueprint.id === blueprintId)?.name ?? t('Blueprint', 'Blueprint', 'Bauplan'),
+    (blueprintId: string) => blueprints.find((blueprint) => blueprint.id === blueprintId)?.name ?? t('Blueprint', 'Blueprint', 'Blueprint'),
     [blueprints, t],
   );
   const activeChannel = activeDataset.channel;

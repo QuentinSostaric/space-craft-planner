@@ -88,9 +88,9 @@ export function MarketplacePage() {
       <Stack spacing={2.5}>
         <PageHeader
           eyebrow={t(
-            "SC CRAFT / Community",
-            "SC CRAFT / Communauté",
-            "SC CRAFT / Community",
+            "Item Fabricator / Community",
+            "Item Fabricator / Communauté",
+            "Item Fabricator / Community",
           )}
           title={t(
             "Community marketplace",
@@ -99,7 +99,7 @@ export function MarketplacePage() {
           )}
           description={t(
             "Your next craft starts with another citizen.",
-            "Ton prochain craft commence avec un autre citoyen.",
+            "Votre prochain craft commence avec un autre citoyen.",
             "Dein nächster Craft beginnt mit einem anderen Citizen.",
           )}
           meta={
@@ -135,7 +135,7 @@ export function MarketplacePage() {
             tone="loading"
             title={t(
               "Loading your account",
-              "Chargement de ton compte",
+              "Chargement de votre compte",
               "Dein Konto wird geladen",
             )}
           />
@@ -145,14 +145,14 @@ export function MarketplacePage() {
               <Typography component="h2" variant="h4" sx={{ fontWeight: 700 }}>
                 {t(
                   "Craft together, beyond your organization.",
-                  "Craftez ensemble, au-delà de votre organisation.",
+                  "Fabriquez ensemble, au-delà de votre organisation.",
                   "Gemeinsam craften, über deine Organisation hinaus.",
                 )}
               </Typography>
               <Typography sx={{ color: "text.secondary" }}>
                 {t(
                   "Sign in and verify your RSI identity to discover craft partners and voluntarily share selected inventory. No listing is published automatically.",
-                  "Connecte-toi et vérifie ton identité RSI pour trouver des partenaires de craft et partager les éléments de ton choix. Aucune annonce n’est publiée automatiquement.",
+                  "Connectez-vous et vérifiez votre identité RSI pour trouver des partenaires de craft et partager les éléments de votre choix. Aucune annonce n’est publiée automatiquement.",
                   "Melde dich an und bestätige deine RSI-Identität, um Craft-Partner zu finden und ausgewähltes Inventar freiwillig zu teilen. Es wird nichts automatisch veröffentlicht.",
                 )}
               </Typography>
@@ -193,7 +193,7 @@ export function MarketplacePage() {
                   <Typography>
                     {t(
                       "Verify your RSI identity before browsing or publishing. You can still withdraw listings and manage blocked players.",
-                      "Vérifie ton identité RSI avant de consulter ou publier des offres. Tu peux toujours retirer tes annonces et gérer les joueurs bloqués.",
+                      "Vérifiez votre identité RSI avant de consulter ou publier des offres. Vous pouvez toujours retirer vos annonces et gérer les joueurs bloqués.",
                       "Bestätige deine RSI-Identität, bevor du Angebote ansiehst oder veröffentlichst. Angebote zurückziehen und blockierte Spieler verwalten bleibt möglich.",
                     )}
                   </Typography>
@@ -223,9 +223,9 @@ export function MarketplacePage() {
               <Box sx={{ flex: "1 1 240px" }}>
                 <AppChip
                   label={t(
-                    "All SC CRAFT citizens",
-                    "Toute la communauté SC CRAFT",
-                    "Die gesamte SC CRAFT-Community",
+                    "All Item Fabricator citizens",
+                    "Toute la communauté Item Fabricator",
+                    "Die gesamte Item-Fabricator-Community",
                   )}
                   tone="success"
                   size="sm"
@@ -236,7 +236,7 @@ export function MarketplacePage() {
                 >
                   {t(
                     "Blueprints, resource lots and contributors — including your own published offers.",
-                    "Blueprints, lots de ressources et contributeurs — y compris tes propres offres publiées.",
+                    "Blueprints, lots de ressources et contributeurs — y compris vos propres offres publiées.",
                     "Blueprints, Ressourcenlose und Beitragende — einschließlich deiner veröffentlichten Angebote.",
                   )}
                 </Typography>

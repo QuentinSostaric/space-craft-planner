@@ -104,7 +104,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
           width="min(36rem, calc(100vw - 2rem))"
           title={t(
             'Import local inventory data?',
-            'Importer les donnees locales d inventaire ?',
+            'Importer les données locales d’inventaire ?',
             'Lokale Inventardaten importieren?',
           )}
           footer={
@@ -134,7 +134,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
             <Typography sx={{ color: 'text.secondary' }}>
               {t(
                 'Local blueprint collections or stored resources were found after login. Some of them are not present in the cloud account yet.',
-                'Des collections blueprint locales ou des ressources stockees localement ont ete trouvees apres connexion. Certaines ne sont pas encore presentes dans le compte cloud.',
+                'Des collections de blueprints ou des ressources stockées localement ont été trouvées après la connexion. Certaines ne sont pas encore présentes dans le compte cloud.',
                 'Nach der Anmeldung wurden lokale Blueprint-Sammlungen oder gespeicherte Ressourcen gefunden. Ein Teil davon ist noch nicht im Cloud-Konto vorhanden.',
               )}
             </Typography>
@@ -175,8 +175,8 @@ export function AccountDialogs({ model }: { model: AccountController }) {
             <Typography sx={{ color: 'text.secondary' }}>
               {t(
                 'Accepting merges the missing local blueprints and resource entries into the cloud account, then clears the imported local entries.',
-                'Accepter fusionne les blueprints et entrees de ressources locales manquants dans le compte cloud, puis vide les entrees locales importees.',
-                'Beim Bestatigen werden die fehlenden lokalen Blueprints und Ressourceneintrage in das Cloud-Konto ubernommen und die importierten lokalen Eintrage geleert.',
+                'Accepter fusionne dans le compte cloud les blueprints et entrées de ressources locales manquants, puis vide les entrées locales importées.',
+                'Beim Bestätigen werden die fehlenden lokalen Blueprints und Ressourceneinträge in das Cloud-Konto übernommen und die importierten lokalen Einträge geleert.',
               )}
             </Typography>
 
@@ -225,12 +225,12 @@ export function AccountDialogs({ model }: { model: AccountController }) {
             {shareDialogBlueprint
               ? t(
                   `Choose which linked organizations can access ${shareDialogBlueprint.name}.`,
-                  `Choisis quelles organisations liees peuvent acceder a ${shareDialogBlueprint.name}.`,
+                  `Choisissez quelles organisations liées peuvent accéder à ${shareDialogBlueprint.name}.`,
                   `Wähle, welche verknüpften Organisationen auf ${shareDialogBlueprint.name} zugreifen können.`,
                 )
               : t(
                   'Choose which linked organizations can access this blueprint.',
-                  'Choisis quelles organisations liees peuvent acceder a ce blueprint.',
+                  'Choisissez quelles organisations liées peuvent accéder à ce blueprint.',
                   'Wähle, welche verknüpften Organisationen auf diesen Blueprint zugreifen können.',
                 )}
           </Typography>
@@ -239,7 +239,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
             <AppAlert severity="info">
               {t(
                 'Link at least one organization on this account before sharing blueprints.',
-                'Lie au moins une organisation a ce compte avant de partager des blueprints.',
+                'Liez au moins une organisation à ce compte avant de partager des blueprints.',
                 'Verknüpfe mindestens eine Organisation mit diesem Konto, bevor du Blueprints teilst.',
               )}
             </AppAlert>
@@ -278,10 +278,10 @@ export function AccountDialogs({ model }: { model: AccountController }) {
                         outlined
                         label={
                           organization.status === 'verified_admin'
-                            ? t('Verified admin', 'Admin verifie', 'Verifizierter Admin')
+                            ? t('Verified admin', 'Admin vérifié', 'Verifizierter Admin')
                             : organization.status === 'verified_member'
-                              ? t('Verified member', 'Membre verifie', 'Verifiziertes Mitglied')
-                              : t('Linked only', 'Simplement liee', 'Nur verknüpft')
+                              ? t('Verified member', 'Membre vérifié', 'Verifiziertes Mitglied')
+                              : t('Linked only', 'Simplement liée', 'Nur verknüpft')
                         }
                         tone={
                           organization.status === 'verified_admin'
@@ -311,7 +311,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
         width="min(36rem, calc(100vw - 2rem))"
         title={t(
           'Share resource entry with organizations',
-          'Partager l entree ressource avec des organisations',
+          'Partager l’entrée de ressource avec des organisations',
           'Ressourceneintrag mit Organisationen teilen',
         )}
         footer={
@@ -342,13 +342,13 @@ export function AccountDialogs({ model }: { model: AccountController }) {
             {shareDialogResourceEntry
               ? t(
                   `Choose which linked organizations can access ${shareDialogResourceEntry.resourceName} (${formatResourceQuantity(shareDialogResourceEntry.quantity, shareDialogResourceEntry.quantityUnit, lang, 'long')}).`,
-                  `Choisis quelles organisations liees peuvent acceder a ${shareDialogResourceEntry.resourceName} (${formatResourceQuantity(shareDialogResourceEntry.quantity, shareDialogResourceEntry.quantityUnit, lang, 'long')}).`,
-                  `Wahle, welche verknupften Organisationen auf ${shareDialogResourceEntry.resourceName} (${formatResourceQuantity(shareDialogResourceEntry.quantity, shareDialogResourceEntry.quantityUnit, lang, 'long')}) zugreifen konnen.`,
+                  `Choisissez quelles organisations liées peuvent accéder à ${shareDialogResourceEntry.resourceName} (${formatResourceQuantity(shareDialogResourceEntry.quantity, shareDialogResourceEntry.quantityUnit, lang, 'long')}).`,
+                  `Wähle, welche verknüpften Organisationen auf ${shareDialogResourceEntry.resourceName} (${formatResourceQuantity(shareDialogResourceEntry.quantity, shareDialogResourceEntry.quantityUnit, lang, 'long')}) zugreifen können.`,
                 )
               : t(
                   'Choose which linked organizations can access this resource entry.',
-                  'Choisis quelles organisations liees peuvent acceder a cette entree ressource.',
-                  'Wahle, welche verknupften Organisationen auf diesen Ressourceneintrag zugreifen konnen.',
+                  'Choisissez quelles organisations liées peuvent accéder à cette entrée de ressource.',
+                  'Wähle, welche verknüpften Organisationen auf diesen Ressourceneintrag zugreifen können.',
                 )}
           </Typography>
 
@@ -356,8 +356,8 @@ export function AccountDialogs({ model }: { model: AccountController }) {
             <AppAlert severity="info">
               {t(
                 'Link at least one organization on this account before sharing stored resources.',
-                'Lie au moins une organisation a ce compte avant de partager des ressources stockees.',
-                'Verknupfe mindestens eine Organisation mit diesem Konto, bevor du gespeicherte Ressourcen teilst.',
+                'Liez au moins une organisation à ce compte avant de partager des ressources stockées.',
+                'Verknüpfe mindestens eine Organisation mit diesem Konto, bevor du gespeicherte Ressourcen teilst.',
               )}
             </AppAlert>
           ) : (
@@ -395,10 +395,10 @@ export function AccountDialogs({ model }: { model: AccountController }) {
                         outlined
                         label={
                           organization.status === 'verified_admin'
-                            ? t('Verified admin', 'Admin verifie', 'Verifizierter Admin')
+                            ? t('Verified admin', 'Admin vérifié', 'Verifizierter Admin')
                             : organization.status === 'verified_member'
-                              ? t('Verified member', 'Membre verifie', 'Verifiziertes Mitglied')
-                              : t('Linked only', 'Simplement liee', 'Nur verknupft')
+                              ? t('Verified member', 'Membre vérifié', 'Verifiziertes Mitglied')
+                              : t('Linked only', 'Simplement liée', 'Nur verknüpft')
                         }
                         tone={
                           organization.status === 'verified_admin'
@@ -430,7 +430,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
         width="min(36rem, calc(100vw - 2rem))"
         title={t(
           'Share stored resources with an organization',
-          'Partager des ressources stockees avec une organisation',
+          'Partager des ressources stockées avec une organisation',
           'Gespeicherte Ressourcen mit einer Organisation teilen',
         )}
         footer={
@@ -449,8 +449,8 @@ export function AccountDialogs({ model }: { model: AccountController }) {
                 ? t('Saving...', 'Enregistrement...', 'Speichere...')
                 : t(
                     'Share matching entries',
-                    'Partager les entrees correspondantes',
-                    'Passende Eintrage teilen',
+                    'Partager les entrées correspondantes',
+                    'Passende Einträge teilen',
                   )}
             </Button>
           </Box>
@@ -460,8 +460,8 @@ export function AccountDialogs({ model }: { model: AccountController }) {
           <Typography sx={{ color: 'text.secondary' }}>
             {t(
               'Choose one linked organization, then target all stored resources or only one resource family. Quality filters are optional, so you can batch share ranges such as Hadanite quality 700 to 800.',
-              'Choisis une organisation liee, puis cible toutes les ressources stockees ou une seule famille de ressources. Les filtres de qualite sont optionnels, ce qui permet par exemple de partager les Hadanites de qualite 700 a 800.',
-              'Wahle eine verknupfte Organisation und danach entweder alle gespeicherten Ressourcen oder nur eine Ressourcenfamilie. Qualitatsfilter sind optional, sodass du zum Beispiel Hadanite mit Qualitat 700 bis 800 gesammelt teilen kannst.',
+              'Choisissez une organisation liée, puis ciblez toutes les ressources stockées ou une seule famille de ressources. Les filtres de qualité sont facultatifs : vous pouvez par exemple partager les Hadanites de qualité 700 à 800.',
+              'Wähle eine verknüpfte Organisation und danach entweder alle gespeicherten Ressourcen oder nur eine Ressourcenfamilie. Qualitatsfilter sind optional, sodass du zum Beispiel Hadanite mit Qualität 700 bis 800 gesammelt teilen kannst.',
             )}
           </Typography>
 
@@ -482,13 +482,13 @@ export function AccountDialogs({ model }: { model: AccountController }) {
           />
 
           <AppSelect
-            label={t('Resource scope', 'Portee ressource', 'Ressourcenbereich')}
+            label={t('Resource scope', 'Portée', 'Ressourcenbereich')}
             value={resourceBulkShareDraft.resourceId}
             options={[
               {
                 label: t(
                   'All stored resources',
-                  'Toutes les ressources stockees',
+                  'Toutes les ressources stockées',
                   'Alle gespeicherten Ressourcen',
                 ),
                 value: ALL_RESOURCES_SHARE_OPTION,
@@ -507,7 +507,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
             <AppTextField
               type="number"
-              label={t('Minimum quality', 'Qualite minimale', 'Minimale Qualitat')}
+              label={t('Minimum quality', 'Qualité minimale', 'Minimale Qualität')}
               value={resourceBulkShareDraft.minQuality}
               onValueChange={(value) =>
                 setResourceBulkShareDraft((currentDraft) => ({
@@ -522,7 +522,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
             />
             <AppTextField
               type="number"
-              label={t('Maximum quality', 'Qualite maximale', 'Maximale Qualitat')}
+              label={t('Maximum quality', 'Qualité maximale', 'Maximale Qualität')}
               value={resourceBulkShareDraft.maxQuality}
               onValueChange={(value) =>
                 setResourceBulkShareDraft((currentDraft) => ({
@@ -550,8 +550,8 @@ export function AccountDialogs({ model }: { model: AccountController }) {
                 size="sm"
                 label={t(
                   `${bulkResourceSharePreview.matchingEntryIds.length} matching entries`,
-                  `${bulkResourceSharePreview.matchingEntryIds.length} entrees correspondantes`,
-                  `${bulkResourceSharePreview.matchingEntryIds.length} passende Eintrage`,
+                  `${bulkResourceSharePreview.matchingEntryIds.length} entrées correspondantes`,
+                  `${bulkResourceSharePreview.matchingEntryIds.length} passende Einträge`,
                 )}
               />
               <AppChip
@@ -611,19 +611,19 @@ export function AccountDialogs({ model }: { model: AccountController }) {
             {organizationClaimDialogTarget
               ? t(
                   `A manual review request will be created for ${organizationClaimDialogTarget.name}.`,
-                  `Une demande de revue manuelle sera creee pour ${organizationClaimDialogTarget.name}.`,
+                  `Une demande de revue manuelle sera créée pour ${organizationClaimDialogTarget.name}.`,
                   `Für ${organizationClaimDialogTarget.name} wird eine manuelle Prüfungsanfrage erstellt.`,
                 )
               : t(
                   'A manual review request will be created for this organization.',
-                  'Une demande de revue manuelle sera creee pour cette organisation.',
+                  'Une demande de revue manuelle sera créée pour cette organisation.',
                   'Für diese Organisation wird eine manuelle Prüfungsanfrage erstellt.',
                 )}
           </Typography>
           <Typography sx={{ color: 'text.secondary' }}>
             {t(
               'No automatic claim will happen immediately. You will be able to continue using the app while the request is reviewed.',
-              'Aucun claim automatique ne sera effectue immediatement. Tu pourras continuer a utiliser l appli pendant la revue de la demande.',
+              'Aucune revendication automatique ne sera effectuée immédiatement. Vous pourrez continuer à utiliser l’app pendant l’examen de la demande.',
               'Es erfolgt kein sofortiger automatischer Claim. Du kannst die App während der Prüfung normal weiterverwenden.',
             )}
           </Typography>
@@ -646,7 +646,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
               )
             : t(
                 'Disable blueprint sharing?',
-                'Desactiver le partage de blueprints ?',
+                'Désactiver le partage de blueprints ?',
                 'Blueprint-Freigabe deaktivieren?',
               )
         }
@@ -670,7 +670,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
                 ? t('Saving...', 'Enregistrement...', 'Speichere...')
                 : organizationSharingDialogState?.enabled
                   ? t('Enable sharing', 'Activer le partage', 'Freigabe aktivieren')
-                  : t('Disable sharing', 'Desactiver le partage', 'Freigabe deaktivieren')}
+                  : t('Disable sharing', 'Désactiver le partage', 'Freigabe deaktivieren')}
             </Button>
           </Box>
         }
@@ -681,23 +681,23 @@ export function AccountDialogs({ model }: { model: AccountController }) {
               ? organizationSharingDialogState?.enabled
                 ? t(
                     `Shared blueprints will become visible again in ${organizationSharingDialogTarget.name}.`,
-                    `Les blueprints partages redeviendront visibles dans ${organizationSharingDialogTarget.name}.`,
+                    `Les blueprints partagés redeviendront visibles dans ${organizationSharingDialogTarget.name}.`,
                     `Geteilte Blueprints werden in ${organizationSharingDialogTarget.name} wieder sichtbar.`,
                   )
                 : t(
                     `Shared blueprints will stop being visible in ${organizationSharingDialogTarget.name} until you reactivate sharing.`,
-                    `Les blueprints partages ne seront plus visibles dans ${organizationSharingDialogTarget.name} tant que tu ne reactives pas le partage.`,
+                    `Les blueprints partagés ne seront plus visibles dans ${organizationSharingDialogTarget.name} tant que vous ne réactivez pas le partage.`,
                     `Geteilte Blueprints sind in ${organizationSharingDialogTarget.name} nicht mehr sichtbar, bis du die Freigabe wieder aktivierst.`,
                   )
               : organizationSharingDialogState?.enabled
                 ? t(
                     'Shared blueprints will become visible again in this organization.',
-                    'Les blueprints partages redeviendront visibles dans cette organisation.',
+                    'Les blueprints partagés redeviendront visibles dans cette organisation.',
                     'Geteilte Blueprints werden in dieser Organisation wieder sichtbar.',
                   )
                 : t(
                     'Shared blueprints will stop being visible in this organization until you reactivate sharing.',
-                    'Les blueprints partages ne seront plus visibles dans cette organisation tant que tu ne reactives pas le partage.',
+                    'Les blueprints partagés ne seront plus visibles dans cette organisation tant que vous ne réactivez pas le partage.',
                     'Geteilte Blueprints sind in dieser Organisation nicht mehr sichtbar, bis du die Freigabe wieder aktivierst.',
                   )}
           </Typography>
@@ -705,12 +705,12 @@ export function AccountDialogs({ model }: { model: AccountController }) {
             {organizationSharingDialogState?.enabled
               ? t(
                   'Existing share settings are preserved. They will be reused immediately if you enable sharing again later.',
-                  'Les reglages de partage existants sont conserves. Ils seront reutilises immediatement si tu reactives le partage plus tard.',
+                  'Les réglages de partage existants sont conservés. Ils seront réutilisés immédiatement si vous réactivez le partage plus tard.',
                   'Bestehende Freigabeeinstellungen bleiben erhalten. Sie werden sofort wiederverwendet, wenn du die Freigabe später erneut aktivierst.',
                 )
               : t(
                   'Reactivating sharing makes the already configured shared blueprints available again without having to reselect them.',
-                  'La reactivation du partage rend a nouveau disponibles les blueprints deja configures sans avoir a les reselectionner.',
+                  'La réactivation du partage rend à nouveau disponibles les blueprints déjà configurés, sans avoir à les resélectionner.',
                   'Beim erneuten Aktivieren werden die bereits konfigurierten geteilten Blueprints wieder verfügbar, ohne dass du sie erneut auswählen musst.',
                 )}
           </Typography>
@@ -726,7 +726,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
         width="min(36rem, calc(100vw - 2rem))"
         title={t(
           'Delete organization from the app?',
-          'Supprimer l organisation de l appli ?',
+          'Supprimer l’organisation de l’app ?',
           'Organisation aus der App löschen?',
         )}
         footer={
@@ -747,7 +747,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
             >
               {organizationActionSid
                 ? t('Deleting...', 'Suppression...', 'Lösche...')
-                : t('Delete organization', 'Supprimer l organisation', 'Organisation löschen')}
+                : t('Delete organization', 'Supprimer l’organisation', 'Organisation löschen')}
             </Button>
           </Box>
         }
@@ -757,20 +757,20 @@ export function AccountDialogs({ model }: { model: AccountController }) {
             {organizationDeleteDialogTarget
               ? t(
                   `This will remove ${organizationDeleteDialogTarget.name} from the app for every linked member account.`,
-                  `Cela supprimera ${organizationDeleteDialogTarget.name} de l appli pour tous les comptes membres lies.`,
+                  `Cela supprimera ${organizationDeleteDialogTarget.name} de l’app pour tous les comptes membres liés.`,
                   `Dadurch wird ${organizationDeleteDialogTarget.name} für alle verknüpften Mitgliedskonten aus der App entfernt.`,
                 )
               : t(
                   'This will remove the organization from the app for every linked member account.',
-                  'Cela supprimera l organisation de l appli pour tous les comptes membres lies.',
+                  'Cela supprimera l’organisation de l’app pour tous les comptes membres liés.',
                   'Dadurch wird die Organisation für alle verknüpften Mitgliedskonten aus der App entfernt.',
                 )}
           </Typography>
           <Typography sx={{ color: 'text.secondary' }}>
             {t(
               'Members will have to relink or add the organization again later if you decide to reopen it.',
-              'Les membres devront relier ou ajouter a nouveau l organisation plus tard si tu decides de la rouvrir.',
-              'Mitglieder müssen die Organisation später erneut verknupfen oder hinzufügen, wenn du sie wieder öffnen willst.',
+              'Les membres devront relier ou ajouter à nouveau l’organisation si vous décidez de la rouvrir plus tard.',
+              'Mitglieder müssen die Organisation später erneut verknüpfen oder hinzufügen, wenn du sie wieder öffnen willst.',
             )}
           </Typography>
         </Stack>
@@ -793,12 +793,12 @@ export function AccountDialogs({ model }: { model: AccountController }) {
             />
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="h6" component="span" sx={{ display: 'block', fontWeight: 800 }}>
-                {t('Manual RSI verification', 'Verification RSI manuelle', 'Manuelle RSI-Verifizierung')}
+                {t('Manual RSI verification', 'Vérification RSI manuelle', 'Manuelle RSI-Verifizierung')}
               </Typography>
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t(
                   'Alternative verification method',
-                  'Methode de verification alternative',
+                  'Autre méthode de vérification',
                   'Alternative Verifizierungsmethode',
                 )}
               </Typography>
@@ -818,9 +818,9 @@ export function AccountDialogs({ model }: { model: AccountController }) {
               disabled={rsiAction.busy || !rsiHandleInput.trim()}
             >
               {rsiAction.busy
-                ? t('Please wait...', 'Patiente...', 'Bitte warten...')
+                ? t('Please wait...', 'Patientez…', 'Bitte warten...')
                 : rsiCode
-                  ? t('Verify and link', 'Verifier et lier', 'Verifizieren und verknupfen')
+                  ? t('Verify and link', 'Vérifier et lier', 'Verifizieren und verknüpfen')
                   : t('Get verification code', 'Obtenir un code', 'Verifizierungscode anfordern')}
             </Button>
           </Box>
@@ -830,16 +830,16 @@ export function AccountDialogs({ model }: { model: AccountController }) {
           <AppAlert severity="info">
             {t(
               'Citizen iD is not available right now.',
-              'Citizen iD n est pas disponible pour le moment.',
-              'Citizen iD ist derzeit nicht verfuegbar.',
+              'Citizen iD n’est pas disponible pour le moment.',
+              'Citizen iD ist derzeit nicht verfügbar.',
             )}
           </AppAlert>
 
           <Typography sx={{ color: 'text.secondary' }}>
             {t(
               'Enter your RSI handle to get a verification code. Paste the code into the short bio on your RSI profile, then verify within 15 minutes.',
-              'Saisis ton handle RSI pour obtenir un code. Colle le code dans la short bio de ton profil RSI, puis verifie dans les 15 minutes.',
-              'Gib deinen RSI-Handle ein, um einen Code zu erhalten. Fuege ihn in die Kurzbiografie deines RSI-Profils ein und verifiziere innerhalb von 15 Minuten.',
+              'Saisissez votre handle RSI pour obtenir un code. Collez-le dans la short bio de votre profil RSI, puis lancez la vérification dans les 15 minutes.',
+              'Gib deinen RSI-Handle ein, um einen Code zu erhalten. Füge ihn in die Kurzbiografie deines RSI-Profils ein und verifiziere innerhalb von 15 Minuten.',
             )}
           </Typography>
 
@@ -877,7 +877,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
             >
               <Stack spacing={1.5}>
                 <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
-                  {t('Verification code', 'Code de verification', 'Verifizierungscode')}
+                  {t('Verification code', 'Code de vérification', 'Verifizierungscode')}
                 </Typography>
                 <Typography
                   variant="h3"

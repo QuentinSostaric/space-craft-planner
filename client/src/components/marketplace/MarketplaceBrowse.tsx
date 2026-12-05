@@ -186,7 +186,7 @@ export function MarketplaceBrowse({ model }: { model: MarketplaceController }) {
         <Typography variant="body2" sx={{ color: "text.secondary" }}>
           {t(
             "Lots stay separate by player, quantity and quality. Open the RSI profile to arrange availability; craft requests apply to blueprints.",
-            "Les lots restent séparés par joueur, quantité et qualité. Ouvre le profil RSI pour convenir des disponibilités ; les demandes de craft concernent les blueprints.",
+            "Les lots restent séparés par joueur, quantité et qualité. Ouvrez le profil RSI pour convenir des disponibilités ; les demandes de craft concernent les blueprints.",
             "Lose bleiben nach Spieler, Menge und Qualität getrennt. Öffne das RSI-Profil, um Verfügbarkeit abzustimmen; Craft-Anfragen gelten für Blueprints.",
           )}
         </Typography>
@@ -245,12 +245,12 @@ export function MarketplaceBrowse({ model }: { model: MarketplaceController }) {
             model.cursor
               ? t(
                   "Load more players to continue browsing.",
-                  "Charge davantage de joueurs pour continuer.",
+                  "Chargez davantage de joueurs pour continuer.",
                   "Lade weitere Spieler, um fortzufahren.",
                 )
               : t(
                   "Try another item or publish your own selection to help the community.",
-                  "Essaie un autre élément ou publie ta sélection pour aider la communauté.",
+                  "Essayez un autre élément ou publiez votre sélection pour aider la communauté.",
                   "Versuche einen anderen Eintrag oder veröffentliche deine eigene Auswahl.",
                 )
           }

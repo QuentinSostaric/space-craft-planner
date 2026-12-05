@@ -87,9 +87,9 @@ export function SlotTableHeader() {
       }}
     >
       <span />
-      <Typography sx={cell}>{t('Material', 'Matériau')}</Typography>
+      <Typography sx={cell}>{t('Material', 'Matériau', 'Material')}</Typography>
       <Typography sx={{ ...cell, display: { xs: 'none', md: 'block' } }}>{t('Quality', 'Qualité')}</Typography>
-      <Typography sx={{ ...cell, textAlign: 'right' }}>{t('Value', 'Valeur')}</Typography>
+      <Typography sx={{ ...cell, textAlign: 'right' }}>{t('Value', 'Valeur', 'Wert')}</Typography>
       <Typography sx={{ ...cell, textAlign: 'center' }}>{t('Min', 'Min')}</Typography>
     </Box>
   );
@@ -388,7 +388,7 @@ export function SlotRow({
         )}
         {hasMultiplier && (
           <Typography
-            title={t('Quantity multiplier', 'Multiplicateur de quantité')}
+            title={t('Quantity multiplier', 'Multiplicateur de quantité', 'Mengenmultiplikator')}
             sx={{ fontFamily: FONT_MONO, fontSize: '0.62rem', fontWeight: 700, color: 'text.disabled' }}
           >
             ×{multiplier}
@@ -466,7 +466,7 @@ export function BuildIndexKnob({ score, color }: { score: number; color: string 
             mt: 0.25,
           }}
         >
-          {t('Build index', 'Indice de build', 'Build-Index')}
+          {t('Build index', 'Indice de qualité', 'Build-Index')}
         </Typography>
       </Box>
     </Box>
@@ -522,10 +522,10 @@ export function StatMeterRow({ meter }: { meter: StatMeter }) {
       ? theme.palette.success.main
       : theme.palette.error.main;
   const outcome = meter.neutral
-    ? t('Unchanged', 'Inchangé')
+    ? t('Unchanged', 'Inchangé', 'Unverändert')
     : meter.improved
-      ? t('Improved', 'Amélioré')
-      : t('Degraded', 'Dégradé');
+      ? t('Improved', 'Amélioré', 'Verbessert')
+      : t('Degraded', 'Dégradé', 'Verschlechtert');
 
   return (
     <Box component="article" aria-label={`${meter.label}: ${outcome}`} sx={{ minWidth: 0 }}>
@@ -537,14 +537,14 @@ export function StatMeterRow({ meter }: { meter: StatMeter }) {
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, flexShrink: 0, fontFamily: FONT_MONO }}>
           <Typography
-            title={t('Base value', 'Valeur de base')}
+            title={t('Base value', 'Valeur de base', 'Basiswert')}
             sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}
           >
             {formatStatValue(meter.key, meter.base)}
           </Typography>
           <Typography sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}>→</Typography>
           <Typography
-            title={t('Projected value', 'Valeur projetée')}
+            title={t('Projected value', 'Valeur projetée', 'Voraussichtlicher Wert')}
             sx={{ fontSize: '0.72rem', fontWeight: 700, color: 'text.primary' }}
           >
             <ValueFeedback value={formatStatValue(meter.key, meter.final)} />

@@ -142,7 +142,7 @@ export function GoalsList() {
             {t('Queue', 'File')}
           </Typography>
           <Typography sx={{ fontFamily: FONT_HEADING, fontWeight: 700, fontSize: '1.25rem', lineHeight: 0.95 }}>
-            {t('Build queue', 'File de craft')}
+            {t('Build queue', 'File de fabrication')}
           </Typography>
         </Box>
         <AppChip
@@ -199,7 +199,7 @@ export function GoalsList() {
           }}
         >
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            {t('Total craft time', 'Temps de craft total')}
+            {t('Total craft time', 'Temps de fabrication total')}
           </Typography>
           <Typography variant="caption" sx={{ fontFamily: FONT_MONO, color: 'secondary.main', fontWeight: 700 }}>
             {craftTimeLabel}

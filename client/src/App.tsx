@@ -869,7 +869,7 @@ function AppShell() {
   useEffect(() => {
     const pageTitle =
       guardedMainView === 'fabricator'
-        ? t('Fabricator', 'Fabricator', 'Fertigung')
+        ? t('Workbench', 'Atelier', 'Werkbank')
         : guardedMainView === 'blueprints'
           ? t('Blueprints', 'Blueprints')
           : guardedMainView === 'missions'
@@ -985,19 +985,19 @@ function AppShell() {
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, p: 4 }}>
             <Paper variant="outlined" sx={{ p: 4, textAlign: 'center', maxWidth: 480, borderColor: 'error.main' }}>
               <Typography variant="h6" sx={{ mb: 1, color: 'error.main' }}>
-                {t('Published dataset unavailable', 'Dataset publie indisponible')}
+                {t('Published dataset unavailable', 'Dataset publié indisponible')}
               </Typography>
               <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
                 {t(
                   'The published dataset could not be reached. Check your connection and try again.',
                   'Le dataset publié est inaccessible. Vérifiez votre connexion puis réessayez.',
-                  'Der veröffentlichte Datensatz ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+                  'Der veröffentlichte Datensatz ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.',
                 )}
               </Typography>
               <Typography variant="caption" sx={{ color: 'text.disabled' }}>
                 {t(
                   'This app reads published datasets through the runtime API. The API must be available.',
-                  'Cette app lit les datasets publies via l API runtime. L API doit etre disponible.',
+                  'Cette app lit les datasets publiés via l’API runtime. L’API doit être disponible.',
                 )}
               </Typography>
               <AppButton variant="secondary" size="sm" onClick={() => { void refreshDatasets(); }} sx={{ mt: 2 }}>

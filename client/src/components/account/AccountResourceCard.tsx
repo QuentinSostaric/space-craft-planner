@@ -77,7 +77,7 @@ export function AccountResourceCard({
         <Typography variant="body2" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
           {entry.isShared
             ? `${t('Shared with', 'Partagé avec', 'Geteilt mit')} ${entry.sharedOrganizationIds.join(', ')}`
-            : t('Only visible to you.', 'Visible uniquement par toi.', 'Nur für dich sichtbar.')}
+            : t('Only visible to you.', 'Visible uniquement par vous.', 'Nur für dich sichtbar.')}
         </Typography>
         {formatAbsoluteDate(lot.updatedAt) && (
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>

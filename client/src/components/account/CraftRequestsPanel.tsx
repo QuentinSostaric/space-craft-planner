@@ -359,7 +359,7 @@ export function CraftRequestsPanel({
         <Typography variant="body2" role="status" aria-live="polite" sx={{ color: 'text.secondary' }}>
           {t(
             `${filteredEntries.length} of ${entries.length} requests`,
-            `${filteredEntries.length} demande(s) sur ${entries.length}`,
+            `${filteredEntries.length} demande${filteredEntries.length > 1 ? 's' : ''} sur ${entries.length}`,
             `${filteredEntries.length} von ${entries.length} Anfragen`,
           )}
         </Typography>

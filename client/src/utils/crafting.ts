@@ -25,11 +25,11 @@ import { loc } from '../i18n/I18nContext';
 
 const SCALE_LABELS: Record<string, { en: string; fr: string; de?: string }> = {
   universe: { en: 'Universe-wide', fr: 'Univers entier', de: 'Universweit' },
-  system: { en: 'System-wide', fr: 'Systeme entier', de: 'Systemweit' },
-  'planetary-cluster': { en: 'Planetary cluster', fr: 'Cluster planetaire', de: 'Planetarer Cluster' },
-  'regional-sector': { en: 'Regional sector', fr: 'Secteur regional', de: 'Regionaler Sektor' },
-  'specific-location': { en: 'Specific location', fr: 'Lieu specifique', de: 'Bestimmter Ort' },
-  unknown: { en: 'Unknown scope', fr: 'Portee inconnue', de: 'Unbekannte Reichweite' },
+  system: { en: 'System-wide', fr: 'Système entier', de: 'Systemweit' },
+  'planetary-cluster': { en: 'Planetary cluster', fr: 'Cluster planétaire', de: 'Planetarer Cluster' },
+  'regional-sector': { en: 'Regional sector', fr: 'Secteur régional', de: 'Regionaler Sektor' },
+  'specific-location': { en: 'Specific location', fr: 'Lieu spécifique', de: 'Bestimmter Ort' },
+  unknown: { en: 'Unknown scope', fr: 'Portée inconnue', de: 'Unbekannte Reichweite' },
 };
 
 export function formatScaleLabel(scale: string, lang: Lang): string {
@@ -353,19 +353,19 @@ export function summarizeAssignedQualities(
 }
 
 const MATERIAL_PROVIDER_TYPE_LABELS: Record<string, LocalizedString> = {
-  'asteroid-hotspot': { en: 'Asteroid hotspot', fr: 'Hotspot d asteroid', de: 'Asteroiden-Hotspot' },
-  'body-provider': { en: 'Planetary body', fr: 'Corps planetaire', de: 'Planetarer Himmelskorper' },
+  'asteroid-hotspot': { en: 'Asteroid hotspot', fr: 'Zone d’astéroïdes', de: 'Asteroiden-Hotspot' },
+  'body-provider': { en: 'Planetary body', fr: 'Corps planétaire', de: 'Planetarer Himmelskörper' },
 };
 
 const MATERIAL_SOURCE_METHOD_LABELS: Record<ResourceSourceMethod, LocalizedString> = {
   'ship-mining': { en: 'Ship mining', fr: 'Minage vaisseau', de: 'Schiffsbergbau' },
-  'vehicle-mining': { en: 'Vehicle mining', fr: 'Minage vehicule', de: 'Fahrzeugbergbau' },
+  'vehicle-mining': { en: 'Vehicle mining', fr: 'Minage en véhicule', de: 'Fahrzeugbergbau' },
   'hand-mining': { en: 'Hand mining', fr: 'Minage FPS', de: 'Handbergbau' },
 };
 
 const MATERIAL_PROVIDER_CONFIDENCE_LABELS: Record<string, LocalizedString> = {
   'localized-starmap-record': { en: 'Mapped location', fr: 'Lieu cartographie', de: 'Kartierter Ort' },
-  'localized-known-key': { en: 'Known location key', fr: 'Cle de lieu connue', de: 'Bekannter Orts-Schlussel' },
+  'localized-known-key': { en: 'Known location key', fr: 'Clé de lieu connue', de: 'Bekannter Orts-Schlüssel' },
   'technical-provider-code': { en: 'Internal provider code', fr: 'Code technique interne', de: 'Interner Provider-Code' },
 };
 
@@ -595,32 +595,32 @@ export function aggregatePlannedResources(
 export const CARD_STATS: Partial<Record<ItemCategory, Array<{ key: NumericItemStatKey; label: { en: string; fr: string; de?: string } }>>> = {
   'fps-weapon': [
     { key: 'damage', label: { en: 'DPS', fr: 'DPS', de: 'DPS' } },
-    { key: 'effectiveRange', label: { en: 'Range', fr: 'Portee', de: 'Reichweite' } },
+    { key: 'effectiveRange', label: { en: 'Range', fr: 'Portée', de: 'Reichweite' } },
   ],
   'fps-armor': [
-    { key: 'damageResistanceKinetic', label: { en: 'Kinetic', fr: 'Cinetique', de: 'Kinetik' } },
-    { key: 'damageResistanceEnergy', label: { en: 'Energy', fr: 'Energie', de: 'Energie' } },
+    { key: 'damageResistanceKinetic', label: { en: 'Kinetic', fr: 'Cinétique', de: 'Kinetik' } },
+    { key: 'damageResistanceEnergy', label: { en: 'Energy', fr: 'Énergie', de: 'Energie' } },
   ],
   'fps-helmet': [
-    { key: 'damageResistanceKinetic', label: { en: 'Kinetic', fr: 'Cinetique', de: 'Kinetik' } },
-    { key: 'damageResistanceEnergy', label: { en: 'Energy', fr: 'Energie', de: 'Energie' } },
+    { key: 'damageResistanceKinetic', label: { en: 'Kinetic', fr: 'Cinétique', de: 'Kinetik' } },
+    { key: 'damageResistanceEnergy', label: { en: 'Energy', fr: 'Énergie', de: 'Energie' } },
   ],
   'fps-magazine': [
-    { key: 'magazineSize', label: { en: 'Capacity', fr: 'Capacite', de: 'Kapazitat' } },
+    { key: 'magazineSize', label: { en: 'Capacity', fr: 'Capacité', de: 'Kapazität' } },
   ],
   'fps-undersuit': [
-    { key: 'temperatureMin', label: { en: 'Temp Min', fr: 'Temp Min' } },
-    { key: 'temperatureMax', label: { en: 'Temp Max', fr: 'Temp Max' } },
+    { key: 'temperatureMin', label: { en: 'Temp Min', fr: 'Temp. min.', de: 'Temp. min.' } },
+    { key: 'temperatureMax', label: { en: 'Temp Max', fr: 'Temp. max.', de: 'Temp. max.' } },
   ],
   'fuel-nozzle': [
-    { key: 'hydrogenFlowSpeed', label: { en: 'H2 Flow', fr: 'Debit H2', de: 'H2-Fluss' } },
-    { key: 'quantumFlowSpeed', label: { en: 'QT Flow', fr: 'Debit QT', de: 'QT-Fluss' } },
-    { key: 'maxHealth', label: { en: 'Health', fr: 'PV', de: 'Health' } },
+    { key: 'hydrogenFlowSpeed', label: { en: 'H2 Flow', fr: 'Débit H2', de: 'H2-Fluss' } },
+    { key: 'quantumFlowSpeed', label: { en: 'QT Flow', fr: 'Débit QT', de: 'QT-Fluss' } },
+    { key: 'maxHealth', label: { en: 'Health', fr: 'PV', de: 'HP' } },
   ],
   'ship-weapon': [
     { key: 'burstDps', label: { en: 'Burst DPS', fr: 'DPS burst', de: 'Burst-DPS' } },
     { key: 'sustainedDps', label: { en: 'Sustained', fr: 'Soutenu', de: 'Dauer-DPS' } },
-    { key: 'effectiveRange', label: { en: 'Range', fr: 'Portee', de: 'Reichweite' } },
+    { key: 'effectiveRange', label: { en: 'Range', fr: 'Portée', de: 'Reichweite' } },
   ],
   // fps-backpack: no storage stat exists in ItemStats yet; deferred until data is available.
 };

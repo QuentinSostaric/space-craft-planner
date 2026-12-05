@@ -105,7 +105,7 @@ export function AccountGuestView({ enabled, brandEnvironment, onLogin, onInviteB
           sx={{ p: { xs: 2.5, md: 4 }, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}
         >
           <Typography variant="overline" sx={{ color: 'primary.main', letterSpacing: '0.12em' }}>
-            {t('YOUR SC CRAFT WORKSPACE', 'VOTRE ESPACE SC CRAFT', 'DEIN SC CRAFT ARBEITSPLATZ')}
+            {t('YOUR ITEM FABRICATOR WORKSPACE', 'VOTRE ESPACE ITEM FABRICATOR', 'DEIN ITEM-FABRICATOR-ARBEITSBEREICH')}
           </Typography>
           <Typography
             component="h2"
@@ -253,9 +253,9 @@ export function AccountGuestView({ enabled, brandEnvironment, onLogin, onInviteB
               sx={{ color: 'text.secondary', lineHeight: 1.7 }}
             >
               {t(
-                'Citizen iD authenticates your identity. SC CRAFT then loads your cloud account and offers an import if it finds local favorites or blueprints. You manage organization sharing from your account.',
-                'Citizen iD authentifie votre identité. SC CRAFT charge ensuite votre compte cloud et propose un import si des favoris ou blueprints locaux sont détectés. Vous gérez le partage avec vos organisations depuis votre compte.',
-                'Citizen iD bestätigt deine Identität. SC CRAFT lädt anschließend dein Cloud-Konto und bietet einen Import an, wenn lokale Favoriten oder Blueprints gefunden werden. Organisationsfreigaben verwaltest du in deinem Konto.',
+                'Citizen iD authenticates your identity. Item Fabricator then loads your cloud account and offers an import if it finds local favorites or blueprints. You manage organization sharing from your account.',
+                'Citizen iD authentifie votre identité. Item Fabricator charge ensuite votre compte cloud et propose un import si des favoris ou blueprints locaux sont détectés. Vous gérez le partage avec vos organisations depuis votre compte.',
+                'Citizen iD bestätigt deine Identität. Item Fabricator lädt anschließend dein Cloud-Konto und bietet einen Import an, wenn lokale Favoriten oder Blueprints gefunden werden. Organisationsfreigaben verwaltest du in deinem Konto.',
               )}
             </Typography>
           </details>
