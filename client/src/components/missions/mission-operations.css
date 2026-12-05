@@ -83,7 +83,20 @@
 .mission-section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
 .mission-section-heading h2 { margin: 0; font-size: 16px; font-weight: 650; }
 .mission-section-heading > span { color: var(--sc-text-secondary); font-size: 11px; }
-.mission-operation-shelf-cards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(155px, 1fr); overflow-x: auto; gap: 10px; padding-bottom: 8px; scrollbar-width: thin; }
+.mission-operation-shelf-cards {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); overflow-x: auto; gap: 10px; padding-bottom: 8px; scrollbar-width: thin;
+  /* Cards snap into place and the right edge fades, so a partial card reads as "more to scroll". */
+  scroll-snap-type: x mandatory; scroll-padding-inline: 2px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+.mission-operation-shelf-cards > * { scroll-snap-align: start; }
+.mission-operation-card { transition: border-color var(--motion-response) var(--motion-ease), transform var(--motion-state) var(--motion-ease); }
+.mission-operation-card-image img { transition: transform var(--motion-state) var(--motion-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .mission-operation-card:hover { transform: translateY(-2px); }
+  .mission-operation-card:hover .mission-operation-card-image img { transform: scale(1.04); }
+}
 .mission-operation-card { min-width: 0; position: relative; border: 1px solid var(--sc-border); border-radius: var(--sc-radius-panel); overflow: hidden; background: var(--sc-surface-1); }
 .mission-operation-card > a:first-child { display: block; color: var(--sc-text); text-decoration: none; height: 100%; }
 .mission-operation-card:hover { border-color: var(--sc-primary); }

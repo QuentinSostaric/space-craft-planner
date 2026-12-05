@@ -1,7 +1,7 @@
 import { Box, Typography, Divider } from '../ui/system';
 import { PageHeader, PageLayout } from './ui/page';
 import { useI18n } from '../i18n/I18nContext';
-import { AppButton } from './ui/controls';
+import { AppToggleGroup } from './ui/controls';
 import { readAnalyticsConsent, setAnalyticsConsent, type AnalyticsConsent } from '../analytics/posthog';
 import { useState } from 'react';
 
@@ -47,21 +47,24 @@ function AnalyticsPreference() {
     setAnalyticsConsent(next);
     setConsent(next);
   };
-  const status = consent === 'granted'
-    ? t('Optional usage analytics are enabled.', "Les statistiques d'usage optionnelles sont activées.", 'Optionale Nutzungsanalysen sind aktiviert.')
-    : consent === 'denied'
-      ? t('Only essential storage is enabled.', "Seul le stockage essentiel est activé.", 'Nur wesentlicher Speicher ist aktiviert.')
-      : t('Choose whether to enable optional usage analytics.', "Choisissez si vous souhaitez activer les statistiques d'usage optionnelles.", 'Wählen Sie, ob optionale Nutzungsanalysen aktiviert werden sollen.');
+  const status = consent === null
+    ? t('Choose whether to enable optional usage analytics.', 'Choisissez si vous souhaitez activer les statistiques d’usage facultatives.', 'Wählen Sie, ob optionale Nutzungsanalysen aktiviert werden sollen.')
+    : null;
 
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-      <Typography variant="body2" sx={{ color: 'text.secondary', mr: 0.5 }}>{status}</Typography>
-      <AppButton size="sm" variant="secondary" onClick={() => choose('denied')}>
-        {t('Essential only', 'Essentiel uniquement', 'Nur erforderlich')}
-      </AppButton>
-      <AppButton size="sm" variant="secondary" onClick={() => choose('granted')}>
-        {t('Allow analytics', "Autoriser l'analyse", 'Analytik erlauben')}
-      </AppButton>
+      {status && <Typography variant="body2" sx={{ color: 'text.secondary', mr: 0.5 }}>{status}</Typography>}
+      {/* Segmented control: the current choice is visible at a glance. */}
+      <AppToggleGroup<'denied' | 'granted' | 'unset'>
+        value={consent ?? 'unset'}
+        options={[
+          { value: 'denied', label: t('Essential only', 'Essentiel uniquement', 'Nur erforderlich') },
+          { value: 'granted', label: t('Essential + analytics', 'Essentiel + statistiques', 'Erforderlich + Analysen') },
+        ]}
+        onValueChange={(value) => { if (value !== 'unset') choose(value); }}
+        ariaLabel={t('Analytics preference', 'Préférence de statistiques', 'Analyse-Einstellung')}
+        partSx={{ button: { minHeight: 34, px: 1.25, fontSize: '0.75rem', whiteSpace: 'nowrap' } }}
+      />
     </Box>
   );
 }

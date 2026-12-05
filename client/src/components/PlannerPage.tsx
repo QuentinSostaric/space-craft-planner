@@ -286,7 +286,8 @@ export function PlannerPage() {
         <nav className="planner-note-cards" aria-label={t('Select a note', 'Sélectionner une note', 'Notiz auswählen')}>
           {pinned.length > 0 && <><h3>{t('Pinned', 'Épinglées', 'Angeheftet')}</h3>{pinned.map((note) => <NoteListItem key={note.id} note={note} active={note.id === activeNote?.id} onClick={() => selectNote(note.id)} untitledLabel={t('Untitled', 'Sans titre', 'Ohne Titel')} locale={locale} />)}</>}
           {others.length > 0 && <>{pinned.length > 0 && <h3>{t('Other notes', 'Autres notes', 'Weitere Notizen')}</h3>}{others.map((note) => <NoteListItem key={note.id} note={note} active={note.id === activeNote?.id} onClick={() => selectNote(note.id)} untitledLabel={t('Untitled', 'Sans titre', 'Ohne Titel')} locale={locale} />)}</>}
-          {filtered.length === 0 && <p className="planner-note-muted">{search ? t('No matching notes.', 'Aucune note correspondante.', 'Keine passenden Notizen.') : t('Your plans will appear here.', 'Vos plans apparaîtront ici.', 'Deine Pläne erscheinen hier.')}</p>}
+          {/* One empty state only: the workspace on the right invites the first note. */}
+          {filtered.length === 0 && search && <p className="planner-note-muted">{t('No matching notes.', 'Aucune note correspondante.', 'Keine passenden Notizen.')}</p>}
         </nav>
       </aside>
 

@@ -606,28 +606,9 @@ export function AccountInventoryPanel({ model }: { model: AccountController }) {
           </AppButton>
         </Paper>
       ) : (
-        <Box
-          role="list"
-          aria-label={t(
-            "Inventory items",
-            "Éléments de l’inventaire",
-            "Inventareinträge",
-          )}
-          sx={{
-            display: "grid",
-            "& .blueprint-card-actions": {
-              opacity: 1,
-              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-              "& > :last-child:nth-child(odd)": { gridColumn: "1 / -1" },
-            },
-            gridTemplateColumns:
-              assetView === "list"
-                ? "1fr"
-                : "repeat(auto-fill, minmax(min(100%, 290px), 1fr))",
-            gap: 1.5,
-          }}
-        >
-          {visibleAssetEntries.map((entry, index) =>
+        <Box sx={{ display: "grid", gap: 2 }}>
+          {(() => {
+            const renderEntry = (entry: AccountLibraryEntry, index: number) =>
             assetView === "list" ? (
               listEntry(entry)
             ) : entry.kind === "blueprint" ? (
@@ -672,8 +653,46 @@ export function AccountInventoryPanel({ model }: { model: AccountController }) {
                 entry={entry}
                 actions={resourceActions(entry)}
               />
-            ),
-          )}
+            );
+            const gridSx = {
+            display: "grid",
+            "& .blueprint-card-actions": {
+              opacity: 1,
+              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+              "& > :last-child:nth-child(odd)": { gridColumn: "1 / -1" },
+            },
+            gridTemplateColumns:
+              assetView === "list"
+                ? "1fr"
+                : "repeat(auto-fill, minmax(min(100%, 290px), 1fr))",
+            gap: 1.5,
+          };
+            if (assetView === "list") {
+              return (
+                <Box role="list" aria-label={t("Inventory items", "Éléments de l’inventaire", "Inventareinträge")} sx={gridSx}>
+                  {visibleAssetEntries.map(renderEntry)}
+                </Box>
+              );
+            }
+            // Grid view: blueprints and resource lots have different card
+            // heights, so each kind gets its own section and grid.
+            const sections = [
+              { key: "blueprints", title: t("Blueprints", "Blueprints", "Blueprints"), entries: visibleAssetEntries.filter((entry) => entry.kind === "blueprint") },
+              { key: "resources", title: t("Resource lots", "Lots de ressources", "Ressourcenbestände"), entries: visibleAssetEntries.filter((entry) => entry.kind === "resource") },
+            ].filter((section) => section.entries.length > 0);
+            return sections.map((section) => (
+              <Box key={section.key} component="section" sx={{ display: "grid", gap: 1 }}>
+                {sections.length > 1 && (
+                  <Typography component="h3" sx={{ fontSize: "0.8125rem", fontWeight: 700, color: "text.secondary" }}>
+                    {section.title} · {section.entries.length}
+                  </Typography>
+                )}
+                <Box role="list" aria-label={section.title} sx={gridSx}>
+                  {section.entries.map(renderEntry)}
+                </Box>
+              </Box>
+            ));
+          })()}
         </Box>
       )}
       {visibleAssetEntries.length < filteredAssetEntries.length && (

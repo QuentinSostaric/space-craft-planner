@@ -280,7 +280,7 @@ export function Header() {
                 { value: 'ptu', disabled: !availableChannels.has('ptu'), label: 'PTU' },
               ]}
               onValueChange={(value) => { void setActiveDatasetChannel(value); }}
-              ariaLabel={t('Dataset channel', 'Canal du dataset')}
+              ariaLabel={t('Dataset channel', 'Canal du dataset', 'Datensatz-Kanal')}
               partSx={{ button: { minHeight: 34, px: 1.25, fontFamily: FONT_MONO, fontSize: TEXT_LABEL } }}
             />
           ) : (
@@ -291,7 +291,7 @@ export function Header() {
                 { label: 'PTU', value: 'ptu', disabled: !availableChannels.has('ptu') },
               ]}
               onValueChange={(value) => { if (value) void setActiveDatasetChannel(value); }}
-              ariaLabel={t('Dataset channel', 'Canal du dataset')}
+              ariaLabel={t('Dataset channel', 'Canal du dataset', 'Datensatz-Kanal')}
               sx={{ width: 92 }}
               partSx={{ root: { minHeight: 44 }, input: { fontFamily: FONT_MONO, fontSize: TEXT_LABEL, fontWeight: 700, px: 0.75 }, trigger: { width: 28 } }}
             />
@@ -299,9 +299,10 @@ export function Header() {
 
           {/* LIVE: dataset freshness, demoted to a quiet version stamp + tooltip —
               it's trust information consulted rarely, not primary chrome. */}
-          {activeChannel === 'live' && (
+          {/* Shown once the version is known: "Latest" flashing to "4.10.0" read as a change. */}
+          {activeChannel === 'live' && liveVersion && (
             <AppTooltip
-              content={`${t('Game build', 'Build du jeu', 'Spiel-Build')} ${liveVersion ?? t('Latest', 'Dernier')}${liveDate ? ` · ${liveDate}` : ''}`}
+              content={`${t('Game build', 'Build du jeu', 'Spiel-Build')} ${liveVersion}${liveDate ? ` · ${liveDate}` : ''}`}
             >
               <Box
                 sx={{
@@ -313,11 +314,11 @@ export function Header() {
                   flexShrink: 0,
                   cursor: 'default',
                 }}
-                aria-label={`${t('Game build', 'Build du jeu', 'Spiel-Build')} ${liveVersion ?? t('Latest', 'Dernier')}${liveDate ? ` · ${liveDate}` : ''}`}
+                aria-label={`${t('Game build', 'Build du jeu', 'Spiel-Build')} ${liveVersion}${liveDate ? ` · ${liveDate}` : ''}`}
               >
                 <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'success.main', flexShrink: 0 }} />
                 <Typography component="span" sx={{ fontFamily: FONT_MONO, fontWeight: 600, fontSize: TEXT_LABEL, color: 'text.secondary', whiteSpace: 'nowrap' }}>
-                  {liveVersion ?? t('Latest', 'Dernier')}
+                  {liveVersion}
                 </Typography>
               </Box>
             </AppTooltip>
@@ -332,7 +333,7 @@ export function Header() {
                 return { label: `${dataset.version}${date ? ` · ${date}` : ''}`, value: dataset.datasetId };
               })}
               onValueChange={(value) => { if (value) void setActiveDatasetId(value); }}
-              ariaLabel={t('PTU dataset', 'Dataset PTU')}
+              ariaLabel={t('PTU dataset', 'Dataset PTU', 'PTU-Datensatz')}
               sx={{ width: { xs: 92, md: 250 }, display: { xs: 'none', sm: 'inline-flex' } }}
               partSx={{
                 root: { minHeight: { xs: 44, md: 34 }, backgroundColor: 'ui.surface2' },

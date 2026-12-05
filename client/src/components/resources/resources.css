@@ -81,3 +81,7 @@
   .resource-detail-nav > button .p-button-icon { display: none; }
   .resource-detail-nav .resource-nav-count { display: block; margin: 4px 0 0; font-size: 11px; }
 }
+.resource-catalog-line { margin: 0; color: var(--sc-text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.resource-inspector { border-radius: var(--sc-radius-overlay); }
+@keyframes resource-crossfade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.resource-inspector-body { animation: resource-crossfade var(--motion-state) var(--motion-ease); }

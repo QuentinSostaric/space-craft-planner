@@ -32,9 +32,9 @@ function getResourceFamilyLabel(
 ): string {
   switch (visualKind) {
     case 'metal':
-      return lang === 'fr' ? 'Metal' : lang === 'de' ? 'Metall' : 'Metal';
+      return lang === 'fr' ? 'Métal' : lang === 'de' ? 'Metall' : 'Metal';
     case 'mineral':
-      return lang === 'fr' ? 'Mineral' : lang === 'de' ? 'Mineral' : 'Mineral';
+      return lang === 'fr' ? 'Minéral' : lang === 'de' ? 'Mineral' : 'Mineral';
     case 'crystal':
       return lang === 'fr' ? 'Cristal' : lang === 'de' ? 'Kristall' : 'Crystal';
     case 'ice':
