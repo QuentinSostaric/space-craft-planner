@@ -1,4 +1,4 @@
-import { Box, Collapse, IconButton, Stack, Typography, alpha, useTheme, motion } from '../ui/system';
+import { Box, Collapse, IconButton, Stack, Typography, useTheme, motion } from '../ui/system';
 import { AppButton, AppSelect, AppTextField, AppToggleGroup } from './ui/controls';
 import { CloseIcon, FilterListOffOutlinedIcon, TuneIcon, StarIcon, FlagIcon, Inventory2Icon, ExpandMoreIcon } from '../ui/icons';
 import { type ElementType, useCallback, useEffect, useMemo, useState } from 'react';
@@ -17,7 +17,6 @@ import {
 import { isResourceSlot, ls, STANDING_OPTIONS } from '../utils/crafting';
 import { CategoryBadge } from './ui/Badge';
 import { DatasetTooOldNotice } from './ui/DatasetTooOldNotice';
-import { PageStatCard } from './ui/PageStatCard';
 import type {
   BlueprintSort,
   CategoryFilter,
@@ -44,25 +43,25 @@ const CATEGORY_FILTERS: Array<{ value: CategoryFilter } & LocalizedOption> = [
   { value: 'fps-weapon', label: ls('Weapons', 'Armes', 'Waffen') },
   { value: 'fps-armor', label: ls('Armor', 'Armures', 'Rüstungen') },
   { value: 'fps-helmet', label: ls('Helmets', 'Casques', 'Helme') },
-  { value: 'fps-undersuit', label: ls('Undersuits', 'Combis', 'Unteranzüge') },
-  { value: 'fps-backpack', label: ls('Backpacks', 'Sacs', 'Rucksäcke') },
+  { value: 'fps-undersuit', label: ls('Undersuits', 'Combinaisons', 'Unteranzüge') },
+  { value: 'fps-backpack', label: ls('Backpacks', 'Sacs à dos', 'Rucksäcke') },
   { value: 'fps-magazine', label: ls('Magazines', 'Chargeurs', 'Magazine') },
-  { value: 'powerplant', label: ls('Power', 'Centrales', 'Kraftwerke') },
-  { value: 'cooler', label: ls('Coolers', 'Refroid.', 'Kühler') },
+  { value: 'powerplant', label: ls('Power plants', 'Centrales', 'Kraftwerke') },
+  { value: 'cooler', label: ls('Coolers', 'Refroidisseurs', 'Kühler') },
   { value: 'shield-generator', label: ls('Shields', 'Boucliers', 'Schilde') },
   { value: 'quantum-drive', label: ls('Quantum', 'Quantique', 'Quantum') },
   { value: 'radar', label: ls('Radars', 'Radars', 'Radare') },
-  { value: 'fuel-nozzle', label: ls('Fuel', 'Carburant', 'Kraftstoff') },
-  { value: 'ship-weapon', label: ls('Ship guns', 'Armes v.', 'Schiffswaffen') },
-  { value: 'mining-laser', label: ls('Mining', 'Minage', 'Bergbau') },
-  { value: 'salvage-head', label: ls('Salvage', 'Récupération', 'Bergung') },
-  { value: 'tractor-beam', label: ls('Tractor', 'Tracteur', 'Traktor') },
+  { value: 'fuel-nozzle', label: ls('Fuel nozzles', 'Becs de carburant', 'Tankdüsen') },
+  { value: 'ship-weapon', label: ls('Ship guns', 'Armes de vaisseau', 'Schiffswaffen') },
+  { value: 'mining-laser', label: ls('Mining lasers', 'Lasers de minage', 'Bergbaulaser') },
+  { value: 'salvage-head', label: ls('Salvage heads', 'Têtes de récupération', 'Bergungsköpfe') },
+  { value: 'tractor-beam', label: ls('Tractor beams', 'Rayons tracteurs', 'Traktorstrahlen') },
 ];
 
 const SEGMENTS: Array<{ value: LibrarySegment; icon: ElementType | null } & LocalizedOption> = [
   { value: 'all', label: ls('All', 'Tous', 'Alle'), icon: null },
   { value: 'inventory', label: ls('Inventory', 'Inventaire', 'Inventar'), icon: Inventory2Icon },
-  { value: 'favorites', label: ls('Favs', 'Favoris', 'Favoriten'), icon: StarIcon },
+  { value: 'favorites', label: ls('Favourites', 'Favoris', 'Favoriten'), icon: StarIcon },
   { value: 'obtainable', label: ls('Obtainable', 'Obtenables', 'Erhältlich'), icon: FlagIcon },
 ];
 
@@ -519,7 +518,7 @@ export function BlueprintExplorer() {
   return (
     <Box
       component="section"
-      aria-label={t('Blueprint filters', 'Filtres blueprints')}
+      aria-label={t('Blueprint library', 'Bibliothèque de blueprints', 'Blueprint-Bibliothek')}
       sx={{
         display: 'flex',
         flexDirection: 'column',
@@ -527,59 +526,21 @@ export function BlueprintExplorer() {
         py: 1.5,
       }}
     >
-      {/* ── Page stat cards ── */}
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' },
-          gap: 0.75,
-          '& > *': {
-            minHeight: { xs: 46, md: 50 },
-            px: { xs: 1, md: 1.1 },
-            py: { xs: 0.75, md: 0.85 },
-            borderColor: (theme) => alpha(theme.palette.primary.main, 0.13),
-            background: (theme) =>
-              `linear-gradient(180deg, ${alpha(theme.palette.ui.surface2, 0.4)} 0%, ${alpha(theme.palette.background.default, 0.26)} 100%)`,
-            position: 'relative',
-            overflow: 'hidden',
-            borderRadius: 'var(--sc-radius-control)',
-            '&::before': {
-              content: '""',
-              position: 'absolute',
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: 2,
-              backgroundColor: 'primary.main',
-              opacity: 0.55,
-            },
-          },
-          '& > * > span:first-of-type': {
-            fontSize: { xs: TEXT_LABEL, md: TEXT_LABEL },
-            letterSpacing: '0.08em',
-            mb: 0.25,
-          },
-        }}
-      >
-        <PageStatCard
-          label={t('Blueprints', 'Blueprints')}
-          value={String(blueprintStats.blueprintCount)}
-        />
-        <PageStatCard
-          label={t('Manufacturers', 'Fabricants')}
-          value={String(blueprintStats.manufacturerCount)}
-        />
-        <PageStatCard
-          label={t('Mission-linked', 'Liées aux missions')}
-          value={String(blueprintStats.missionLinkedCount)}
-          domain="blue"
-        />
-        <PageStatCard
-          label={t('Required materials', 'Matériaux requis')}
-          value={String(blueprintStats.materialCount)}
-          domain="green"
-        />
-      </Box>
+      {/* ── Library summary: one line instead of four coloured tiles ── */}
+      <Typography variant="body2" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
+        {[
+          blueprintStats.blueprintCount === 1
+            ? t('1 blueprint', '1 blueprint', '1 Blueprint')
+            : t(`${blueprintStats.blueprintCount} blueprints`, `${blueprintStats.blueprintCount} blueprints`, `${blueprintStats.blueprintCount} Blueprints`),
+          blueprintStats.manufacturerCount === 1
+            ? t('1 manufacturer', '1 fabricant', '1 Hersteller')
+            : t(`${blueprintStats.manufacturerCount} manufacturers`, `${blueprintStats.manufacturerCount} fabricants`, `${blueprintStats.manufacturerCount} Hersteller`),
+          t(`${blueprintStats.missionLinkedCount} mission-linked`, `${blueprintStats.missionLinkedCount} liés aux missions`, `${blueprintStats.missionLinkedCount} mit Missionsbezug`),
+          blueprintStats.materialCount === 1
+            ? t('1 required material', '1 matériau requis', '1 benötigtes Material')
+            : t(`${blueprintStats.materialCount} required materials`, `${blueprintStats.materialCount} matériaux requis`, `${blueprintStats.materialCount} benötigte Materialien`),
+        ].join(' · ')}
+      </Typography>
 
       {requiresMissionRewards && !missionRewardsLoading && !missionRewards && !activeDataset.hasMissionRewards && (
         <DatasetTooOldNotice

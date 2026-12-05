@@ -685,7 +685,7 @@ export function AcquisitionRoutes({
               }}
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                <Typography sx={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: '0.68rem', color: 'text.primary' }}>
+                <Typography sx={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: '0.6875rem', color: 'text.primary' }}>
                   {candidate.faction.contractorDisplayName ?? t('Faction', 'Faction', 'Fraktion')}
                 </Typography>
                 {ready && (
@@ -881,7 +881,7 @@ export function AcquisitionRoutes({
 
       {/* Route summary — aggregates across the ranks, so it sits under the tray. */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap', px: 1.25, py: 1.125 }}>
-        <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6rem', color: 'text.secondary' }}>
+        <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.secondary' }}>
           {lane.tiers.length} {t('steps', 'étapes', 'Schritte')} · {missionCount} {t('missions', 'missions')} ·{' '}
           {/*
             This counts the union of rewards across the whole grind pool, which

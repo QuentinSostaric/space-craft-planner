@@ -1,4 +1,6 @@
 import { Box, ButtonBase, IconButton, Paper, Skeleton, Typography, alpha, useTheme, motion } from '../ui/system';
+import { useScrollSpy } from '../hooks/useScrollSpy';
+import { useSlidingIndicator } from './ui/controls/useSlidingIndicator';
 import type { Theme } from '../ui/system';
 import { AppProgressBar } from './ui/feedback';
 import { AddIcon, CheckIcon, ChevronRightIcon, CloseIcon, Inventory2OutlinedIcon, KeyboardArrowLeftIcon, PlaylistAddIcon, RemoveIcon, StarBorderIcon, StarIcon } from '../ui/icons';
@@ -204,18 +206,60 @@ function gradeOf(score: number, theme: Theme): { label: LocalizedString; color: 
 }
 
 /** KPI tile of the ribbon — label, big number, and either a meter or a hint. */
+/**
+ * Sticky section tabs. The underline follows the section being read (scroll
+ * spy) and slides between tabs; clicking a tab opens a collapsed section.
+ */
+function FabricatorSectionTabs({ sections, ariaLabel }: {
+  sections: ReadonlyArray<{ id: string; label: string } | null>;
+  ariaLabel: string;
+}) {
+  const visible = sections.filter((section): section is { id: string; label: string } => section !== null);
+  const activeId = useScrollSpy(visible.map((section) => section.id));
+  const { hostRef, style, animated } = useSlidingIndicator<HTMLElement>('a[aria-current="location"]', [activeId, visible.length]);
+
+  return (
+    <nav
+      ref={hostRef}
+      className="workspace-section-links fabricator-section-links sc-indicator-host"
+      aria-label={ariaLabel}
+      onClick={(event) => {
+        const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+        const section = link ? document.getElementById(link.hash.slice(1)) : null;
+        if (section instanceof HTMLDetailsElement) section.open = true;
+      }}
+    >
+      {visible.map((section, index) => (
+        <a key={section.id} href={`#${section.id}`} aria-current={activeId === section.id ? 'location' : undefined}>
+          <span className="fabricator-section-index">{String(index + 1).padStart(2, '0')}</span>
+          {section.label}
+        </a>
+      ))}
+      {style && (
+        <span
+          aria-hidden="true"
+          className="sc-indicator-line"
+          style={{ left: 0, width: style.width, transform: style.transform, transition: animated ? undefined : 'none' }}
+        />
+      )}
+    </nav>
+  );
+}
+
 function KpiTile({
   label,
   value,
   hint,
   accent,
   meterPct,
+  loading = false,
 }: {
   label: string;
   value: string;
   hint?: string;
   accent: string;
   meterPct?: number;
+  loading?: boolean;
 }) {
   return (
     <Paper
@@ -234,6 +278,7 @@ function KpiTile({
         {label}
       </Typography>
       <Typography
+        component={loading ? 'div' : undefined}
         sx={{
           fontFamily: FONT_DISPLAY,
           fontWeight: 800,
@@ -245,7 +290,7 @@ function KpiTile({
           overflowWrap: 'anywhere',
         }}
       >
-        {value}
+        {loading ? <Skeleton variant="text" width="60%" height={18} sx={{ my: 0 }} /> : value}
       </Typography>
       {meterPct != null ? (
         <Box sx={{ mt: 0.625, height: 3, borderRadius: '2px', backgroundColor: 'ui.surface3', overflow: 'hidden' }}>
@@ -378,6 +423,15 @@ export function FabricatorPage() {
   } = useCraft();
 
   const blueprints = activeDataset.blueprints;
+  // Slot recipes carry raw ids ("aluminum"); show the catalogue name ("Aluminum").
+  const resourceDisplayNames = useMemo(
+    () => new Map((activeDataset.resources ?? []).map((resource) => [resource.name.toLocaleLowerCase(), resource.name])),
+    [activeDataset.resources],
+  );
+  const resourceLabel = useCallback(
+    (name: string) => resourceDisplayNames.get(name.toLocaleLowerCase()) ?? (name.charAt(0).toLocaleUpperCase() + name.slice(1)),
+    [resourceDisplayNames],
+  );
 
   const [selectedId, setSelectedId] = useState<string | null>(() => {
     const slug = itemSlugFromPathname(window.location.pathname);
@@ -875,7 +929,7 @@ export function FabricatorPage() {
                 onClick={() => toggleFavorite(selected.id)}
                 sx={{ color: isFavorite ? theme.palette.warning.main : 'text.secondary', minWidth: 34, minHeight: 34 }}
               >
-                {isFavorite ? <StarIcon sx={{ fontSize: 18 }} /> : <StarBorderIcon sx={{ fontSize: 18 }} />}
+                {isFavorite ? <StarIcon className="sc-pop" sx={{ fontSize: 18 }} /> : <StarBorderIcon sx={{ fontSize: 18 }} />}
               </IconButton>
               <Box
                 role="group"
@@ -895,7 +949,7 @@ export function FabricatorPage() {
               <AppButton
                 variant="primary"
                 size="sm"
-                startIcon={planned ? <CheckIcon sx={{ fontSize: 14 }} /> : <AddIcon sx={{ fontSize: 14 }} />}
+                startIcon={planned ? <CheckIcon className="sc-pop" sx={{ fontSize: 14 }} /> : <AddIcon sx={{ fontSize: 14 }} />}
                 onClick={() => {
                   addGoal(qualityScore, projectedStats, qty, selected, slotAssignments);
                   setPlannedAt(Date.now());
@@ -903,7 +957,7 @@ export function FabricatorPage() {
                 }}
                 sx={{
                   minHeight: 34,
-                  transition: motion('background-color'),
+                  transition: motion(['background-color', 'border-color'], 'state'),
                   ...(planned
                     ? {
                         backgroundColor: 'success.main',
@@ -913,18 +967,27 @@ export function FabricatorPage() {
                     : null),
                 }}
               >
-                {planned ? t('Added to planner', 'Ajouté au planificateur', 'Zum Planer hinzugefügt') : t('Add to Planner', 'Ajouter au planificateur')}
+                {planned ? t('Added to planner', 'Ajouté au planificateur', 'Zum Planer hinzugefügt') : t('Add to Planner', 'Ajouter au planificateur', 'Zum Planer hinzufügen')}
               </AppButton>
-              {hasPlanned && (
-                <AppButton href="/planner#planner-production" variant="ghost" size="sm" onClick={(event) => {
+              {/* Space is reserved so the bar does not shift when the link appears. */}
+              <AppButton
+                href="/planner#planner-production"
+                variant="ghost"
+                size="sm"
+                onClick={(event) => {
                   if (!shouldHandleInternalLinkClick(event)) return;
                   event.preventDefault();
                   navigateToPath('/planner#planner-production');
-                }}>
-                  {t('Open planner', 'Ouvrir le planificateur', 'Planer öffnen')}
-                  <ChevronRightIcon className="sc-arrow" sx={{ fontSize: 12, ml: 0.5 }} />
-                </AppButton>
-              )}
+                }}
+                sx={{
+                  opacity: hasPlanned ? 1 : 0,
+                  visibility: hasPlanned ? 'visible' : 'hidden',
+                  transition: motion('opacity', 'state'),
+                }}
+              >
+                {t('Open planner', 'Ouvrir le planificateur', 'Planer öffnen')}
+                <ChevronRightIcon className="sc-arrow" sx={{ fontSize: 12, ml: 0.5 }} />
+              </AppButton>
             </Box>
           </Paper>
 
@@ -932,47 +995,50 @@ export function FabricatorPage() {
           <Box className="fabricator-kpi-ribbon" sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', lg: 'repeat(5, 1fr)' }, gap: 1.125 }}>
             <KpiTile
               label={t('Best drop chance', 'Meilleure chance', 'Beste Chance')}
-              value={!missionRewards ? '…' : entry ? formatProbabilityPercent(bestChance) : '—'}
+              value={entry ? formatProbabilityPercent(bestChance) : '—'}
+              loading={!missionRewards}
               accent={theme.palette.domain.blue}
               meterPct={entry ? bestChance * 100 : 0}
             />
             <KpiTile
               label={t('Reputation needed', 'Réputation requise', 'Benötigter Ruf')}
-              value={!missionRewards ? '…' : entry ? topStanding?.standingName ?? t('None', 'Aucune') : '—'}
+              value={entry ? topStanding?.standingName ?? t('None', 'Aucune', 'Keiner') : '—'}
+              loading={!missionRewards}
               hint={t('to unlock a direct drop', 'pour débloquer une récompense directe', 'für eine direkte Belohnung')}
               accent={theme.palette.domain.magenta}
             />
             <KpiTile
               label={t('Source contracts', 'Contrats sources', 'Quellaufträge')}
-              value={!missionRewards ? '…' : entry ? String(entry.contractCount) : '0'}
-              hint={`${lanes.length} ${t('factions', 'factions')}`}
+              value={entry ? String(entry.contractCount) : '0'}
+              loading={!missionRewards}
+              hint={lanes.length === 1 ? t('1 faction', '1 faction', '1 Fraktion') : t(`${lanes.length} factions`, `${lanes.length} factions`, `${lanes.length} Fraktionen`)}
               accent={theme.palette.domain.blue}
             />
             <KpiTile
               label={t('Localities', 'Localités', 'Orte')}
-              value={!missionRewards ? '…' : entry ? String(entry.localityCount) : '0'}
+              value={entry ? String(entry.localityCount) : '0'}
+              loading={!missionRewards}
               accent={theme.palette.domain.cyan}
             />
             <KpiTile
-              label={t('Craft time', 'Temps de fabrication')}
+              label={t('Craft time', 'Temps de fabrication', 'Fertigungszeit')}
               value={craftTimeLabel}
-              hint={totalRequiredScu > 0 ? `${formatResourceQuantity(totalRequiredScu, 'scu', lang)} ${t('materials', 'matériaux')}` : undefined}
+              hint={totalRequiredScu > 0 ? `${formatResourceQuantity(totalRequiredScu, 'scu', lang)} ${t('materials', 'de matériaux', 'Material')}` : undefined}
               accent={theme.palette.primary.main}
             />
           </Box>
 
-          <Box component="nav" className="workspace-section-links fabricator-section-links" onClick={(event) => {
-            const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
-            const section = link ? document.getElementById(link.hash.slice(1)) : null;
-            if (section instanceof HTMLDetailsElement) section.open = true;
-          }} aria-label={t('Item sections', 'Sections de l’objet', 'Objektbereiche')}>
-            {detailReady && <a href="#craft-configure">01 / {t('Configure', 'Configurer', 'Konfigurieren')}</a>}
-            {detailReady && <a href="#craft-result">02 / {t('Result', 'Résultat', 'Ergebnis')}</a>}
-            <a href="#craft-acquire">03 / {t('Acquire', 'Acquérir', 'Beschaffen')}</a>
-            {showMaterials && <a href="#craft-materials">04 / {t('Materials', 'Matériaux', 'Materialien')}</a>}
-            {showDismantle && <a href="#craft-dismantle">05 / {t('Dismantle', 'Démonter', 'Zerlegen')}</a>}
-            {detailReady && <a href="#craft-data">06 / {t('Field data', 'Données objet', 'Objektdaten')}</a>}
-          </Box>
+          <FabricatorSectionTabs
+            sections={[
+              detailReady ? { id: 'craft-configure', label: t('Configure', 'Configurer', 'Konfigurieren') } : null,
+              detailReady ? { id: 'craft-result', label: t('Result', 'Résultat', 'Ergebnis') } : null,
+              { id: 'craft-acquire', label: t('Acquire', 'Acquérir', 'Beschaffen') },
+              showMaterials ? { id: 'craft-materials', label: t('Materials', 'Matériaux', 'Materialien') } : null,
+              showDismantle ? { id: 'craft-dismantle', label: t('Dismantle', 'Démonter', 'Zerlegen') } : null,
+              detailReady ? { id: 'craft-data', label: t('Field data', 'Données de terrain', 'Felddaten') } : null,
+            ]}
+            ariaLabel={t('Item sections', 'Sections de l’objet', 'Objektbereiche')}
+          />
           {/* ── Bento work grid ── */}
           {/*
             Cards stretch to their row rather than sizing to content: with three
@@ -985,7 +1051,7 @@ export function FabricatorPage() {
             {detailReady ? (
               <BentoPanel
                 accent={theme.palette.primary.main}
-                id="craft-configure" title={t('Craft simulator', 'Simulateur de craft')}
+                id="craft-configure" title={t('Craft simulator', 'Simulateur de fabrication', 'Fertigungssimulator')}
                 note={t('material quality · 0–1000', 'qualité des matériaux · 0–1000', 'Materialqualität · 0–1000')}
                 span={7}
                 right={
@@ -1150,14 +1216,30 @@ export function FabricatorPage() {
               />
             ) : (
               <BentoPanel accent={theme.palette.domain.blue} id="craft-acquire" title={t('Acquisition routes', 'Routes d’acquisition', 'Beschaffungswege')} span={12} bodySx={{ p: 1.5 }}>
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                  {missionRewards
-                    ? t(
-                        'This blueprint is not rewarded by any known mission in the current dataset.',
-                        'Ce blueprint n’est récompensé par aucune mission connue dans ce build du jeu.',
-                      )
-                    : t('Loading mission rewards…', 'Chargement des récompenses de mission…', 'Missionsbelohnungen werden geladen…')}
-                </Typography>
+                {missionRewards ? (
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                    {t(
+                      'This blueprint is not rewarded by any known mission in the current dataset.',
+                      'Ce blueprint n’est récompensé par aucune mission connue dans ce build du jeu.',
+                      'Dieser Blueprint wird im aktuellen Datensatz von keiner bekannten Mission vergeben.',
+                    )}
+                  </Typography>
+                ) : (
+                  // Three route-shaped placeholders instead of a lone sentence.
+                  <Box
+                    role="status"
+                    aria-label={t('Loading mission rewards…', 'Chargement des récompenses de mission…', 'Missionsbelohnungen werden geladen…')}
+                    sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, gap: 1.25 }}
+                  >
+                    {[0, 1, 2].map((index) => (
+                      <Box key={index} sx={{ display: 'grid', gap: 0.75, p: 1.25, border: '1px solid', borderColor: 'divider', borderRadius: 'var(--sc-radius-panel)' }}>
+                        <Skeleton variant="text" width="45%" height={14} />
+                        <Skeleton variant="text" width="80%" height={18} />
+                        <Skeleton variant="rounded" height={6} />
+                      </Box>
+                    ))}
+                  </Box>
+                )}
               </BentoPanel>
             )}
 
@@ -1213,7 +1295,7 @@ export function FabricatorPage() {
                       <ResourceIcon name={resource.resourceName} size={18} />
                       <Box sx={{ minWidth: 0 }}>
                         <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {resource.resourceName}
+                          {resourceLabel(resource.resourceName)}
                         </Typography>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.625, minWidth: 0 }}>
                           <Typography
@@ -1342,7 +1424,7 @@ export function FabricatorPage() {
                           )}
                     </Typography>
                     {dismantleIsDeterministic && (
-                      <Typography sx={{ flexShrink: 0, fontFamily: FONT_MONO, fontSize: '0.68rem', fontWeight: 800, color: theme.palette.domain.orange }}>
+                      <Typography sx={{ flexShrink: 0, fontFamily: FONT_MONO, fontSize: '0.6875rem', fontWeight: 800, color: theme.palette.domain.orange }}>
                         ≈ {formatResourceQuantity(dismantleTotalYieldScu, 'scu', lang)}
                       </Typography>
                     )}
@@ -1411,7 +1493,7 @@ export function FabricatorPage() {
                             </Box>
                           )}
                         </Typography>
-                        <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.68rem', color: 'text.secondary', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.secondary', textAlign: 'right', whiteSpace: 'nowrap' }}>
                           {formatResourceQuantity(entry.costScu, 'scu', lang)}
                         </Typography>
                         <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.76rem', fontWeight: 800, color: entry.blacklisted ? 'text.disabled' : theme.palette.domain.orange, textAlign: 'right', whiteSpace: 'nowrap' }}>

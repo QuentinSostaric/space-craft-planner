@@ -68,18 +68,18 @@ const CAT_LABEL: Record<ItemCategory, ReturnType<typeof ls>> = {
   'fps-magazine': ls('Magazine', 'Chargeur', 'Magazin'),
   'fps-armor': ls('Armor', 'Armure', 'Rüstung'),
   'fps-helmet': ls('Helmet', 'Casque', 'Helm'),
-  'fps-undersuit': ls('Undersuit', 'Combi', 'Unteranzug'),
-  'fps-backpack': ls('Backpack', 'Sac', 'Rucksack'),
-  powerplant: ls('Power', 'Centrale', 'Kraftwerk'),
-  cooler: ls('Cooler', 'Refroid.', 'Kühler'),
+  'fps-undersuit': ls('Undersuit', 'Combinaison', 'Unteranzug'),
+  'fps-backpack': ls('Backpack', 'Sac à dos', 'Rucksack'),
+  powerplant: ls('Power plant', 'Centrale', 'Kraftwerk'),
+  cooler: ls('Cooler', 'Refroidisseur', 'Kühler'),
   'shield-generator': ls('Shield', 'Bouclier', 'Schild'),
   'quantum-drive': ls('Quantum', 'Quantique', 'Quantum'),
   radar: ls('Radar', 'Radar', 'Radar'),
-  'fuel-nozzle': ls('Fuel nozzle', 'Bec carburant', 'Betankungsduse'),
-  'ship-weapon': ls('Ship gun', 'Arme v.', 'Schiffswaffe'),
-  'mining-laser': ls('Mining', 'Minage', 'Bergbau'),
-  'salvage-head': ls('Salvage', 'Récupération', 'Bergung'),
-  'tractor-beam': ls('Tractor', 'Tracteur', 'Traktor'),
+  'fuel-nozzle': ls('Fuel nozzle', 'Bec de carburant', 'Tankdüse'),
+  'ship-weapon': ls('Ship gun', 'Arme de vaisseau', 'Schiffswaffe'),
+  'mining-laser': ls('Mining laser', 'Laser de minage', 'Bergbaulaser'),
+  'salvage-head': ls('Salvage head', 'Tête de récupération', 'Bergungskopf'),
+  'tractor-beam': ls('Tractor beam', 'Rayon tracteur', 'Traktorstrahl'),
 };
 
 /** Resolves the thumbnail URL and mode from the blueprint media fallback chain. */
@@ -422,7 +422,7 @@ export const BlueprintCard = memo(function BlueprintCard({
                   objectFit: 'contain',
                   filter: thumbMode === 'item' ? (theme.palette.mode === 'dark' ? 'drop-shadow(0 8px 16px rgba(0,0,0,0.6))' : 'drop-shadow(0 8px 16px rgba(0,0,0,0.1))') : 'none',
                   p: thumbMode === 'logo' ? 2 : 0,
-                  transition: motion('transform', 'enter'),
+                  transition: motion('transform', 'state'),
                   '.blueprint-card-link:hover &': {
                     transform: 'scale(1.05)',
                   },
@@ -524,11 +524,11 @@ export const BlueprintCard = memo(function BlueprintCard({
           py: 1.125,
           borderTop: `1px solid ${theme.palette.divider}`,
           backgroundColor: alpha(theme.palette.background.default, 0.08),
-          // On pointer devices the quick actions only appear on hover/focus to keep
-          // the resting grid quiet; space stays reserved so the layout never shifts.
-          // Touch devices (no hover) always show them.
+          // On pointer devices the quick actions rest at 60 % so they stay
+          // discoverable, and reach full strength on hover/focus. Touch devices
+          // (no hover) always show them at full strength.
           '@media (hover: hover) and (pointer: fine)': {
-            opacity: actionsAlwaysVisible ? 1 : 0,
+            opacity: actionsAlwaysVisible ? 1 : 0.6,
             transition: motion('opacity'),
             '.blueprint-card:hover &, .blueprint-card:focus-within &': { opacity: 1 },
           },

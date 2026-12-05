@@ -37,13 +37,15 @@ export function WorkbenchHome({ onSelect, suggestions }: {
       description: t('Explore recipes & compare builds', 'Explorer les recettes et comparer les builds', 'Rezepte und Builds vergleichen') },
     { href: '/resources', title: t('Resources', 'Ressources', 'Ressourcen'), value: activeDataset.resources.length,
       description: t('Locate materials & supply sources', 'Localiser les matériaux et leurs sources', 'Materialien und Bezugsquellen finden') },
+    { href: '/missions', title: t('Missions', 'Missions', 'Missionen'), value: null,
+      description: t('Find contracts that reward blueprints', 'Trouver les contrats qui donnent des blueprints', 'Aufträge mit Blueprint-Belohnung finden') },
     { href: '/planner', title: t('Planner', 'Planificateur', 'Planer'), value: null,
       description: t('Prepare your next operation', 'Préparer votre prochaine opération', 'Den nächsten Einsatz vorbereiten') },
   ];
   return (
     <>
       <PageHeader
-        title={t('Workbench', 'Atelier', 'Werkstatt')}
+        title={t('Workbench', 'Atelier', 'Werkbank')}
         description={t('Choose an item to simulate its quality and prepare its materials.', 'Choisissez un objet pour simuler sa qualité et préparer ses matériaux.', 'Objekt auswählen, Qualität simulieren und Materialien vorbereiten.')}
         actions={
           <nav className="workbench-shortcuts" aria-label={t('Production tools', 'Outils de production', 'Produktionswerkzeuge')}>
@@ -64,7 +66,11 @@ export function WorkbenchHome({ onSelect, suggestions }: {
             <Typography component="h2" sx={{ fontSize: '0.875rem', fontWeight: 700 }}>
               {t('Select a blueprint', 'Sélectionner un blueprint', 'Blueprint auswählen')}
             </Typography>
-            <span className="workbench-result-count" aria-live="polite">{filtered.length} {t('results', 'résultats', 'Ergebnisse')}</span>
+            <span className="workbench-result-count" aria-live="polite">
+              {filtered.length === 1
+                ? t('1 result', '1 résultat', '1 Ergebnis')
+                : t(`${filtered.length} results`, `${filtered.length} résultats`, `${filtered.length} Ergebnisse`)}
+            </span>
           </Box>
           <Box sx={{ flex: '1 1 260px', minWidth: 0 }}>
           <AppTextField id="workbench-search" type="search" value={query} onValueChange={setQuery}
@@ -100,7 +106,25 @@ export function WorkbenchHome({ onSelect, suggestions }: {
           ))}
           {filtered.length === 0 && (
             <div className="workbench-empty">
-              {t('No blueprints in this selection. Try another collection or search.', 'Aucun blueprint dans cette sélection. Changez de collection ou de recherche.', 'Keine Blueprints gefunden. Andere Sammlung oder Suche versuchen.')}
+              <span>
+                {scope === 'favorites' && !query
+                  ? t('No favourites yet. Star a blueprint to find it here.', 'Aucun favori pour l’instant. Ajoutez une étoile à un blueprint pour le retrouver ici.', 'Noch keine Favoriten. Markiere einen Blueprint mit einem Stern, um ihn hier zu finden.')
+                  : scope === 'inventory' && !query
+                    ? t('No owned blueprints yet.', 'Aucun blueprint possédé pour l’instant.', 'Noch keine eigenen Blueprints.')
+                    : t('No blueprints match this search.', 'Aucun blueprint ne correspond à cette recherche.', 'Keine Blueprints passen zu dieser Suche.')}
+              </span>
+              <span className="workbench-empty-actions">
+                {query && (
+                  <AppButton size="sm" variant="secondary" onClick={() => setQuery('')}>
+                    {t('Clear search', 'Effacer la recherche', 'Suche leeren')}
+                  </AppButton>
+                )}
+                {scope !== 'all' && (
+                  <AppButton size="sm" variant="ghost" onClick={() => setScope('all')}>
+                    {t('Show all blueprints', 'Voir tous les blueprints', 'Alle Blueprints anzeigen')}
+                  </AppButton>
+                )}
+              </span>
             </div>
           )}
         </div>
@@ -115,7 +139,7 @@ export function WorkbenchHome({ onSelect, suggestions }: {
       <div className="workbench-support">
         {suggestions.length > 0 && (
           <details className="workspace-disclosure fabricator-disclosure workbench-suggestions">
-            <summary><strong>{t('Easiest confirmed drops', 'Récompenses confirmées les plus accessibles', 'Leichteste bestätigte Drops')}</strong>
+            <summary><strong>{t('Easiest confirmed drops', 'Récompenses confirmées les plus accessibles', 'Am leichtesten erreichbare bestätigte Belohnungen')}</strong>
               <span className="fabricator-disclosure-note">{suggestions.length} {t('blueprints', 'blueprints', 'Blueprints')}</span>
             </summary>
             <div className="workbench-item-grid">
@@ -123,14 +147,13 @@ export function WorkbenchHome({ onSelect, suggestions }: {
                 const bp = blueprints.find((item) => item.id === entry.blueprint.id);
                 return bp ? (
                   <button key={bp.id} type="button" className="workbench-item-choice" onClick={() => onSelect(bp)}>
-                    <BlueprintThumbnail blueprint={bp} /><span className="workbench-item-identity"><strong>{bp.name}</strong><span>{bp.manufacturer}</span></span><span aria-hidden="true">↗</span>
+                    <BlueprintThumbnail blueprint={bp} /><span className="workbench-item-identity"><strong>{bp.name}</strong><span>{bp.manufacturer}</span></span><ChevronRightIcon className="workbench-item-arrow sc-arrow" aria-hidden="true" sx={{ fontSize: 12 }} />
                   </button>
                 ) : null;
               })}
             </div>
           </details>
         )}
-        <AppButton variant="ghost" size="sm" onClick={() => navigateToPath('/missions')} sx={{ justifySelf: 'start' }}>{t('Explore missions', 'Explorer les missions', 'Missionen erkunden')} ↗</AppButton>
         <details className="workspace-disclosure fabricator-disclosure workbench-guide">
           <summary><strong>{t('Production sequence', 'Séquence de production', 'Produktionsablauf')}</strong><span className="fabricator-disclosure-note">{t('Quality → acquisition → plan', 'Qualité → acquisition → plan', 'Qualität → Beschaffung → Plan')}</span></summary>
           <ol className="workbench-sequence">

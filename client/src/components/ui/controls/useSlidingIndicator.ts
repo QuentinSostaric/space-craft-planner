@@ -5,8 +5,8 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type DependencyL
  * indicator that slides between items instead of jumping. The first position
  * is applied without transition so the indicator never flies in from the edge.
  */
-export function useSlidingIndicator(selector: string, deps: DependencyList) {
-  const hostRef = useRef<HTMLSpanElement | null>(null);
+export function useSlidingIndicator<T extends HTMLElement = HTMLSpanElement>(selector: string, deps: DependencyList) {
+  const hostRef = useRef<T | null>(null);
   const [style, setStyle] = useState<CSSProperties | null>(null);
   const [animated, setAnimated] = useState(false);
 

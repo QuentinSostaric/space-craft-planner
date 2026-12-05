@@ -235,7 +235,25 @@ export function SlotRow({
           <RemoveIcon sx={{ fontSize: 15 }} />
         </IconButton>
         {/* The slider needs a sized flex parent: PrimeReact's track is width-driven. */}
-        <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Box sx={{ flex: 1, minWidth: 0, position: 'relative' }}>
+          {slot.modifiers.length > 0 && optimalStart > 0 && (
+            // Optimal range drawn under the track, so the target is visible
+            // without reading the "optimal 40–100%" caption.
+            <Box
+              aria-hidden="true"
+              title={t(`Optimal from ${optimalStart}%`, `Optimal dès ${optimalStart} %`, `Optimal ab ${optimalStart} %`)}
+              sx={{
+                position: 'absolute',
+                left: `${optimalStart}%`,
+                right: 0,
+                top: 'calc(50% + 5px)',
+                height: 2,
+                borderRadius: 999,
+                backgroundColor: alpha(tone, 0.45),
+                pointerEvents: 'none',
+              }}
+            />
+          )}
           <AppSlider
             min={0}
             max={1000}
@@ -245,8 +263,8 @@ export function SlotRow({
             label={t(`Quality for ${requirementName}`, `Qualité pour ${requirementName}`, `Qualität für ${requirementName}`)}
             formatValue={(value) => t(
               assigned ? `${Math.round(value / 10)}% quality, ${value} of 1000` : 'Quality not assigned',
-              assigned ? `${Math.round(value / 10)}% de qualité, ${value} sur 1000` : 'Qualité non définie',
-              assigned ? `${Math.round(value / 10)}% Qualität, ${value} von 1000` : 'Qualität nicht festgelegt',
+              assigned ? `${Math.round(value / 10)} % de qualité, ${value} sur 1000` : 'Qualité non définie',
+              assigned ? `${Math.round(value / 10)} % Qualität, ${value} von 1000` : 'Qualität nicht festgelegt',
             )}
             sx={{
               width: '100%',
@@ -309,7 +327,7 @@ export function SlotRow({
             backgroundColor: alpha(theme.palette.background.default, 0.4),
             color: 'text.primary',
             fontFamily: FONT_MONO,
-            fontSize: '0.66rem',
+            fontSize: '0.6875rem',
             textAlign: 'center',
             p: 0,
           }}

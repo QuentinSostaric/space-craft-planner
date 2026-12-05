@@ -439,3 +439,33 @@ details[open] > summary ~ * { animation: workspace-enter var(--motion-state) var
 .sc-segmented.is-measured > .p-selectbutton .p-button.p-highlight { background: transparent; }
 .sc-segmented-indicator { background: var(--sc-primary-soft); box-shadow: none; border-radius: 0; }
 .cookie-consent-card { animation: workspace-enter var(--motion-enter) var(--motion-ease) backwards; }
+
+/* Workbench section tabs: sticky, the underline follows the section being read. */
+.fabricator-section-links {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  gap: 2px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0;
+  background: var(--sc-bg, var(--sc-surface-0));
+}
+.fabricator-section-links a {
+  border: 0;
+  border-radius: 0;
+  min-height: 40px;
+  padding: 6px 12px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.fabricator-section-links a:hover { background: transparent; color: var(--sc-text); transform: none; }
+.fabricator-section-links a[aria-current='location'] { color: var(--sc-text); }
+.fabricator-section-index { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: var(--sc-text-disabled); }
+.fabricator-section-links a[aria-current='location'] .fabricator-section-index { color: var(--sc-primary); }
+.fabricator-dashboard [id^='craft-'] { scroll-margin-top: 56px; }
+
+/* Confirmation pop for icons that switch to a checked or filled state. */
+@keyframes sc-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
+.sc-pop { animation: sc-pop var(--motion-state) var(--motion-ease); }
