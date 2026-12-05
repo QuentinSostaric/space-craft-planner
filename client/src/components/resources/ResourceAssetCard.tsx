@@ -1,4 +1,4 @@
-import { Box, Stack, Typography, alpha, useTheme } from '../../ui/system';
+import { Box, Stack, Typography, alpha, useTheme, motion } from '../../ui/system';
 import { Avatar, Card, CardActionArea, CardMedia } from '../ui/primitives';
 import { AppChip } from '../ui/data-display/AppChip';
 import { memo } from 'react';
@@ -268,7 +268,7 @@ export const ResourceAssetCard = memo(function ResourceAssetCard({
         display: 'flex',
         flexDirection: 'column',
         backgroundColor: 'background.paper',
-        transition: 'transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease',
+        transition: motion(['transform', 'box-shadow', 'border-color'], 'state'),
         '&:hover': {
           transform: 'none',
           borderColor: onOpen ? 'primary.main' : undefined,

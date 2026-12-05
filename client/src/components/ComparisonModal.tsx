@@ -333,7 +333,7 @@ export function ComparisonModal() {
       )}
         {comparisonItems.length === 0 ? (
           <Box sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
-            <Typography>{t('Add builds from the workbench with “Compare” in the projected result.', 'Ajoutez des configurations depuis l’atelier avec « Comparer » dans le résultat prévu.', 'Füge Konfigurationen in der Werkbank über „Vergleichen“ im erwarteten Ergebnis hinzu.')}</Typography>
+            <Typography>{t('Add builds from the workbench with “Compare” in the projected result.', 'Ajoutez des configurations depuis l’atelier avec « Comparer » dans le résultat prévu.', 'Füge Konfigurationen in der Werkbank über „Vergleichen“ im erwarteten Ergebnis hinzu.')}</Typography>
           </Box>
         ) : (
           <Box>

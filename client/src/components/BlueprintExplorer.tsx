@@ -1,4 +1,4 @@
-import { Box, Collapse, IconButton, Stack, Typography, alpha, useTheme } from '../ui/system';
+import { Box, Collapse, IconButton, Stack, Typography, alpha, useTheme, motion } from '../ui/system';
 import { AppButton, AppSelect, AppTextField, AppToggleGroup } from './ui/controls';
 import { CloseIcon, FilterListOffOutlinedIcon, TuneIcon, StarIcon, FlagIcon, Inventory2Icon, ExpandMoreIcon } from '../ui/icons';
 import { type ElementType, useCallback, useEffect, useMemo, useState } from 'react';
@@ -542,7 +542,7 @@ export function BlueprintExplorer() {
               `linear-gradient(180deg, ${alpha(theme.palette.ui.surface2, 0.4)} 0%, ${alpha(theme.palette.background.default, 0.26)} 100%)`,
             position: 'relative',
             overflow: 'hidden',
-            borderRadius: 0.65,
+            borderRadius: 'var(--sc-radius-control)',
             '&::before': {
               content: '""',
               position: 'absolute',
@@ -721,7 +721,7 @@ export function BlueprintExplorer() {
           <ExpandMoreIcon
             sx={{
               fontSize: '0.9rem !important',
-              transition: 'transform 200ms ease',
+              transition: motion('transform', 'state'),
               transform: advancedOpen ? 'rotate(180deg)' : 'rotate(0deg)',
             }}
           />

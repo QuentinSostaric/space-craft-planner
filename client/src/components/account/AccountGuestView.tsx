@@ -242,7 +242,7 @@ export function AccountGuestView({ enabled, brandEnvironment, onLogin, onInviteB
             <summary>
               {t(
                 'What happens when I sign in?',
-                'Que se passe-t-il à la connexion ?',
+                'Que se passe-t-il à la connexion ?',
                 'Was passiert bei der Anmeldung?',
               )}
             </summary>

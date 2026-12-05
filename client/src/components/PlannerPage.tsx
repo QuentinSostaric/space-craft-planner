@@ -328,7 +328,7 @@ export function PlannerPage() {
         </> : <div className="planner-notebook-empty"><i className="pi pi-book" aria-hidden="true" /><h2>{t('Prepare your next session', 'Préparez votre prochaine session', 'Bereite deine nächste Sitzung vor')}</h2><p>{t('Keep a route, a materials list or a mission checklist ready to use.', 'Gardez un itinéraire, une liste de matériaux ou une checklist de mission à portée de main.', 'Halte eine Route, eine Materialliste oder eine Missionscheckliste bereit.')}</p><AppButton variant="primary" size="sm" icon={<AddIcon />} onClick={addNote}>{t('Create a note', 'Créer une note', 'Notiz erstellen')}</AppButton></div>}
       </article>
     </div>
-    <AppDialog open={pendingDeleteNote !== null} onOpenChange={(open) => { if (!open) setPendingDeleteNote(null); }} title={t('Delete this note?', 'Supprimer cette note ?', 'Diese Notiz löschen?')}
+    <AppDialog open={pendingDeleteNote !== null} onOpenChange={(open) => { if (!open) setPendingDeleteNote(null); }} title={t('Delete this note?', 'Supprimer cette note ?', 'Diese Notiz löschen?')}
       description={t('This action permanently removes the note from this device.', 'Cette action supprime définitivement la note de cet appareil.', 'Diese Aktion entfernt die Notiz dauerhaft von diesem Gerät.')}
       closeLabel={t('Close', 'Fermer', 'Schließen')}
       footer={<Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, flexWrap: 'wrap' }}><AppButton variant="secondary" onClick={() => setPendingDeleteNote(null)}>{t('Keep note', 'Conserver la note', 'Notiz behalten')}</AppButton><AppButton variant="danger" onClick={() => {

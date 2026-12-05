@@ -81,7 +81,7 @@ export function OnboardingDialog() {
           <Box
             component="a"
             href={getDesktopInstallerUrl()}
-            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, minHeight: 44, px: 2, borderRadius: 0.75, textDecoration: 'none', backgroundColor: 'primary.main', color: 'primary.contrastText', fontWeight: 700 }}
+            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, minHeight: 44, px: 2, borderRadius: 'var(--sc-radius-control)', textDecoration: 'none', backgroundColor: 'primary.main', color: 'primary.contrastText', fontWeight: 700 }}
           >
             <DownloadOutlinedIcon />
             {t('Download app', 'Télécharger l’app', 'App herunterladen')}

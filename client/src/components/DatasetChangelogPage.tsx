@@ -777,7 +777,7 @@ export function DatasetChangelogPage() {
     >
       <PageHeader
         eyebrow={t('Game updates', 'Évolutions du jeu', 'Spieländerungen')}
-        title={t('Changelog', 'Changelog', 'Änderungsprotokoll')}
+        title={t('Changelog', 'Changements', 'Änderungen')}
         description={loadedPair
           ? t(
               `What changes from ${loadedPair.base.label} to ${loadedPair.target.label}.`,
@@ -878,9 +878,9 @@ export function DatasetChangelogPage() {
                 <AppSelect
                   value={sortOption}
                   options={[
-                    { value: 'status', label: t('Sort: status', 'Tri : statut', 'Sortierung: Status') },
-                    { value: 'name', label: t('Sort: name', 'Tri : nom', 'Sortierung: Name') },
-                    { value: 'type', label: t('Sort: type', 'Tri : type', 'Sortierung: Typ') },
+                    { value: 'status', label: t('Sort: status', 'Tri : statut', 'Sortierung: Status') },
+                    { value: 'name', label: t('Sort: name', 'Tri : nom', 'Sortierung: Name') },
+                    { value: 'type', label: t('Sort: type', 'Tri : type', 'Sortierung: Typ') },
                   ]}
                   onValueChange={(value) => setSortOption(value ?? 'status')}
                   ariaLabel={t('Sort changes', 'Trier les changements', 'Änderungen sortieren')}

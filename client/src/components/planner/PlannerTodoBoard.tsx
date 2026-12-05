@@ -308,7 +308,7 @@ export function PlannerTodoBoard() {
               placeholder={
                 draftMode === 'mission-blueprint'
                   ? t('Craft mission title', 'Titre de mission de craft')
-                  : t('What needs to be done?', 'Que faut-il faire ?')
+                  : t('What needs to be done?', 'Que faut-il faire ?')
               }
             />
             <AppTextArea

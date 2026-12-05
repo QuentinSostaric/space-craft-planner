@@ -186,7 +186,7 @@ export function MarketplaceBrowse({ model }: { model: MarketplaceController }) {
         <Typography variant="body2" sx={{ color: "text.secondary" }}>
           {t(
             "Lots stay separate by player, quantity and quality. Open the RSI profile to arrange availability; craft requests apply to blueprints.",
-            "Les lots restent séparés par joueur, quantité et qualité. Ouvrez le profil RSI pour convenir des disponibilités ; les demandes de craft concernent les blueprints.",
+            "Les lots restent séparés par joueur, quantité et qualité. Ouvrez le profil RSI pour convenir des disponibilités ; les demandes de craft concernent les blueprints.",
             "Lose bleiben nach Spieler, Menge und Qualität getrennt. Öffne das RSI-Profil, um Verfügbarkeit abzustimmen; Craft-Anfragen gelten für Blueprints.",
           )}
         </Typography>

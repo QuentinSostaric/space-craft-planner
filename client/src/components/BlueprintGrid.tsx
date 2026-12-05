@@ -1,4 +1,4 @@
-import { Box, Typography, alpha, useTheme } from '../ui/system';
+import { Box, Typography, alpha, useTheme, motion } from '../ui/system';
 import { Avatar, Card, CardActionArea, CardMedia } from './ui/primitives';
 import { AppButton } from './ui/controls';
 import { AppTooltip } from './ui/overlays';
@@ -255,7 +255,7 @@ function QuickActionBtn({
         fontFamily: 'inherit',
         flex: 1,
         minHeight: 32,
-        transition: 'all 120ms ease',
+        transition: motion(['border-color', 'background-color', 'color']),
         '&:hover': {
           bgcolor: active ? alpha(resolvedColor, 0.18) : alpha(theme.palette.text.primary, 0.04),
           color: active ? resolvedColor : 'text.primary',
@@ -346,9 +346,9 @@ export const BlueprintCard = memo(function BlueprintCard({
         containIntrinsicSize: 'auto 340px',
         borderColor: isActive ? 'primary.main' : (isInInventory ? alpha(theme.palette.primary.main, 0.42) : 'ui.border'),
         backgroundColor: 'ui.surface',
-        transition: 'border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease',
+        transition: motion(['border-color', 'transform', 'box-shadow'], 'state'),
         overflow: 'hidden',
-        borderRadius: '5px',
+        borderRadius: 'var(--sc-radius-panel)',
         '&:hover': {
           borderColor: 'brand.accentBorder',
           transform: 'none',
@@ -422,7 +422,7 @@ export const BlueprintCard = memo(function BlueprintCard({
                   objectFit: 'contain',
                   filter: thumbMode === 'item' ? (theme.palette.mode === 'dark' ? 'drop-shadow(0 8px 16px rgba(0,0,0,0.6))' : 'drop-shadow(0 8px 16px rgba(0,0,0,0.1))') : 'none',
                   p: thumbMode === 'logo' ? 2 : 0,
-                  transition: 'transform 300ms ease',
+                  transition: motion('transform', 'enter'),
                   '.blueprint-card-link:hover &': {
                     transform: 'scale(1.05)',
                   },
@@ -529,7 +529,7 @@ export const BlueprintCard = memo(function BlueprintCard({
           // Touch devices (no hover) always show them.
           '@media (hover: hover) and (pointer: fine)': {
             opacity: actionsAlwaysVisible ? 1 : 0,
-            transition: 'opacity 160ms ease',
+            transition: motion('opacity'),
             '.blueprint-card:hover &, .blueprint-card:focus-within &': { opacity: 1 },
           },
         }}
@@ -1027,7 +1027,7 @@ export function BlueprintGrid() {
   const emptyDescription = normalizedSearchQuery
     ? t(
       `No results match “${normalizedSearchQuery}”.`,
-      `Aucun résultat ne correspond à « ${normalizedSearchQuery} ».`,
+      `Aucun résultat ne correspond à « ${normalizedSearchQuery} ».`,
     )
     : undefined;
 

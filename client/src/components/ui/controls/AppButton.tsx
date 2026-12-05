@@ -1,6 +1,6 @@
 import { Button as PrimeButton } from 'primereact/button';
 import type { CSSProperties, MouseEventHandler, ReactNode } from 'react';
-import { Box, alpha, useTheme, type SxValue } from '../../../ui/system';
+import { Box, alpha, useTheme, type SxValue, motion } from '../../../ui/system';
 import {
   compilePrimePartClasses,
   compilePrimeRootClass,
@@ -148,7 +148,7 @@ export function AppButton({
       borderColor: solid ? 'transparent' : 'ui.borderStrong',
       backgroundColor: solid ? 'primary.main' : 'transparent',
       color: solid ? 'primary.contrastText' : 'text.secondary',
-      transition: 'background-color 120ms ease, border-color 120ms ease, color 120ms ease',
+      transition: motion(['background-color', 'border-color', 'color']),
       '&:hover': solid
         ? { backgroundColor: 'primary.light' }
         : { borderColor: 'primary.main', color: 'text.primary', backgroundColor: 'ui.surface2' },

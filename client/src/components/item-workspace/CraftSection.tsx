@@ -1,4 +1,4 @@
-import { Box, Divider, Stack, Typography, alpha, useTheme } from '../../ui/system';
+import { Box, Divider, Stack, Typography, alpha, useTheme, motion } from '../../ui/system';
 import { Accordion, AccordionDetails, AccordionSummary } from '../ui/primitives';
 import { AppChip } from '../ui/data-display/AppChip';
 import { ExpandMoreIcon, CheckCircleOutlineIcon, RefreshIcon, AutoAwesomeIcon, ArrowForwardIcon } from '../../ui/icons';
@@ -198,7 +198,7 @@ export function FieldDataBody({ blueprint }: { blueprint: Blueprint }) {
         {blueprint.introducedInBuild && <FieldRow
           label={blueprint.introductionIsBaseline
             ? t('Observed by build', 'Présent dès la build', 'Seit Build beobachtet')
-            : t('Added to catalogue in build', 'Ajout au catalogue : build', 'Im Katalog seit Build')}
+            : t('Added to catalogue in build', 'Ajout au catalogue : build', 'Im Katalog seit Build')}
           value={blueprint.introducedInBuild} />}
         {itemType && <FieldRow label={t('Item Type', 'Type objet')} value={itemType} />}
         {sizeVal && <FieldRow label={t('Size', 'Taille')} value={sizeVal} />}
@@ -470,7 +470,7 @@ export function CraftSection({
                           height: '100%',
                           width: `${row.fillBase}%`,
                           backgroundColor: alpha(theme.palette.text.secondary, 0.3),
-                          transition: 'width 300ms ease',
+                          transition: motion('width', 'enter'),
                         }}
                       />
                       <Box
@@ -486,7 +486,7 @@ export function CraftSection({
                               ? theme.palette.success.main
                               : theme.palette.error.main,
                           opacity: 0.75,
-                          transition: 'width 300ms ease',
+                          transition: motion('width', 'enter'),
                         }}
                       />
                     </Box>

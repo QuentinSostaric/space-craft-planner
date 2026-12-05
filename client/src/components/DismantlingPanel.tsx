@@ -147,7 +147,7 @@ export function DismantlingPanel() {
               {observedFields.length > 0 && (
                 <Box>
                   <Typography variant="caption" sx={{color: 'text.secondary', display: 'block', mb: 0.5 }}>
-                    {t('Observed runtime result fields:', 'Champs observés dans les résultats runtime :')}
+                    {t('Observed runtime result fields:', 'Champs observés dans les résultats runtime :')}
                   </Typography>
                   <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                     {observedFields.map((field) => (

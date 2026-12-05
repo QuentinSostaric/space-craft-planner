@@ -1,4 +1,4 @@
-import { Box, ButtonBase, Paper, Typography, alpha, useTheme } from '../../ui/system';
+import { Box, ButtonBase, Paper, Typography, alpha, useTheme, motion } from '../../ui/system';
 import { CheckCircleIcon, ChevronRightIcon, PlaceOutlinedIcon, RadioButtonUncheckedIcon } from '../../ui/icons';
 import { useMemo, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
@@ -224,7 +224,7 @@ function ActivityIcon({ activity }: { activity: Activity }) {
         flexShrink: 0,
         width: 18,
         height: 18,
-        borderRadius: '5px',
+        borderRadius: 'var(--sc-radius-panel)',
         backgroundColor: alpha(color, 0.14),
         display: 'inline-flex',
         alignItems: 'center',
@@ -252,7 +252,7 @@ function RewardPool({ contract }: { contract: MissionContract }) {
       <Typography
         sx={{
           fontFamily: FONT_MONO,
-          fontSize: '0.54rem',
+          fontSize: '0.6875rem',
           fontWeight: 700,
           letterSpacing: '0.07em',
           textTransform: 'uppercase',
@@ -279,12 +279,12 @@ function RewardPool({ contract }: { contract: MissionContract }) {
             gap: 0.875,
             px: 0.75,
             py: 0.5,
-            borderRadius: '5px',
+            borderRadius: 'var(--sc-radius-panel)',
             borderTop: index === 0 ? 'none' : `1px solid ${theme.palette.ui.border}`,
             color: 'inherit',
             textDecoration: 'none',
             cursor: 'pointer',
-            transition: 'background-color 140ms ease',
+            transition: motion('background-color'),
             '&:hover': { backgroundColor: alpha(theme.palette.primary.main, 0.1) },
             '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: '-2px' },
           }}
@@ -294,13 +294,13 @@ function RewardPool({ contract }: { contract: MissionContract }) {
               {blueprint.name}
             </Typography>
             {blueprint.manufacturer && (
-              <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.56rem', color: 'text.disabled', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.disabled', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {blueprint.manufacturer}
               </Typography>
             )}
           </Box>
           {blueprint.chance != null && (
-            <Typography sx={{ flexShrink: 0, fontFamily: FONT_MONO, fontSize: '0.62rem', fontWeight: 700, color: green }}>
+            <Typography sx={{ flexShrink: 0, fontFamily: FONT_MONO, fontSize: '0.6875rem', fontWeight: 700, color: green }}>
               {formatProbabilityPercent(blueprint.chance)}
             </Typography>
           )}
@@ -338,7 +338,7 @@ function GrindRow({ contract }: { contract: MissionContract }) {
         borderRadius: '7px',
         border: '1px solid transparent',
         overflow: 'hidden',
-        transition: 'border-color 140ms ease, transform 140ms cubic-bezier(0.22,1,0.36,1)',
+        transition: motion(['border-color', 'transform']),
         '&:hover': {
           borderColor: theme.palette.ui.borderAccent,
           transform: 'translateX(2px)',
@@ -362,7 +362,7 @@ function GrindRow({ contract }: { contract: MissionContract }) {
           color: 'inherit',
           textDecoration: 'none',
           cursor: 'pointer',
-          transition: 'background-color 140ms ease',
+          transition: motion('background-color'),
           '&:hover': { backgroundColor: alpha(theme.palette.primary.main, 0.08) },
           '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: '-2px' },
         }}
@@ -386,7 +386,7 @@ function GrindRow({ contract }: { contract: MissionContract }) {
         <Typography
           sx={{
             fontFamily: FONT_MONO,
-            fontSize: '0.56rem',
+            fontSize: '0.6875rem',
             color: 'text.disabled',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
@@ -418,10 +418,10 @@ function GrindRow({ contract }: { contract: MissionContract }) {
                 borderLeft: '1px solid transparent',
                 color: green,
                 fontFamily: FONT_MONO,
-                fontSize: '0.56rem',
+                fontSize: '0.6875rem',
                 fontWeight: 700,
                 cursor: 'pointer',
-                transition: 'background-color 140ms ease, border-color 140ms ease',
+                transition: motion(['background-color', 'border-color']),
                 '&:hover': { backgroundColor: alpha(green, 0.16) },
                 '&:focus-visible': { outline: `2px solid ${green}`, outlineOffset: '-2px' },
               }}
@@ -473,7 +473,7 @@ function TargetRow({
         backgroundColor: alpha(blue, 0.09),
         boxShadow: `inset 2px 0 0 0 ${blue}`,
         overflow: 'hidden',
-        transition: 'border-color 140ms ease, transform 140ms cubic-bezier(0.22,1,0.36,1)',
+        transition: motion(['border-color', 'transform']),
         '&:hover': {
           borderColor: alpha(blue, 0.7),
           transform: 'translateX(2px)',
@@ -494,7 +494,7 @@ function TargetRow({
           color: 'inherit',
           textDecoration: 'none',
           cursor: 'pointer',
-          transition: 'background-color 140ms ease',
+          transition: motion('background-color'),
           '&:hover': { backgroundColor: alpha(blue, 0.14) },
           '&:focus-visible': { outline: `2px solid ${blue}`, outlineOffset: '-2px' },
         }}
@@ -502,7 +502,7 @@ function TargetRow({
         <Typography
           sx={{
             fontFamily: FONT_MONO,
-            fontSize: '0.54rem',
+            fontSize: '0.6875rem',
             fontWeight: 700,
             letterSpacing: '0.07em',
             textTransform: 'uppercase',
@@ -527,7 +527,7 @@ function TargetRow({
             <Typography
               sx={{
                 fontFamily: FONT_MONO,
-                fontSize: '0.58rem',
+                fontSize: '0.6875rem',
                 color: 'text.secondary',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
@@ -559,10 +559,10 @@ function TargetRow({
                 borderLeft: '1px solid transparent',
                 color: blue,
                 fontFamily: FONT_MONO,
-                fontSize: '0.56rem',
+                fontSize: '0.6875rem',
                 fontWeight: 700,
                 cursor: 'pointer',
-                transition: 'background-color 140ms ease, border-color 140ms ease',
+                transition: motion(['background-color', 'border-color']),
                 '&:hover': { backgroundColor: alpha(blue, 0.2) },
                 '&:focus-visible': { outline: `2px solid ${blue}`, outlineOffset: '-2px' },
               }}
@@ -695,7 +695,7 @@ export function AcquisitionRoutes({
                   />
                 )}
               </Box>
-              <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.56rem', color: active ? magenta : 'text.disabled' }}>
+              <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: active ? magenta : 'text.disabled' }}>
                 {candidate.scope?.displayName ?? candidate.scope?.scopeName ?? '—'} ·{' '}
                 {formatProbabilityPercent(candidate.bestChance)}
               </Typography>
@@ -754,7 +754,7 @@ export function AcquisitionRoutes({
                   maxHeight: { xs: 300, lg: 336 },
                   boxShadow: `inset 2px 0 0 0 ${statusColor}`,
                   // Marking a rank reached recolours the tick — ease it.
-                  transition: 'box-shadow 200ms ease, border-color 200ms ease',
+                  transition: motion(['box-shadow', 'border-color'], 'state'),
                 }}
               >
                 {/* Rank head */}
@@ -771,7 +771,7 @@ export function AcquisitionRoutes({
                   <Typography
                     sx={{
                       fontFamily: FONT_MONO,
-                      fontSize: '0.58rem',
+                      fontSize: '0.6875rem',
                       fontWeight: 700,
                       letterSpacing: '0.05em',
                       textTransform: 'uppercase',
@@ -788,7 +788,7 @@ export function AcquisitionRoutes({
                       ml: 'auto',
                       flexShrink: 0,
                       fontFamily: FONT_MONO,
-                      fontSize: '0.54rem',
+                      fontSize: '0.6875rem',
                       fontWeight: 700,
                       color: isTarget ? blue : reached ? 'success.main' : isNext ? magenta : 'text.disabled',
                     }}
@@ -804,7 +804,7 @@ export function AcquisitionRoutes({
                     px: 1.125,
                     pt: 0.75,
                     fontFamily: FONT_MONO,
-                    fontSize: '0.58rem',
+                    fontSize: '0.6875rem',
                     color: isTarget ? 'text.secondary' : 'text.disabled',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -853,7 +853,7 @@ export function AcquisitionRoutes({
                         <GrindRow key={contractKey(contract, contractIndex)} contract={contract} />
                       ))
                     : !isTarget && (
-                        <Typography sx={{ fontSize: '0.62rem', color: 'text.disabled' }}>
+                        <Typography sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}>
                           {t('No grind contracts listed here', 'Aucun contrat répétable listé ici', 'Hier sind keine wiederholbaren Aufträge aufgeführt')}
                         </Typography>
                       )}

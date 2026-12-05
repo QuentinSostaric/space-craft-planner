@@ -44,21 +44,21 @@ export function Footer() {
         >
           robertsspaceindustries.com
         </Box>
-        <Typography component="span" aria-hidden="true" sx={{ color: 'text.disabled', fontSize: 'inherit' }}>|</Typography>
+        <Typography component="span" aria-hidden="true" sx={{ color: 'text.disabled', fontSize: 'inherit' }}>·</Typography>
         <Typography component="span" sx={{ color: 'text.secondary', fontSize: 'inherit' }}>
-          {t('External media credit:', 'Crédit des médias externes :')}{' '}
+          {t('External media credit:', 'Crédit des médias externes :')}{' '}
           <Box component="a" sx={{ color: 'brand.blue', textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center', '&:hover': { textDecoration: 'underline' } }} href="https://starcitizen.tools" target="_blank" rel="noopener noreferrer">
             starcitizen.tools
           </Box>
         </Typography>
-        <Typography component="span" aria-hidden="true" sx={{ color: 'text.disabled', fontSize: 'inherit' }}>|</Typography>
+        <Typography component="span" aria-hidden="true" sx={{ color: 'text.disabled', fontSize: 'inherit' }}>·</Typography>
         <Typography component="span" sx={{ color: 'text.secondary', fontSize: 'inherit' }}>
           {t('Made by', 'Fait par')}{' '}
           <Box component="a" sx={{ color: 'brand.blue', textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center', '&:hover': { textDecoration: 'underline' } }} href="https://x.com/ThSamon" target="_blank" rel="noopener noreferrer">
             @ThSamon
           </Box>
         </Typography>
-        <Typography component="span" aria-hidden="true" sx={{ color: 'text.disabled', fontSize: 'inherit' }}>|</Typography>
+        <Typography component="span" aria-hidden="true" sx={{ color: 'text.disabled', fontSize: 'inherit' }}>·</Typography>
         <Box component="a"
           href="/privacy"
           sx={{ fontSize: 'inherit', color: 'brand.blue', textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center', '&:hover': { textDecoration: 'underline' } }}

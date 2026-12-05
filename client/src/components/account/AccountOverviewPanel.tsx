@@ -1,13 +1,7 @@
 import discordSymbol from '../../assets/discord-symbol.svg';
 import rsiLogo from '../../assets/rsi-logo-official.jpg';
 import { FONT_DISPLAY, FONT_MONO } from '../../theme';
-import {
-  ArrowForwardIcon,
-  GroupsOutlinedIcon,
-  HandymanOutlinedIcon,
-  Inventory2OutlinedIcon,
-  StarBorderIcon,
-} from '../../ui/icons';
+import { ArrowForwardIcon, ChevronRightIcon, GroupsOutlinedIcon, HandymanOutlinedIcon, Inventory2OutlinedIcon, StarBorderIcon } from '../../ui/icons';
 import { alpha, Box, Paper, Stack, Typography } from '../../ui/system';
 import { CitizenIdSignInButton } from '../CitizenIdBrand';
 import { AppButton } from '../ui/controls';
@@ -373,8 +367,8 @@ export function AccountOverviewPanel({ model }: { model: AccountController }) {
                 'Explore blueprint rewards',
                 'Explorer les récompenses de missions',
                 'Blueprint-Belohnungen entdecken',
-              )}{' '}
-              →
+              )}
+              <ChevronRightIcon className="sc-arrow" aria-hidden="true" sx={{ fontSize: 12, ml: 0.5 }} />
             </Link>
           </Stack>
         </Paper>

@@ -2,7 +2,7 @@
 .workbench-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; }
 .workbench-shortcuts a {
   display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 9px;
-  border: 1px solid var(--sc-border); border-radius: 5px; color: var(--sc-text-secondary);
+  border: 1px solid var(--sc-border); border-radius: var(--sc-radius-panel); color: var(--sc-text-secondary);
   font-size: 11px; text-decoration: none; background: var(--sc-surface-1);
 }
 .workbench-shortcuts a strong { color: var(--sc-text); font-variant-numeric: tabular-nums; }
@@ -24,7 +24,7 @@
 .workbench-item-choice:hover .workbench-item-art img { transform: scale(1.07); }
 .workbench-item-identity { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .workbench-item-identity strong { font-size: 12px; line-height: 1.35; font-weight: 650; overflow-wrap: anywhere; }
-.workbench-item-identity > span { color: var(--sc-text-secondary); font-size: 10px; line-height: 1.4; }
+.workbench-item-identity > span { color: var(--sc-text-secondary); font-size: 11px; line-height: 1.4; }
 .workbench-item-status { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--sc-primary); }
 .workbench-item-arrow { color: var(--sc-text-secondary); }
 .workbench-item-choice:hover .workbench-item-arrow { color: var(--sc-primary); }
@@ -53,7 +53,7 @@
 .blueprint-card-state > span { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--sc-border); border-radius: 4px; background: var(--sc-surface-1); color: var(--sc-primary); }
 @media (max-width: 599px) {
   .workbench-shortcuts { gap: 4px; }
-  .workbench-shortcuts a { min-height: 38px; font-size: 10px; }
+  .workbench-shortcuts a { min-height: 38px; font-size: 11px; }
   .workbench-library-toolbar { gap: 10px; }
   .workbench-library-heading { flex: 1 1 100%; flex-direction: row; align-items: baseline; justify-content: space-between; }
   .workbench-item-choice { min-height: 76px; }

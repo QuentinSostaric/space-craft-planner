@@ -260,7 +260,7 @@ html[data-theme='light'] {
   height: 100%;
   box-sizing: border-box;
   border: 1px solid var(--sc-border-strong);
-  border-radius: 3px;
+  border-radius: var(--sc-radius-control);
 }
 
 .p-checkbox:has(.p-checkbox-input:focus-visible) .p-checkbox-box {

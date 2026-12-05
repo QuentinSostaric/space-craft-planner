@@ -1,5 +1,5 @@
 import { ValueFeedback } from '../ui/ValueFeedback';
-import { Box, IconButton, Typography, alpha, useTheme } from '../../ui/system';
+import { Box, IconButton, Typography, alpha, useTheme, motion } from '../../ui/system';
 import type { Theme } from '../../ui/system';
 import { AddIcon, CloseIcon, RemoveIcon } from '../../ui/icons';
 import { AppSlider } from '../ui/controls';
@@ -139,7 +139,7 @@ export function SlotRow({
         px: 1.5,
         py: 0.75,
         borderBottom: (t: Theme) => `1px solid ${t.palette.ui.border}`,
-        transition: 'background-color 120ms ease',
+        transition: motion('background-color'),
         '&:hover': { backgroundColor: (t: Theme) => alpha(t.palette.primary.main, 0.06) },
         // Keep the dense table clean: the clear affordance surfaces on hover.
         '&:hover .slot-clear, &:focus-within .slot-clear': { opacity: 1 },
@@ -163,7 +163,7 @@ export function SlotRow({
           gridRow: { xs: 1, md: 'auto' },
           width: 22,
           height: 22,
-          borderRadius: '5px',
+          borderRadius: 'var(--sc-radius-panel)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -209,7 +209,7 @@ export function SlotRow({
             // Slots without modifiers still count in the quality index but move no stat:
             // say so instead of an "opt 0–100%" range that reads as meaningful.
             ? t('no effect on stats', 'sans effet sur les statistiques', 'ohne Einfluss auf Werte')
-            : t(`optimal ${optimalStart}–100%`, `optimal ${optimalStart}–100 %`, `optimal ${optimalStart}–100 %`)}
+            : t(`optimal ${optimalStart}–100%`, `optimal ${optimalStart}–100 %`, `optimal ${optimalStart}–100 %`)}
         </Typography>
       </Box>
 
@@ -305,7 +305,7 @@ export function SlotRow({
             height: { xs: 44, md: 26 },
             flexShrink: 0,
             border: `1px solid ${theme.palette.ui.border}`,
-            borderRadius: '5px',
+            borderRadius: 'var(--sc-radius-panel)',
             backgroundColor: alpha(theme.palette.background.default, 0.4),
             color: 'text.primary',
             fontFamily: FONT_MONO,
@@ -329,7 +329,7 @@ export function SlotRow({
             color: 'text.disabled',
             // Always reachable on touch; hover-revealed on pointer devices.
             opacity: { xs: 1, md: 0 },
-            transition: 'opacity 120ms ease',
+            transition: motion('opacity'),
             '&:hover, &:focus-visible': { color: 'primary.main', opacity: 1 },
           }}
         >
@@ -350,7 +350,7 @@ export function SlotRow({
         >
           {assigned ? current : '–'}
         </Typography>
-        <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.58rem', color: 'text.disabled' }}>
+        <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.disabled' }}>
           {assigned ? `${Math.round(current / 10)}%` : ''}
         </Typography>
       </Box>
@@ -375,7 +375,7 @@ export function SlotRow({
               alignItems: 'center',
               height: 18,
               px: 0.625,
-              borderRadius: '5px',
+              borderRadius: 'var(--sc-radius-panel)',
               border: `1px solid ${alpha(meetsMin ? theme.palette.success.main : theme.palette.warning.main, 0.45)}`,
               color: meetsMin ? 'success.main' : 'warning.main',
               fontFamily: FONT_MONO,
@@ -389,7 +389,7 @@ export function SlotRow({
         {hasMultiplier && (
           <Typography
             title={t('Quantity multiplier', 'Multiplicateur de quantité', 'Mengenmultiplikator')}
-            sx={{ fontFamily: FONT_MONO, fontSize: '0.62rem', fontWeight: 700, color: 'text.disabled' }}
+            sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', fontWeight: 700, color: 'text.disabled' }}
           >
             ×{multiplier}
           </Typography>
@@ -426,7 +426,7 @@ export function BuildIndexKnob({ score, color }: { score: number; color: string 
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - Math.max(0, Math.min(BUILD_INDEX_MAX, score)) / BUILD_INDEX_MAX)}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          style={{ transition: 'stroke-dashoffset 500ms cubic-bezier(.22,1,.36,1), stroke 300ms ease' }}
+          style={{ transition: motion(['stroke-dashoffset', 'stroke'], 'enter') }}
         />
       </svg>
       <Box
@@ -578,7 +578,7 @@ export function StatMeterRow({ meter }: { meter: StatMeter }) {
             width: `${meter.fillFinal}%`,
             backgroundColor: meter.neutral ? theme.palette.primary.main : color,
             opacity: 0.85,
-            transition: 'width 300ms cubic-bezier(.22,1,.36,1)',
+            transition: motion('width', 'enter'),
           }}
         />
       </Box>

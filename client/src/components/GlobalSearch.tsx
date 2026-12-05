@@ -2,6 +2,11 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { createSearchIndex, searchIndex } from '../utils/searchIndex';
 
+// Show the one shortcut that works on this keyboard instead of "⌘ / Ctrl K".
+const SHORTCUT_LABEL = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)
+  ? '⌘K'
+  : 'Ctrl K';
+
 export interface SearchOption {
   key: string;
   label: string;
@@ -146,7 +151,7 @@ export function GlobalSearch<T extends SearchOption>({
             <i className="pi pi-times" aria-hidden="true" />
           </button>
         ) : (
-          <kbd aria-hidden="true">⌘ / Ctrl K</kbd>
+          <kbd aria-hidden="true">{SHORTCUT_LABEL}</kbd>
         )}
       </div>
       {open && (

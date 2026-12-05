@@ -316,7 +316,7 @@ export function CraftRequestsPanel({
                   value: 'active',
                   label: t(
                     'Active: pending or accepted',
-                    'Actives : en attente ou acceptées',
+                    'Actives : en attente ou acceptées',
                     'Aktiv: ausstehend oder angenommen',
                   ),
                 },
@@ -762,7 +762,7 @@ export function CraftRequestsPanel({
         }}
         title={t(
           'Delete this craft request?',
-          'Supprimer cette demande de craft ?',
+          'Supprimer cette demande de craft ?',
           'Diese Craft-Anfrage löschen?',
         )}
         closeLabel={t('Close', 'Fermer', 'Schließen')}

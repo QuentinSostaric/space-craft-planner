@@ -1,4 +1,4 @@
-import { Box, IconButton, Typography, useTheme } from '../../ui/system';
+import { Box, IconButton, Typography, useTheme, motion } from '../../ui/system';
 import { Card, CardContent } from '../ui/primitives';
 import { AddIcon, DeleteOutlineIcon, DragIndicatorIcon, EditOutlinedIcon, RemoveIcon } from '../../ui/icons';
 import { memo, useCallback, useMemo, type DragEventHandler, type SyntheticEvent } from 'react';
@@ -63,7 +63,7 @@ export const GoalCard = memo(function GoalCard({
         cursor: isDragging ? 'grabbing' : 'pointer',
         borderColor: isActive ? theme.palette.primary.main : theme.palette.ui.border,
         backgroundColor: isActive ? theme.palette.ui.surface2 : theme.palette.ui.surface1,
-        transition: 'all 150ms ease',
+        transition: motion(['border-color', 'background-color', 'transform', 'opacity', 'box-shadow']),
         transform: isDragging ? 'scale(0.985)' : 'none',
         opacity: isDragging ? 0.7 : 1,
         boxShadow: isDropTarget ? `0 0 0 1px ${theme.palette.primary.main}` : undefined,
@@ -75,7 +75,7 @@ export const GoalCard = memo(function GoalCard({
       <Box
         component="a"
         href={href}
-        aria-label={t(`Craft: ${goal.blueprintName}`, `Fabrication : ${goal.blueprintName}`, `Fertigung: ${goal.blueprintName}`)}
+        aria-label={t(`Craft: ${goal.blueprintName}`, `Fabrication : ${goal.blueprintName}`, `Fertigung: ${goal.blueprintName}`)}
         onClick={(event) => {
           if (!shouldHandleInternalLinkClick(event)) return;
           event.preventDefault();
@@ -121,7 +121,7 @@ export const GoalCard = memo(function GoalCard({
               {goal.blueprintName}
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: FONT_MONO, fontSize: TEXT_LABEL }}>
-              {t('Quality index:', 'Indice de qualité :', 'Qualitätsindex:')} <strong>{goal.qualityScore}</strong>/1000
+              {t('Quality index:', 'Indice de qualité :', 'Qualitätsindex:')} <strong>{goal.qualityScore}</strong>/1000
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', gap: 0.25, position: 'relative', zIndex: 2 }}>

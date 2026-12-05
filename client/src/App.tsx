@@ -1,5 +1,5 @@
 import './ui/workspace.css';
-import { Fade, Paper, Box, Skeleton, Stack, Typography } from './ui/system';
+import { Fade, Paper, Box, Skeleton, Stack, Typography, motion } from './ui/system';
 import { AppProgressBar, AppProgressSpinner } from './components/ui/feedback';
 import { AppDialog } from './components/ui/overlays/AppDialog';
 import { AppButton } from './components/ui/controls';
@@ -764,7 +764,7 @@ function SkipLink({ label }: { label: string }) {
         borderColor: 'primary.main',
         textDecoration: 'none',
         transform: 'translateY(-150%)',
-        transition: 'transform 120ms ease',
+        transition: motion('transform'),
         '&:focus': { transform: 'translateY(0)' },
       }}
     >
@@ -883,7 +883,7 @@ function AppShell() {
                 : guardedMainView === 'planner'
                   ? t('Planner', 'Planificateur', 'Planer')
                   : guardedMainView === 'changelog'
-                    ? t('Changelog', 'Changelog')
+                    ? t('Changelog', 'Changements', 'Änderungen')
                     : guardedMainView === 'account'
                       ? t('Account', 'Compte', 'Konto')
                       : t('Privacy Policy', 'Politique de confidentialité', 'Datenschutzerklärung');

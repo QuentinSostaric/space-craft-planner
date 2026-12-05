@@ -1,8 +1,9 @@
 import { CATEGORY_LABELS } from '../types';
 import { GlobalSearch } from './GlobalSearch';
-import { Box, Divider, IconButton, Typography, useMediaQuery, alpha, useTheme } from '../ui/system';
+import { Box, ButtonBase, Divider, Typography, useMediaQuery, alpha, useTheme, motion } from '../ui/system';
 import { AppBar, Toolbar } from './ui/primitives';
 import { AppButton, AppSelect, AppToggleGroup } from './ui/controls';
+import { AppOverlayPanel } from './ui/overlays';
 import { AppTooltip } from './ui/overlays';
 import { DownloadOutlinedIcon, LightModeOutlinedIcon, DarkModeOutlinedIcon, SystemUpdateAltIcon, FiberManualRecordIcon, VisibilityOutlinedIcon } from '../ui/icons';
 import { useEffect, useMemo, useState } from 'react';
@@ -227,7 +228,7 @@ export function Header() {
             px: 0.75,
             py: 0.5,
             mx: -0.75,
-            transition: 'background-color 120ms ease',
+            transition: motion('background-color'),
             '&:hover': { backgroundColor: 'ui.surface2' },
           }}
         >
@@ -405,7 +406,7 @@ export function Header() {
                     : 'transparent',
                   cursor: canWatch || watcher.running ? 'pointer' : 'not-allowed',
                   opacity: !canWatch && !watcher.running ? 0.45 : 1,
-                  transition: 'all 150ms ease',
+                  transition: motion(['border-color', 'background-color', 'opacity']),
                   '&:hover:not(:disabled)': {
                     borderColor: watcher.running ? 'success.light' : 'primary.main',
                     bgcolor: watcher.running
@@ -461,45 +462,69 @@ export function Header() {
 
           <Divider orientation="vertical" flexItem sx={{ mx: 0.5, opacity: 0.4 }} />
 
-          {/* Theme toggle */}
-          <AppTooltip content={themeMode === 'dark' ? t('Light mode', 'Mode clair') : t('Dark mode', 'Mode sombre')}>
-            <IconButton
-              onClick={toggleTheme}
-              size="small"
-              aria-label={themeMode === 'dark' ? t('Switch to light mode', 'Passer en mode clair') : t('Switch to dark mode', 'Passer en mode sombre')}
-              sx={{ width: 44, height: 44, borderRadius: 1, color: 'text.secondary', '&:hover': { color: 'text.primary' } }}
-            >
-              {themeMode === 'dark' ? <LightModeOutlinedIcon sx={{ fontSize: 18 }} /> : <DarkModeOutlinedIcon sx={{ fontSize: 18 }} />}
-            </IconButton>
-          </AppTooltip>
-
-          {/* Language — button group on desktop, compact select on mobile */}
-          {isMd ? (
-            <AppToggleGroup
-              value={lang}
-              options={[
-                { value: 'en', label: 'EN' },
-                { value: 'fr', label: 'FR' },
-                { value: 'de', label: 'DE' },
-              ]}
-              onValueChange={(value) => setLang(value)}
-              ariaLabel={t('Language', 'Langue')}
-              partSx={{ button: { minHeight: 34, px: 1, fontFamily: FONT_MONO, fontSize: TEXT_LABEL_SM, letterSpacing: '0.04em' } }}
-            />
-          ) : (
-            <AppSelect
-              value={lang}
-              options={[
-                { label: 'EN', value: 'en' },
-                { label: 'FR', value: 'fr' },
-                { label: 'DE', value: 'de' },
-              ]}
-              onValueChange={(value) => { if (value) setLang(value); }}
-              ariaLabel={t('Language', 'Langue')}
-              sx={{ width: 78 }}
-              partSx={{ root: { minHeight: 44 }, input: { fontFamily: FONT_MONO, fontSize: TEXT_LABEL_SM, fontWeight: 700, px: 0.75 }, trigger: { width: 28 } }}
-            />
-          )}
+          {/* Theme and language share one Preferences panel: they are set once,
+              so they no longer compete with the dataset controls for attention. */}
+          <AppOverlayPanel
+            ariaLabel={t('Preferences', 'Préférences', 'Einstellungen')}
+            appendTo={typeof document !== 'undefined' ? document.body : undefined}
+            partSx={{ content: { p: 1.5, display: 'grid', gap: 1.5, minWidth: 240 } }}
+            trigger={(
+              <ButtonBase
+                aria-label={t('Preferences', 'Préférences', 'Einstellungen')}
+                title={t('Preferences', 'Préférences', 'Einstellungen')}
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 0.75,
+                  minHeight: 44,
+                  px: 1,
+                  borderRadius: 'var(--sc-radius-control)',
+                  color: 'text.secondary',
+                  transition: motion(['background-color', 'color']),
+                  '&:hover': { color: 'text.primary', backgroundColor: 'action.hover' },
+                }}
+              >
+                {themeMode === 'dark' ? <DarkModeOutlinedIcon sx={{ fontSize: 16 }} /> : <LightModeOutlinedIcon sx={{ fontSize: 16 }} />}
+                <Box component="span" sx={{ fontFamily: FONT_MONO, fontSize: TEXT_LABEL_SM, fontWeight: 700, letterSpacing: '0.04em' }}>
+                  {lang.toUpperCase()}
+                </Box>
+              </ButtonBase>
+            )}
+          >
+            <Box sx={{ display: 'grid', gap: 0.75 }}>
+              <Typography sx={{ fontSize: TEXT_LABEL_SM, color: 'text.secondary', fontWeight: 600 }}>
+                {t('Theme', 'Thème', 'Design')}
+              </Typography>
+              <AppToggleGroup
+                value={themeMode === 'dark' ? 'dark' : 'light'}
+                options={[
+                  { value: 'dark', label: t('Dark', 'Sombre', 'Dunkel') },
+                  { value: 'light', label: t('Light', 'Clair', 'Hell') },
+                ]}
+                onValueChange={(value) => { if (value !== themeMode) toggleTheme(); }}
+                ariaLabel={t('Theme', 'Thème', 'Design')}
+                sx={{ width: '100%' }}
+                partSx={{ button: { minHeight: 36, fontSize: TEXT_LABEL } }}
+              />
+            </Box>
+            <Box sx={{ display: 'grid', gap: 0.75 }}>
+              <Typography sx={{ fontSize: TEXT_LABEL_SM, color: 'text.secondary', fontWeight: 600 }}>
+                {t('Language', 'Langue', 'Sprache')}
+              </Typography>
+              <AppToggleGroup
+                value={lang}
+                options={[
+                  { value: 'en', label: 'English' },
+                  { value: 'fr', label: 'Français' },
+                  { value: 'de', label: 'Deutsch' },
+                ]}
+                onValueChange={(value) => setLang(value)}
+                ariaLabel={t('Language', 'Langue', 'Sprache')}
+                sx={{ width: '100%' }}
+                partSx={{ button: { minHeight: 36, px: 1, fontSize: TEXT_LABEL } }}
+              />
+            </Box>
+          </AppOverlayPanel>
         </Box>
       </Toolbar>
     </AppBar>

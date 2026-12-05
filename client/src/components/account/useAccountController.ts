@@ -924,7 +924,7 @@ export function useAccountController() {
     const confirmed = await requestConfirmation(
       t(
         "Delete your cloud account and Discord-linked data permanently? This also signs you out.",
-        "Supprimer définitivement votre compte cloud et les données liées à Discord ? Vous serez aussi déconnecté.",
+        "Supprimer définitivement votre compte cloud et les données liées à Discord ? Vous serez aussi déconnecté.",
         "Soll dein Cloud-Konto mit den Discord-gebundenen Daten dauerhaft gelöscht werden? Du wirst dabei auch abgemeldet.",
       ),
     );
@@ -946,7 +946,7 @@ export function useAccountController() {
     const confirmed = await requestConfirmation(
       t(
         "Copy your LIVE favorites, inventory, planner, organization shares and craft requests into PTU? This replaces the current PTU account data.",
-        "Copier vos favoris, inventaire, planificateur, partages d’organisation et demandes de craft LIVE vers le PTU ? Cela remplace les données actuelles du compte PTU.",
+        "Copier vos favoris, inventaire, planificateur, partages d’organisation et demandes de craft LIVE vers le PTU ? Cela remplace les données actuelles du compte PTU.",
         "LIVE-Favoriten, Inventar, Planer, Organisationsfreigaben und Craft-Anfragen nach PTU kopieren? Das ersetzt die aktuellen PTU-Kontodaten.",
       ),
     );
@@ -1138,7 +1138,7 @@ export function useAccountController() {
       !(await requestConfirmation(
         t(
           "Unlink your RSI identity? Organization access and sharing will be removed. Your personal inventory is kept.",
-          "Délier votre identité RSI ? L’accès aux organisations et à leurs partages sera retiré. Votre inventaire personnel est conservé.",
+          "Délier votre identité RSI ? L’accès aux organisations et à leurs partages sera retiré. Votre inventaire personnel est conservé.",
           "RSI-Identität trennen? Organisationszugang und Freigaben werden entfernt. Dein persönliches Inventar bleibt erhalten.",
         ),
       ))
@@ -1672,13 +1672,13 @@ export function useAccountController() {
       !(await requestConfirmation(
         t(
           `Remove ${entry.resourceName} from your inventory? Its organization shares will also be removed.`,
-          `Retirer ${entry.resourceName} de votre inventaire ? Ses partages avec les organisations seront également retirés.`,
+          `Retirer ${entry.resourceName} de votre inventaire ? Ses partages avec les organisations seront également retirés.`,
           `${entry.resourceName} aus dem Inventar entfernen? Die Organisationsfreigaben werden ebenfalls entfernt.`,
         ),
         {
           title: t(
             "Remove resource?",
-            "Retirer la ressource ?",
+            "Retirer la ressource ?",
             "Ressource entfernen?",
           ),
           label: t(

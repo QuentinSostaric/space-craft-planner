@@ -104,7 +104,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
           width="min(36rem, calc(100vw - 2rem))"
           title={t(
             'Import local inventory data?',
-            'Importer les données locales d’inventaire ?',
+            'Importer les données locales d’inventaire ?',
             'Lokale Inventardaten importieren?',
           )}
           footer={
@@ -460,7 +460,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
           <Typography sx={{ color: 'text.secondary' }}>
             {t(
               'Choose one linked organization, then target all stored resources or only one resource family. Quality filters are optional, so you can batch share ranges such as Hadanite quality 700 to 800.',
-              'Choisissez une organisation liée, puis ciblez toutes les ressources stockées ou une seule famille de ressources. Les filtres de qualité sont facultatifs : vous pouvez par exemple partager les Hadanites de qualité 700 à 800.',
+              'Choisissez une organisation liée, puis ciblez toutes les ressources stockées ou une seule famille de ressources. Les filtres de qualité sont facultatifs : vous pouvez par exemple partager les Hadanites de qualité 700 à 800.',
               'Wähle eine verknüpfte Organisation und danach entweder alle gespeicherten Ressourcen oder nur eine Ressourcenfamilie. Qualitatsfilter sind optional, sodass du zum Beispiel Hadanite mit Qualität 700 bis 800 gesammelt teilen kannst.',
             )}
           </Typography>
@@ -580,7 +580,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
         width="min(36rem, calc(100vw - 2rem))"
         title={t(
           'Request organization claim review?',
-          'Demander une revue de claim pour cette organisation ?',
+          'Demander une revue de claim pour cette organisation ?',
           'Claim-Prüfung für diese Organisation anfordern?',
         )}
         footer={
@@ -641,12 +641,12 @@ export function AccountDialogs({ model }: { model: AccountController }) {
           organizationSharingDialogState?.enabled
             ? t(
                 'Enable blueprint sharing?',
-                'Activer le partage de blueprints ?',
+                'Activer le partage de blueprints ?',
                 'Blueprint-Freigabe aktivieren?',
               )
             : t(
                 'Disable blueprint sharing?',
-                'Désactiver le partage de blueprints ?',
+                'Désactiver le partage de blueprints ?',
                 'Blueprint-Freigabe deaktivieren?',
               )
         }
@@ -726,7 +726,7 @@ export function AccountDialogs({ model }: { model: AccountController }) {
         width="min(36rem, calc(100vw - 2rem))"
         title={t(
           'Delete organization from the app?',
-          'Supprimer l’organisation de l’app ?',
+          'Supprimer l’organisation de l’app ?',
           'Organisation aus der App löschen?',
         )}
         footer={

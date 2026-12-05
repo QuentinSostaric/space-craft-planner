@@ -382,7 +382,7 @@ export function MarketplacePage() {
             <Typography variant="caption" sx={{ color: "text.secondary" }}>
               {t(
                 "A listing is an invitation to coordinate, not a reservation or a guaranteed delivery. Agree on availability with the player; no payment is processed by the app.",
-                "Une annonce invite à échanger : elle ne réserve aucun stock et ne garantit pas une livraison. Convenez des disponibilités avec le joueur ; l’app ne traite aucun paiement.",
+                "Une annonce invite à échanger : elle ne réserve aucun stock et ne garantit pas une livraison. Convenez des disponibilités avec le joueur ; l’app ne traite aucun paiement.",
                 "Ein Angebot dient der Abstimmung und ist keine Reservierung oder Liefergarantie. Klärt Verfügbarkeit mit dem Spieler; die App verarbeitet keine Zahlungen.",
               )}
             </Typography>

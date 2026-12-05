@@ -1,4 +1,4 @@
-import { Box, IconButton, Typography, useTheme, alpha } from '../../../ui/system';
+import { Box, IconButton, Typography, useTheme, alpha, motion } from '../../../ui/system';
 import { Card } from '../../ui/primitives';
 import { AppSelect, AppSlider } from '../../ui/controls';
 import { AppChip } from '../../ui/data-display/AppChip';
@@ -103,7 +103,7 @@ export function SlotCard({
         position: 'relative',
         backgroundColor: 'background.paper',
         borderColor: isAssigned ? alpha(tone, 0.45) : 'ui.border',
-        transition: 'border-color 150ms, background-color 150ms',
+        transition: motion(['border-color', 'background-color']),
         // Accent stripe on the left
         '&::before': {
           content: '""',
@@ -115,7 +115,7 @@ export function SlotCard({
           borderRadius: '0 2px 2px 0',
           backgroundColor: isAssigned ? tone : 'transparent',
           opacity: 0.6,
-          transition: 'background-color 150ms',
+          transition: motion('background-color'),
         },
         pl: { xs: 1.5, md: 2 },
       }}
@@ -318,7 +318,7 @@ export function SlotCard({
             width: 68,
             minHeight: { xs: 44, md: 32 },
             border: `1px solid ${theme.palette.ui.border}`,
-            borderRadius: 0.75,
+            borderRadius: 'var(--sc-radius-control)',
             backgroundColor: alpha(theme.palette.background.default, 0.24),
             color: 'text.primary',
             textAlign: 'center',

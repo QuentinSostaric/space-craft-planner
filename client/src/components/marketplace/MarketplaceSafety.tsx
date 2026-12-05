@@ -372,12 +372,12 @@ export function MarketplaceModeration({ scope }: { scope: AccountDatasetScope })
           {confirmation?.action === 'suspend'
             ? t(
                 `Suspend community access for ${confirmation?.handle}?`,
-                `Suspendre l’accès communautaire de ${confirmation?.handle} ?`,
+                `Suspendre l’accès communautaire de ${confirmation?.handle} ?`,
                 `Community-Zugang für ${confirmation?.handle} sperren?`,
               )
             : t(
                 `Restore community access for ${confirmation?.handle}?`,
-                `Rétablir l’accès communautaire de ${confirmation?.handle} ?`,
+                `Rétablir l’accès communautaire de ${confirmation?.handle} ?`,
                 `Community-Zugang für ${confirmation?.handle} wiederherstellen?`,
               )}
         </Typography>

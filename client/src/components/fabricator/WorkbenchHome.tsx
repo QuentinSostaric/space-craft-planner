@@ -8,7 +8,7 @@ import { navigateToPath } from '../../utils/slug';
 import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
 import { CATEGORY_LABELS } from '../../types';
 import { BlueprintThumbnail } from './BlueprintThumbnail';
-import { CheckIcon, StarIcon } from '../../ui/icons';
+import { CheckIcon, ChevronRightIcon, StarIcon } from '../../ui/icons';
 import type { Blueprint, AcquisitionGraphEntry } from '../../types';
 import './fabricator-focus.css';
 
@@ -52,7 +52,7 @@ export function WorkbenchHome({ onSelect, suggestions }: {
                 if (!shouldHandleInternalLinkClick(event)) return;
                 event.preventDefault(); navigateToPath(module.href);
               }}>
-                {module.value !== null && <strong>{module.value}</strong>}<span>{module.title}</span><span aria-hidden="true">↗</span>
+                {module.value !== null && <strong>{module.value}</strong>}<span>{module.title}</span><ChevronRightIcon className="sc-arrow" aria-hidden="true" sx={{ fontSize: 12 }} />
               </a>
             ))}
           </nav>
@@ -93,7 +93,7 @@ export function WorkbenchHome({ onSelect, suggestions }: {
                 <span className="workbench-item-status">
                   {favorites.has(bp.id) && <span aria-label={t('Favorite', 'Favori', 'Favorit')} title={t('Favorite', 'Favori', 'Favorit')}><StarIcon sx={{ fontSize: 13 }} /></span>}
                   {inventory.has(bp.id) && <span aria-label={t('In inventory', 'En inventaire', 'Im Inventar')} title={t('In inventory', 'En inventaire', 'Im Inventar')}><CheckIcon sx={{ fontSize: 13 }} /></span>}
-                  <span className="workbench-item-arrow" aria-hidden="true">↗</span>
+                  <ChevronRightIcon className="workbench-item-arrow sc-arrow" aria-hidden="true" sx={{ fontSize: 12 }} />
                 </span>
               </button>
             </div>

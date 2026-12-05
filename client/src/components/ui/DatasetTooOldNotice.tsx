@@ -24,7 +24,7 @@ export function DatasetTooOldNotice({
       >
         {t(
           'This dataset does not include this information yet: it arrived with later game builds. Choose a recent LIVE dataset in the header to see it.',
-          'Ce dataset ne contient pas encore cette information : elle est arrivée avec des versions plus récentes du jeu. Choisissez un dataset LIVE récent dans l’en-tête pour l’afficher.',
+          'Ce dataset ne contient pas encore cette information : elle est arrivée avec des versions plus récentes du jeu. Choisissez un dataset LIVE récent dans l’en-tête pour l’afficher.',
           'Dieser Datensatz enthält diese Information noch nicht: Sie kam mit neueren Spielversionen. Wähle oben einen aktuellen LIVE-Datensatz, um sie zu sehen.',
         )}
       </Typography>

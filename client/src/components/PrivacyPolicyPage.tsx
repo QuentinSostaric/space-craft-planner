@@ -74,7 +74,7 @@ export function PrivacyPolicyPage() {
       <PageHeader
         variant="reading"
         title={t('Privacy Policy', 'Politique de confidentialité', 'Datenschutzerklärung')}
-        meta={t('Last updated: September 2026', 'Dernière mise à jour : septembre 2026', 'Letzte Aktualisierung: September 2026')}
+        meta={t('Last updated: September 2026', 'Dernière mise à jour : septembre 2026', 'Letzte Aktualisierung: September 2026')}
       />
 
       <Divider />
@@ -100,7 +100,7 @@ export function PrivacyPolicyPage() {
           <P>
             {t(
               'When you create an account via Discord OAuth, we collect and store:',
-              'Lorsque vous créez un compte via Discord OAuth, nous collectons et stockons :',
+              'Lorsque vous créez un compte via Discord OAuth, nous collectons et stockons :',
               'Wenn Sie ein Konto über Discord OAuth erstellen, erheben und speichern wir:',
             )}
           </P>
@@ -109,7 +109,7 @@ export function PrivacyPolicyPage() {
               <strong>{t('Discord profile', 'Profil Discord', 'Discord-Profil')}</strong>
               {t(
                 ': your username, display name, and avatar URL, used solely to identify your account.',
-                ' : votre nom d’utilisateur, votre nom d’affichage et l’URL de votre avatar, utilisés uniquement pour identifier votre compte.',
+                ' : votre nom d’utilisateur, votre nom d’affichage et l’URL de votre avatar, utilisés uniquement pour identifier votre compte.',
                 ': Benutzername, Anzeigename und Avatar-URL, ausschließlich zur Kontoidentifikation.',
               )}
             </Li>
@@ -117,7 +117,7 @@ export function PrivacyPolicyPage() {
               <strong>{t('Game data you save', 'Données de jeu sauvegardées', 'Gespeicherte Spieldaten')}</strong>
               {t(
                 ': your favorite blueprints, planner goals and tasks, resource inventory, and organization memberships.',
-                ' : vos plans favoris, vos objectifs et tâches de planification, votre inventaire de ressources et vos adhésions à des organisations.',
+                ' : vos plans favoris, vos objectifs et tâches de planification, votre inventaire de ressources et vos adhésions à des organisations.',
                 ': Lieblings-Blueprints, Planungsziele und -aufgaben, Ressourceninventar und Organisationsmitgliedschaften.',
               )}
             </Li>
@@ -125,7 +125,7 @@ export function PrivacyPolicyPage() {
               <strong>{t('RSI profile link', 'Lien de profil RSI', 'RSI-Profilverknüpfung')}</strong>
               {t(
                 ': if you choose to link your RSI account (via RSI profile verification or Citizen iD), we store your RSI handle and affiliated organizations.',
-                ' : si vous liez votre compte RSI (via la vérification de profil RSI ou Citizen iD), nous stockons votre pseudo RSI et vos organisations affiliées.',
+                ' : si vous liez votre compte RSI (via la vérification de profil RSI ou Citizen iD), nous stockons votre pseudo RSI et vos organisations affiliées.',
                 ': Wenn Sie Ihr RSI-Konto verknüpfen (über RSI-Profilverifizierung oder Citizen iD), speichern wir Ihren RSI-Handle und zugehörige Organisationen.',
               )}
             </Li>
@@ -133,7 +133,7 @@ export function PrivacyPolicyPage() {
               <strong>{t('Session credentials', 'Identifiants de session', 'Sitzungsdaten')}</strong>
               {t(
                 ': a signed session token stored in a browser cookie (web, expires after 30 days) or in your operating system\'s secure credential store and a local file (desktop app, expires after 7 days).',
-                ' : un jeton de session signé stocké dans un cookie de navigateur (web, expire après 30 jours) ou dans le magasin d’identifiants sécurisé de votre système d’exploitation et un fichier local (application desktop, expire après 7 jours).',
+                ' : un jeton de session signé stocké dans un cookie de navigateur (web, expire après 30 jours) ou dans le magasin d’identifiants sécurisé de votre système d’exploitation et un fichier local (application desktop, expire après 7 jours).',
                 ': Ein signiertes Sitzungs-Token, gespeichert in einem Browser-Cookie (Web, läuft nach 30 Tagen ab) oder im sicheren Anmeldedatenspeicher des Betriebssystems und einer lokalen Datei (Desktop-App, läuft nach 7 Tagen ab).',
               )}
             </Li>
@@ -151,7 +151,7 @@ export function PrivacyPolicyPage() {
           <P>
             {t(
               'We use your data to provide the service: synchronising your saved preferences across your devices and sessions. We do not sell or share your data for advertising.',
-              'Nous utilisons vos données pour fournir le service : synchroniser vos préférences sauvegardées entre vos appareils et vos sessions. Nous ne vendons ni ne partageons vos données à des fins publicitaires.',
+              'Nous utilisons vos données pour fournir le service : synchroniser vos préférences sauvegardées entre vos appareils et vos sessions. Nous ne vendons ni ne partageons vos données à des fins publicitaires.',
               'Wir verwenden Ihre Daten, um den Dienst bereitzustellen: gespeicherte Einstellungen über Geräte und Sitzungen zu synchronisieren. Wir verkaufen oder teilen Ihre Daten nicht für Werbung.',
             )}
           </P>
@@ -165,14 +165,14 @@ export function PrivacyPolicyPage() {
           <P>
             {t(
               'Craft requests store the participants, requested blueprint, optional comment, resource arrangement and status so both players can follow the request. Blocking preferences are private. Marketplace reports store the reporter, reported player, selected reason and moderation status; they are available only to app moderators, not the reported player. Deleting your account removes your identity from reports you submitted; anonymized reports can remain for moderation.',
-              'Les demandes de craft enregistrent les participants, le blueprint demandé, le commentaire facultatif, l’accord sur les ressources et le statut pour permettre leur suivi par les deux joueurs. Les préférences de blocage sont privées. Les signalements de marketplace enregistrent l’auteur, le joueur signalé, le motif choisi et le statut de modération ; ils sont accessibles uniquement aux modérateurs de l’app, pas au joueur signalé. La suppression de votre compte efface votre identité des signalements déposés ; les signalements anonymisés peuvent être conservés pour la modération.',
+              'Les demandes de craft enregistrent les participants, le blueprint demandé, le commentaire facultatif, l’accord sur les ressources et le statut pour permettre leur suivi par les deux joueurs. Les préférences de blocage sont privées. Les signalements de marketplace enregistrent l’auteur, le joueur signalé, le motif choisi et le statut de modération ; ils sont accessibles uniquement aux modérateurs de l’app, pas au joueur signalé. La suppression de votre compte efface votre identité des signalements déposés ; les signalements anonymisés peuvent être conservés pour la modération.',
               'Craft-Anfragen speichern Beteiligte, Blueprint, optionalen Kommentar, Ressourcenabsprache und Status, damit beide Spieler die Anfrage verfolgen können. Blockiereinstellungen sind privat. Marktplatz-Meldungen speichern meldenden und gemeldeten Spieler, ausgewählten Grund und Moderationsstatus; sie sind nur für App-Moderatoren sichtbar, nicht für den gemeldeten Spieler. Bei Kontolöschung wird Ihre Identität aus eingereichten Meldungen entfernt; anonymisierte Meldungen können für Moderation erhalten bleiben.',
             )}
           </P>
           <P>
             {t(
               'If you opt in, we also collect limited usage analytics: feature events, page paths, app version, runtime, language, and a short technical error summary. Session recording, heatmaps, autocapture, advertising, and text capture are disabled.',
-              "Si vous l'autorisez, nous collectons aussi des statistiques d'usage limitées : événements de fonctionnalité, chemins de page, version de l'app, environnement, langue et bref résumé d'erreur technique. L'enregistrement de session, les heatmaps, l'autocapture, la publicité et la capture de texte sont désactivés.",
+              "Si vous l'autorisez, nous collectons aussi des statistiques d'usage limitées : événements de fonctionnalité, chemins de page, version de l'app, environnement, langue et bref résumé d'erreur technique. L'enregistrement de session, les heatmaps, l'autocapture, la publicité et la capture de texte sont désactivés.",
               'Wenn Sie zustimmen, erfassen wir außerdem begrenzte Nutzungsanalysen: Funktionsereignisse, Seitenpfade, App-Version, Laufzeitumgebung, Sprache und eine kurze technische Fehlerzusammenfassung. Sitzungsaufzeichnung, Heatmaps, Autocapture, Werbung und Texterfassung sind deaktiviert.',
             )}
           </P>
@@ -184,7 +184,7 @@ export function PrivacyPolicyPage() {
               <strong>Discord</strong>
               {t(
                 ': We use Discord OAuth to authenticate you. Discord collects data as described in its ',
-                ' : nous utilisons Discord OAuth pour vous authentifier. Discord collecte des données conformément à sa ',
+                ' : nous utilisons Discord OAuth pour vous authentifier. Discord collecte des données conformément à sa ',
                 ': Wir verwenden Discord OAuth zur Authentifizierung. Discord erhebt Daten gemäß seiner ',
               )}
               <Box component="a" sx={{ color: 'brand.blue', '&:hover': { textDecoration: 'underline' } }} href="https://discord.com/privacy" target="_blank" rel="noopener noreferrer">
@@ -196,7 +196,7 @@ export function PrivacyPolicyPage() {
               <strong>Cloudflare</strong>
               {t(
                 ': Our backend runs on Cloudflare Workers and stores account data in Cloudflare R2. See Cloudflare\'s ',
-                ' : notre backend fonctionne sur Cloudflare Workers et stocke les données de compte dans Cloudflare R2. Voir la ',
+                ' : notre backend fonctionne sur Cloudflare Workers et stocke les données de compte dans Cloudflare R2. Voir la ',
                 ': Unser Backend läuft auf Cloudflare Workers und speichert Kontodaten in Cloudflare R2. Siehe die ',
               )}
               <Box component="a" sx={{ color: 'brand.blue', '&:hover': { textDecoration: 'underline' } }} href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">
@@ -208,7 +208,7 @@ export function PrivacyPolicyPage() {
               <strong>PostHog</strong>
               {t(
                 ': if you allow optional usage analytics, we use PostHog EU to process the limited product events described above.',
-                " : si vous autorisez les statistiques d'usage optionnelles, nous utilisons PostHog EU pour traiter les événements produit limités décrits ci-dessus.",
+                " : si vous autorisez les statistiques d'usage optionnelles, nous utilisons PostHog EU pour traiter les événements produit limités décrits ci-dessus.",
                 ': Wenn Sie optionalen Nutzungsanalysen zustimmen, verwenden wir PostHog EU zur Verarbeitung der oben beschriebenen begrenzten Produkt-Ereignisse.',
               )}
             </Li>

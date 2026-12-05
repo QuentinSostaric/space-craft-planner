@@ -12,8 +12,7 @@ import {
   Collapse,
   Paper,
   Typography,
-  useTheme,
-} from '../../ui/system';
+  useTheme, motion } from '../../ui/system';
 import type { BoxProps, OmitProps } from '../../ui/system';
 import { ExpandMoreIcon } from '../../ui/icons';
 
@@ -76,8 +75,8 @@ export function Card({ sx, ...rest }: BoxProps) {
   return (
     <Paper
       sx={[{
-        borderRadius: 1.25,
-        transition: 'border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease',
+        borderRadius: 'var(--sc-radius-panel)',
+        transition: motion(['border-color', 'transform', 'box-shadow'], 'state'),
         '&:hover': { borderColor: 'ui.borderAccent' },
         overflow: 'hidden',
       }, sx]}
@@ -258,7 +257,7 @@ export function AccordionSummary({ expandIcon, sx, children, ...rest }: Accordio
       <Box
         sx={{
           display: 'inline-flex',
-          transition: 'transform 180ms ease',
+          transition: motion('transform', 'state'),
           transform: expanded ? 'rotate(180deg)' : 'none',
           color: 'text.secondary',
           flexShrink: 0,

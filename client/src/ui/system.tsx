@@ -49,6 +49,28 @@ export const TEXT_LABEL    = '0.75rem';
 export const TEXT_LABEL_LG = '0.8125rem';
 
 /**
+ * Motion tokens mirrored from ui/workspace.css. Use `motion()` for inline sx
+ * transitions so every surface shares the same durations and easing, and the
+ * global reduced-motion guard can neutralise them in one place.
+ *   response — hover, press, focus (≈120 ms)
+ *   state    — selection, toggles, expanding rows (≈220 ms)
+ *   enter    — panels, progress fills, entrances (≈340 ms)
+ */
+export const MOTION = {
+  response: 'var(--motion-response, 120ms)',
+  state: 'var(--motion-state, 220ms)',
+  enter: 'var(--motion-enter, 340ms)',
+  ease: 'var(--motion-ease, cubic-bezier(.2, .8, .2, 1))',
+} as const;
+
+export type MotionSpeed = 'response' | 'state' | 'enter';
+
+export function motion(properties: string | readonly string[], speed: MotionSpeed = 'response'): string {
+  const list = typeof properties === 'string' ? properties.split(',').map((property) => property.trim()) : properties;
+  return list.map((property) => `${property} ${MOTION[speed]} ${MOTION.ease}`).join(', ');
+}
+
+/**
  * Functional category hues — five real categories, validated (lightness band,
  * chroma floor, CVD ≥8, normal-vision ≥15, contrast ≥3:1) against each mode's
  * surface with the dataviz palette validator:
@@ -713,7 +735,7 @@ export const IconButton = fixedForwardRef<IconButtonProps>(function IconButton(
         alignItems: 'center',
         justifyContent: 'center',
         p: pad,
-        borderRadius: 0.75,
+        borderRadius: 'var(--sc-radius-control)',
         color: 'text.secondary',
         transition: 'background-color 120ms ease, color 120ms ease',
         '&:hover': { backgroundColor: 'ui.surface2', color: 'text.primary' },

@@ -303,7 +303,7 @@ export function AccountSettingsPanel({ model }: { model: AccountController }) {
               >
                 {t(
                   "Download your profile and LIVE/PTU account data in a readable JSON file. This copy is for access to your data; it is not an importable backup.",
-                  "Téléchargez votre profil et les données de votre compte LIVE/PTU dans un fichier JSON lisible. Cette copie permet de consulter vos données ; elle ne peut pas être réimportée.",
+                  "Téléchargez votre profil et les données de votre compte LIVE/PTU dans un fichier JSON lisible. Cette copie permet de consulter vos données ; elle ne peut pas être réimportée.",
                   "Lade dein Profil und deine LIVE/PTU-Kontodaten als lesbare JSON-Datei herunter. Diese Kopie dient dem Datenzugang und kann nicht als Sicherung importiert werden.",
                 )}
               </Typography>
@@ -654,7 +654,7 @@ export function AccountSettingsPanel({ model }: { model: AccountController }) {
               >
                 {t(
                   `LIVE folder: ${resolvedLivePath}`,
-                  `Dossier LIVE : ${resolvedLivePath}`,
+                  `Dossier LIVE : ${resolvedLivePath}`,
                   `LIVE-Ordner: ${resolvedLivePath}`,
                 )}
               </Typography>

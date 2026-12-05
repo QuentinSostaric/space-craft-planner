@@ -1,4 +1,4 @@
-import { Box, Divider, Paper, Stack, Typography, alpha, useTheme } from '../ui/system';
+import { Box, Divider, Paper, Stack, Typography, alpha, useTheme, motion } from '../ui/system';
 import { Card, Link } from './ui/primitives';
 import { AppProgressBar } from './ui/feedback';
 import { AppChip } from './ui/data-display/AppChip';
@@ -688,7 +688,7 @@ const ContractRow = memo(function ContractRow({
         py: 1,
         borderBottom: `1px solid ${theme.palette.ui.border}`,
         '&:hover': { backgroundColor: alpha(theme.palette.primary.main, 0.04) },
-        transition: 'background-color 120ms',
+        transition: motion('background-color'),
       }}
     >
       <Box component="td" sx={{ minWidth: 0 }}>
@@ -804,7 +804,7 @@ const ContractCard = memo(function ContractCard({
         borderColor: 'ui.border',
         bgcolor: 'ui.surface',
         overflow: 'hidden',
-        transition: 'border-color 150ms, box-shadow 150ms, transform 150ms',
+        transition: motion(['border-color', 'box-shadow', 'transform']),
         '&:hover': {
           borderColor: alpha(theme.palette.primary.main, 0.55),
           boxShadow: `0 8px 24px ${alpha(theme.palette.common.black, 0.28)}`,
@@ -852,7 +852,7 @@ const ContractCard = memo(function ContractCard({
                   width: 36,
                   height: 36,
                   objectFit: 'contain',
-                  borderRadius: 0.75,
+                  borderRadius: 'var(--sc-radius-control)',
                   flexShrink: 0,
                   filter: `drop-shadow(0 2px 6px ${alpha(theme.palette.common.black, 0.5)})`,
                 }}
@@ -899,7 +899,7 @@ const ContractCard = memo(function ContractCard({
               alignItems: 'center',
               px: 0.875,
               py: 0.25,
-              borderRadius: 0.75,
+              borderRadius: 'var(--sc-radius-control)',
               bgcolor: isUnlawful ? alpha(theme.palette.warning.main, 0.12) : alpha(theme.palette.primary.main, 0.1),
               color: isUnlawful ? 'warning.main' : 'primary.main',
               fontFamily: FONT_MONO,
@@ -1362,7 +1362,7 @@ function MissionDetail({
                             height: 44,
                             p: 0.75,
                             objectFit: 'contain',
-                            borderRadius: 1.25,
+                            borderRadius: 'var(--sc-radius-panel)',
                             border: (theme) => `1px solid ${theme.palette.divider}`,
                             backgroundColor: (theme) => alpha(theme.palette.common.white, theme.palette.mode === 'dark' ? 0.03 : 0.75),
                             flexShrink: 0,
@@ -1986,7 +1986,7 @@ function MissionCatalog() {
               title={t('Mission not found', 'Mission introuvable', 'Mission nicht gefunden')}
               description={t(
                 `Nothing in this dataset matches “${selectedMissionSlug}”. Showing every contract instead.`,
-                `Rien dans ce dataset ne correspond à « ${selectedMissionSlug} ». Affichage de tous les contrats à la place.`,
+                `Rien dans ce dataset ne correspond à « ${selectedMissionSlug} ». Affichage de tous les contrats à la place.`,
               )}
             />
           )}

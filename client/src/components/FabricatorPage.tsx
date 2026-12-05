@@ -1,15 +1,7 @@
-import { Box, ButtonBase, IconButton, Paper, Skeleton, Typography, alpha, useTheme } from '../ui/system';
+import { Box, ButtonBase, IconButton, Paper, Skeleton, Typography, alpha, useTheme, motion } from '../ui/system';
 import type { Theme } from '../ui/system';
 import { AppProgressBar } from './ui/feedback';
-import {
-  AddIcon,
-  CheckIcon,
-  Inventory2OutlinedIcon,
-  PlaylistAddIcon,
-  RemoveIcon,
-  StarBorderIcon,
-  StarIcon,
-} from '../ui/icons';
+import { AddIcon, CheckIcon, ChevronRightIcon, CloseIcon, Inventory2OutlinedIcon, KeyboardArrowLeftIcon, PlaylistAddIcon, RemoveIcon, StarBorderIcon, StarIcon } from '../ui/icons';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useCraft } from '../store/CraftContext';
 import { loc, useI18n } from '../i18n/I18nContext';
@@ -229,13 +221,13 @@ function KpiTile({
     <Paper
       sx={{
         position: 'relative',
-        borderRadius: '5px',
+        borderRadius: 'var(--sc-radius-panel)',
         backgroundColor: 'ui.surface',
         px: 1.5,
         py: 0.875,
         minWidth: 0,
         overflow: 'hidden',
-        boxShadow: `inset 2px 0 0 0 ${accent}`,
+        // Colour lives in the meter only: five coloured edges side by side read as alerts.
       }}
     >
       <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', mb: 0.625, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -257,7 +249,7 @@ function KpiTile({
       </Typography>
       {meterPct != null ? (
         <Box sx={{ mt: 0.625, height: 3, borderRadius: '2px', backgroundColor: 'ui.surface3', overflow: 'hidden' }}>
-          <Box sx={{ height: '100%', width: `${Math.max(0, Math.min(100, meterPct))}%`, backgroundColor: accent, borderRadius: '2px' }} />
+          <Box sx={{ height: '100%', width: `${Math.max(0, Math.min(100, meterPct))}%`, backgroundColor: accent, borderRadius: '2px', transition: motion('width', 'enter') }} />
         </Box>
       ) : (
         <Typography
@@ -277,7 +269,7 @@ const DISMANTLE_GRID = '18px minmax(0, 1fr) 68px 68px';
 
 const materialHeadSx = {
   fontFamily: FONT_MONO,
-  fontSize: '0.56rem',
+  fontSize: '0.6875rem',
   letterSpacing: '0.06em',
   textTransform: 'uppercase',
   color: 'text.disabled',
@@ -707,8 +699,8 @@ export function FabricatorPage() {
       {selected && (
         <>
           <Box className="fabricator-breadcrumb" sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-            <AppButton variant="ghost" size="sm" onClick={() => navigateToPath('/blueprints')}>
-              ← {t('Blueprints', 'Blueprints', 'Blueprints')}
+            <AppButton variant="ghost" size="sm" startIcon={<KeyboardArrowLeftIcon sx={{ fontSize: 14 }} />} onClick={() => navigateToPath('/blueprints')}>
+              {t('Blueprints', 'Blueprints', 'Blueprints')}
             </AppButton>
             <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.disabled' }}>
               {t('PRODUCTION / ITEM WORKSPACE', 'PRODUCTION / ATELIER OBJET', 'PRODUKTION / OBJEKTARBEITSPLATZ')}
@@ -723,7 +715,7 @@ export function FabricatorPage() {
               flexWrap: 'wrap',
               px: 1.5,
               py: 1.125,
-              borderRadius: '5px',
+              borderRadius: 'var(--sc-radius-panel)',
               backgroundColor: 'ui.surface',
               boxShadow: `inset 3px 0 0 0 ${theme.palette.primary.main}`,
             }}
@@ -761,10 +753,10 @@ export function FabricatorPage() {
                       backgroundColor: 'ui.bgElev',
                       overflow: 'hidden',
                       cursor: 'zoom-in',
-                      transition: 'border-color 140ms ease',
+                      transition: motion('border-color'),
                       // The plate clips, so scaling the image reads as a zoom
                       // into the frame rather than the frame itself growing.
-                      '& img': { transition: 'transform 220ms cubic-bezier(0.22,1,0.36,1)' },
+                      '& img': { transition: motion('transform', 'state') },
                       '&:hover': { borderColor: theme.palette.ui.borderAccent },
                       '&:hover img': { transform: 'scale(1.06)' },
                     }}
@@ -911,7 +903,7 @@ export function FabricatorPage() {
                 }}
                 sx={{
                   minHeight: 34,
-                  transition: 'background-color 150ms ease',
+                  transition: motion('background-color'),
                   ...(planned
                     ? {
                         backgroundColor: 'success.main',
@@ -929,7 +921,8 @@ export function FabricatorPage() {
                   event.preventDefault();
                   navigateToPath('/planner#planner-production');
                 }}>
-                  {t('Open planner', 'Ouvrir le planificateur', 'Planer öffnen')} ↗
+                  {t('Open planner', 'Ouvrir le planificateur', 'Planer öffnen')}
+                  <ChevronRightIcon className="sc-arrow" sx={{ fontSize: 12, ml: 0.5 }} />
                 </AppButton>
               )}
             </Box>
@@ -1002,7 +995,7 @@ export function FabricatorPage() {
                     >
                       {validSlotCount}/{selected.slots.length} {t('valid', 'valides')}
                     </Typography>
-                    <Box sx={{ display: 'inline-flex', border: `1px solid ${theme.palette.ui.borderStrong}`, borderRadius: '6px', overflow: 'hidden' }}>
+                    <Box sx={{ display: 'inline-flex', border: `1px solid ${theme.palette.ui.borderStrong}`, borderRadius: 'var(--sc-radius-panel)', overflow: 'hidden' }}>
                       <ButtonBase onClick={() => fillSlots(500)} title={t('Set every slot to 500', 'Mettre tous les slots à 500', 'Alle Slots auf 500 setzen')} sx={ghostButtonSx}>
                         500
                       </ButtonBase>
@@ -1016,10 +1009,10 @@ export function FabricatorPage() {
                       <ButtonBase
                         onClick={clearAssignments}
                         aria-label={t('Clear all slots', 'Vider tous les slots', 'Alle Slots leeren')}
-                        title={t('Clear', 'Effacer')}
+                        title={t('Clear', 'Effacer', 'Leeren')}
                         sx={{ ...ghostButtonSx, borderLeft: `1px solid ${theme.palette.ui.border}` }}
                       >
-                        ✕
+                        <CloseIcon sx={{ fontSize: 12 }} />
                       </ButtonBase>
                     </Box>
                   </>
@@ -1039,7 +1032,7 @@ export function FabricatorPage() {
                 </Box>
               </BentoPanel>
             ) : (
-              <Skeleton variant="rectangular" height={280} sx={{ borderRadius: '5px', gridColumn: { xs: 'span 12', lg: 'span 7' } }} />
+              <Skeleton variant="rectangular" height={280} sx={{ borderRadius: 'var(--sc-radius-panel)', gridColumn: { xs: 'span 12', lg: 'span 7' } }} />
             )}
 
             {/* Projected result */}
@@ -1058,7 +1051,7 @@ export function FabricatorPage() {
                     sx={{
                       ...ghostButtonSx,
                       border: `1px solid ${inComparison ? theme.palette.ui.borderAccent : theme.palette.ui.borderStrong}`,
-                      borderRadius: '6px',
+                      borderRadius: 'var(--sc-radius-panel)',
                       ...(inComparison ? { color: 'primary.main', backgroundColor: alpha(theme.palette.primary.main, 0.13) } : null),
                     }}
                   >
@@ -1073,7 +1066,7 @@ export function FabricatorPage() {
                     sx={{
                       ...ghostButtonSx,
                       border: `1px solid ${radarOpen ? theme.palette.ui.borderAccent : theme.palette.ui.borderStrong}`,
-                      borderRadius: '6px',
+                      borderRadius: 'var(--sc-radius-panel)',
                       ...(radarOpen ? { color: 'primary.main', backgroundColor: alpha(theme.palette.primary.main, 0.13) } : null),
                     }}
                   >
@@ -1092,7 +1085,7 @@ export function FabricatorPage() {
                         alignItems: 'center',
                         height: 20,
                         px: 1.125,
-                        borderRadius: '6px',
+                        borderRadius: 'var(--sc-radius-panel)',
                         backgroundColor: alpha(grade.color, 0.14),
                         border: `1px solid ${alpha(grade.color, 0.38)}`,
                         color: grade.color,
@@ -1236,11 +1229,11 @@ export function FabricatorPage() {
                                 alignItems: 'center',
                                 height: 13,
                                 px: 0.5,
-                                borderRadius: '3px',
+                                borderRadius: 'var(--sc-radius-control)',
                                 backgroundColor: alpha(theme.palette.domain.green, 0.15),
                                 color: theme.palette.domain.green,
                                 fontFamily: FONT_MONO,
-                                fontSize: '0.54rem',
+                                fontSize: '0.6875rem',
                                 fontWeight: 700,
                               }}
                             >
@@ -1319,11 +1312,11 @@ export function FabricatorPage() {
                         height: 17,
                         px: 0.75,
                         border: `1px solid ${alpha(theme.palette.domain.orange, 0.5)}`,
-                        borderRadius: '4px',
+                        borderRadius: 'var(--sc-radius-control)',
                         backgroundColor: alpha(theme.palette.domain.orange, 0.1),
                         color: theme.palette.domain.orange,
                         fontFamily: FONT_MONO,
-                        fontSize: '0.52rem',
+                        fontSize: '0.6875rem',
                         fontWeight: 800,
                         letterSpacing: '0.08em',
                       }}
@@ -1341,11 +1334,11 @@ export function FabricatorPage() {
                       {dismantleIsDeterministic
                         ? t(
                             `Minimum recipe composition × ${Math.round(dismantleEfficiency * 100)}% base efficiency`,
-                            `Composition minimale de la recette × ${Math.round(dismantleEfficiency * 100)} % d’efficacité de base`,
+                            `Composition minimale de la recette × ${Math.round(dismantleEfficiency * 100)} % d’efficacité de base`,
                           )
                         : t(
                             'This recipe contains a material choice, so it has no single return estimate.',
-                            'Cette recette contient un choix de matériaux : elle n’a donc pas d’estimation unique.',
+                            'Cette recette contient un choix de matériaux : elle n’a donc pas d’estimation unique.',
                           )}
                     </Typography>
                     {dismantleIsDeterministic && (
@@ -1358,14 +1351,14 @@ export function FabricatorPage() {
                     <Typography
                       sx={{
                         fontFamily: FONT_MONO,
-                        fontSize: '0.56rem',
+                        fontSize: '0.6875rem',
                         color: 'text.disabled',
                         mt: 0.375,
                       }}
                     >
                       {t(
                         'The game provides the efficiency and blacklist; material amounts are inferred from the blueprint composition.',
-                        'Le jeu fournit l’efficacité et les matériaux exclus ; les quantités sont déduites de la composition du blueprint.',
+                        'Le jeu fournit l’efficacité et les matériaux exclus ; les quantités sont déduites de la composition du blueprint.',
                       )}
                     </Typography>
                   )}
@@ -1413,7 +1406,7 @@ export function FabricatorPage() {
                         <Typography sx={{ minWidth: 0, fontSize: '0.75rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {entry.name}
                           {entry.blacklisted && (
-                            <Box component="span" sx={{ ml: 0.5, fontSize: '0.58rem', color: 'text.disabled', fontWeight: 500 }}>
+                            <Box component="span" sx={{ ml: 0.5, fontSize: '0.6875rem', color: 'text.disabled', fontWeight: 500 }}>
                               {t('not recoverable', 'non récupérable', 'nicht rückgewinnbar')}
                             </Box>
                           )}
@@ -1446,11 +1439,11 @@ export function FabricatorPage() {
                     : recoversNothing
                     ? t(
                         'Every input of this recipe is blacklisted — dismantling returns nothing.',
-                        'Tous les matériaux de cette recette sont exclus du démontage : il ne rend rien.',
+                        'Tous les matériaux de cette recette sont exclus du démontage : il ne rend rien.',
                       )
                     : t(
                         'Nominal estimate only. The actual crafted instance may contain more allocated material; blacklisted resources always return zero.',
-                        'Estimation nominale uniquement. L’objet fabriqué peut contenir davantage de matière ; les ressources exclues ne rendent jamais rien.',
+                        'Estimation nominale uniquement. L’objet fabriqué peut contenir davantage de matière ; les ressources exclues ne rendent jamais rien.',
                       )}
                 </Typography>
               </BentoPanel>
