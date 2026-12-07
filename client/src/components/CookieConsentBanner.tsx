@@ -53,33 +53,39 @@ export function CookieConsentBanner() {
     <Box
       role="region"
       aria-label={t('Cookie notice', 'Avis sur les cookies', 'Cookie-Hinweis')}
+      className="cookie-consent-card"
       sx={{
+        // A floating card instead of a full-width bar: it no longer covers the
+        // workbench footer and reads as a one-time question, not an error.
         position: 'fixed',
-        bottom: { xs: 'calc(64px + env(safe-area-inset-bottom, 0px))', md: 0 },
-        left: 0,
-        right: 0,
+        bottom: { xs: 'calc(72px + env(safe-area-inset-bottom, 0px))', md: 16 },
+        left: { xs: 8, md: 'auto' },
+        right: { xs: 8, md: 16 },
+        width: { md: 440 },
         zIndex: 1500,
         bgcolor: 'background.paper',
-        borderTop: '1px solid',
+        border: '1px solid',
         borderColor: 'divider',
-        px: { xs: 2, sm: 3 },
-        py: 1.25,
+        borderRadius: 'var(--sc-radius-overlay)',
+        boxShadow: '0 12px 32px rgba(0, 0, 0, 0.28)',
+        px: 2,
+        py: 1.5,
         display: 'flex',
         alignItems: 'center',
-        gap: 2,
+        gap: 1.25,
         flexWrap: 'wrap',
       }}
     >
-      <Typography variant="body2" sx={{ flex: 1, minWidth: 220, color: 'text.secondary' }}>
+      <Typography variant="body2" sx={{ flex: '1 1 100%', color: 'text.secondary' }}>
         {isDesktop
           ? t(
               'This app uses essential local storage for your session and preferences. Optional usage analytics help improve the app; they never record sessions or advertising data.',
-              "Cette application utilise un stockage local essentiel pour votre session et vos préférences. Des statistiques d'usage optionnelles aident à améliorer l'app ; elles n'enregistrent ni sessions ni données publicitaires.",
+              'Cette application utilise un stockage local essentiel pour votre session et vos préférences. Des statistiques d’usage facultatives aident à améliorer l’app ; elles n’enregistrent ni sessions ni données publicitaires.',
               'Diese App verwendet wesentlichen lokalen Speicher für Sitzung und Einstellungen. Optionale Nutzungsanalysen helfen bei der Verbesserung; Sitzungen oder Werbedaten werden nicht aufgezeichnet.',
             )
           : t(
               'This site uses essential cookies for authentication and preferences. Optional usage analytics help improve the app; they never record sessions or advertising data.',
-              "Ce site utilise des cookies essentiels pour l'authentification et les préférences. Des statistiques d'usage optionnelles aident à améliorer l'app ; elles n'enregistrent ni sessions ni données publicitaires.",
+              'Ce site utilise des cookies essentiels pour l’authentification et les préférences. Des statistiques d’usage facultatives aident à améliorer l’app ; elles n’enregistrent ni sessions ni données publicitaires.',
               'Diese Website verwendet wesentliche Cookies für Authentifizierung und Einstellungen. Optionale Nutzungsanalysen helfen bei der Verbesserung; Sitzungen oder Werbedaten werden nicht aufgezeichnet.',
             )}
       </Typography>
@@ -90,7 +96,7 @@ export function CookieConsentBanner() {
           event.preventDefault();
           navigateToPath('/privacy');
         }}
-        sx={{ color: 'brand.blue', minHeight: 44, display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap' }}
+        sx={{ color: 'brand.blue', minHeight: 44, display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap', mr: 'auto' }}
       >
         {t('Privacy details', 'Détails de confidentialité', 'Datenschutzdetails')}
       </Box>
@@ -108,7 +114,7 @@ export function CookieConsentBanner() {
         onClick={() => handleChoice('granted')}
         sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
       >
-        {t('Allow analytics', "Autoriser l'analyse", 'Analytik erlauben')}
+        {t('Allow analytics', 'Autoriser les statistiques', 'Analytik erlauben')}
       </AppButton>
     </Box>
   );

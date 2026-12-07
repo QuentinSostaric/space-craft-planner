@@ -1,6 +1,6 @@
-import { Box, IconButton, Typography, useTheme } from '../../ui/system';
+import { Box, IconButton, Typography, useTheme, motion } from '../../ui/system';
 import { Card, CardContent } from '../ui/primitives';
-import { DragIndicatorIcon } from '../../ui/icons';
+import { AddIcon, DeleteOutlineIcon, DragIndicatorIcon, EditOutlinedIcon, RemoveIcon } from '../../ui/icons';
 import { memo, useCallback, useMemo, type DragEventHandler, type SyntheticEvent } from 'react';
 import { useCraft } from '../../store/CraftContext';
 import { useI18n } from '../../i18n/I18nContext';
@@ -63,7 +63,7 @@ export const GoalCard = memo(function GoalCard({
         cursor: isDragging ? 'grabbing' : 'pointer',
         borderColor: isActive ? theme.palette.primary.main : theme.palette.ui.border,
         backgroundColor: isActive ? theme.palette.ui.surface2 : theme.palette.ui.surface1,
-        transition: 'all 150ms ease',
+        transition: motion(['border-color', 'background-color', 'transform', 'opacity', 'box-shadow']),
         transform: isDragging ? 'scale(0.985)' : 'none',
         opacity: isDragging ? 0.7 : 1,
         boxShadow: isDropTarget ? `0 0 0 1px ${theme.palette.primary.main}` : undefined,
@@ -75,7 +75,7 @@ export const GoalCard = memo(function GoalCard({
       <Box
         component="a"
         href={href}
-        aria-label={`${t('Goal', 'Objectif')}: ${goal.blueprintName}`}
+        aria-label={t(`Craft: ${goal.blueprintName}`, `Fabrication : ${goal.blueprintName}`, `Fertigung: ${goal.blueprintName}`)}
         onClick={(event) => {
           if (!shouldHandleInternalLinkClick(event)) return;
           event.preventDefault();
@@ -100,7 +100,7 @@ export const GoalCard = memo(function GoalCard({
               {...dragHandleProps}
               onClick={handleStopPropagation}
               onMouseDown={handleStopPropagation}
-              title={t('Drag to reorder', 'Glisser pour réordonner')}
+              title={t('Drag to reorder', 'Glisser pour réordonner', 'Zum Sortieren ziehen')}
               sx={{
                 position: 'relative',
                 zIndex: 2,
@@ -121,39 +121,39 @@ export const GoalCard = memo(function GoalCard({
               {goal.blueprintName}
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: FONT_MONO, fontSize: TEXT_LABEL }}>
-              {t('Build index', 'Indice de build')}: <strong>{goal.qualityScore}</strong>/1000
+              {t('Quality index:', 'Indice de qualité :', 'Qualitätsindex:')} <strong>{goal.qualityScore}</strong>/1000
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', gap: 0.25, position: 'relative', zIndex: 2 }}>
             <IconButton
               size="small"
               onClick={(event) => { handleStopPropagation(event); onEdit(); }}
-              aria-label={`${t('Edit', 'Modifier')} ${goal.blueprintName}`}
-              sx={{ minWidth: 44, minHeight: 44, fontSize: '.75rem' }}
+              aria-label={`${t('Edit', 'Modifier', 'Bearbeiten')} ${goal.blueprintName}`}
+              sx={{ minWidth: 44, minHeight: 44 }}
             >
-              ✎
+              <EditOutlinedIcon sx={{ fontSize: 15 }} />
             </IconButton>
             <IconButton
               size="small"
               onClick={(event) => { handleStopPropagation(event); onRemove(); }}
-              aria-label={`${t('Remove', 'Supprimer')} ${goal.blueprintName}`}
-              sx={{ minWidth: 44, minHeight: 44, fontSize: TEXT_LABEL, color: 'error.main' }}
+              aria-label={`${t('Remove', 'Retirer', 'Entfernen')} ${goal.blueprintName}`}
+              sx={{ minWidth: 44, minHeight: 44, color: 'text.secondary', '&:hover': { color: 'error.main' } }}
             >
-              ✕
+              <DeleteOutlineIcon sx={{ fontSize: 15 }} />
             </IconButton>
           </Box>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.5 }}>
           <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', fontSize: TEXT_LABEL }}>
-            {t('Qty', 'Qté')}
+            {t('Qty', 'Qté', 'Menge')}
           </Typography>
           <IconButton
             size="small"
             onClick={(event) => { handleStopPropagation(event); onQtyChange(Math.max(1, goal.quantity - 1)); }}
-            aria-label={t('Decrease', 'Réduire')}
-            sx={{ width: 44, height: 44, fontSize: TEXT_LABEL, position: 'relative', zIndex: 2 }}
+            aria-label={t('Decrease', 'Réduire', 'Verringern')}
+            sx={{ width: 44, height: 44, position: 'relative', zIndex: 2 }}
           >
-            −
+            <RemoveIcon sx={{ fontSize: 12 }} />
           </IconButton>
           <Box onClick={handleStopPropagation} onFocus={handleStopPropagation} sx={{ position: 'relative', zIndex: 2 }}>
             <PlannerNumberInput
@@ -165,17 +165,17 @@ export const GoalCard = memo(function GoalCard({
               min={1}
               max={99}
               step={1}
-              ariaLabel={t('Goal quantity', 'Quantité de l’objectif')}
+              ariaLabel={t('Craft quantity', 'Quantité à fabriquer', 'Fertigungsmenge')}
               sx={{ width: 64, textAlign: 'center', fontSize: '.75rem' }}
             />
           </Box>
           <IconButton
             size="small"
             onClick={(event) => { handleStopPropagation(event); onQtyChange(Math.min(99, goal.quantity + 1)); }}
-            aria-label={t('Increase', 'Augmenter')}
-            sx={{ width: 44, height: 44, fontSize: TEXT_LABEL, position: 'relative', zIndex: 2 }}
+            aria-label={t('Increase', 'Augmenter', 'Erhöhen')}
+            sx={{ width: 44, height: 44, position: 'relative', zIndex: 2 }}
           >
-            +
+            <AddIcon sx={{ fontSize: 12 }} />
           </IconButton>
         </Box>
       </CardContent>

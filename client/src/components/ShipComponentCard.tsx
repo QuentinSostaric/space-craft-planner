@@ -1,4 +1,4 @@
-import { Box, Typography, alpha, useTheme } from '../ui/system';
+import { Box, Typography, alpha, useTheme, motion } from '../ui/system';
 import { Card, CardMedia } from './ui/primitives';
 import { AppChip } from './ui/data-display/AppChip';
 import { memo, useMemo, useState } from 'react';
@@ -100,7 +100,7 @@ export const ShipComponentCard = memo(function ShipComponentCard({
         flexDirection: 'column',
         borderColor: 'divider',
         backgroundColor: 'background.paper',
-        transition: 'all 200ms ease',
+        transition: motion(['border-color', 'transform', 'box-shadow'], 'state'),
         '&:hover': {
           borderColor: 'primary.main',
           transform: 'translateY(-4px)',
@@ -151,7 +151,7 @@ export const ShipComponentCard = memo(function ShipComponentCard({
                       : 'drop-shadow(0 8px 16px rgba(0,0,0,0.1))'
                     : 'none',
                 p: thumbMode === 'logo' ? 2 : 0,
-                transition: 'transform 300ms ease',
+                transition: motion('transform', 'enter'),
               }}
             />
           ) : (
@@ -300,8 +300,8 @@ export const ShipComponentCard = memo(function ShipComponentCard({
             <Typography variant="caption" sx={{ color: 'text.disabled' }}>
               {t(
                 'Blueprint data pending for this component family.',
-                'Donnees blueprint en attente pour cette famille de composants.',
-                'Blueprint-Daten fur diese Komponentenfamilie folgen spater.',
+                'Données blueprint en attente pour cette famille de composants.',
+                'Blueprint-Daten für diese Komponentenfamilie folgen später.',
               )}
             </Typography>
           )}

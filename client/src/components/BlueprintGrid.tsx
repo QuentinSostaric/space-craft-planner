@@ -1,4 +1,4 @@
-import { Box, Typography, alpha, useTheme } from '../ui/system';
+import { Box, Typography, alpha, useTheme, motion } from '../ui/system';
 import { Avatar, Card, CardActionArea, CardMedia } from './ui/primitives';
 import { AppButton } from './ui/controls';
 import { AppTooltip } from './ui/overlays';
@@ -68,18 +68,18 @@ const CAT_LABEL: Record<ItemCategory, ReturnType<typeof ls>> = {
   'fps-magazine': ls('Magazine', 'Chargeur', 'Magazin'),
   'fps-armor': ls('Armor', 'Armure', 'Rüstung'),
   'fps-helmet': ls('Helmet', 'Casque', 'Helm'),
-  'fps-undersuit': ls('Undersuit', 'Combi', 'Unteranzug'),
-  'fps-backpack': ls('Backpack', 'Sac', 'Rucksack'),
-  powerplant: ls('Power', 'Centrale', 'Kraftwerk'),
-  cooler: ls('Cooler', 'Refroid.', 'Kühler'),
+  'fps-undersuit': ls('Undersuit', 'Combinaison', 'Unteranzug'),
+  'fps-backpack': ls('Backpack', 'Sac à dos', 'Rucksack'),
+  powerplant: ls('Power plant', 'Centrale', 'Kraftwerk'),
+  cooler: ls('Cooler', 'Refroidisseur', 'Kühler'),
   'shield-generator': ls('Shield', 'Bouclier', 'Schild'),
   'quantum-drive': ls('Quantum', 'Quantique', 'Quantum'),
   radar: ls('Radar', 'Radar', 'Radar'),
-  'fuel-nozzle': ls('Fuel nozzle', 'Bec carburant', 'Betankungsduse'),
-  'ship-weapon': ls('Ship gun', 'Arme v.', 'Schiffswaffe'),
-  'mining-laser': ls('Mining', 'Minage', 'Bergbau'),
-  'salvage-head': ls('Salvage', 'Salvage', 'Bergung'),
-  'tractor-beam': ls('Tractor', 'Tracteur', 'Traktor'),
+  'fuel-nozzle': ls('Fuel nozzle', 'Bec de carburant', 'Tankdüse'),
+  'ship-weapon': ls('Ship gun', 'Arme de vaisseau', 'Schiffswaffe'),
+  'mining-laser': ls('Mining laser', 'Laser de minage', 'Bergbaulaser'),
+  'salvage-head': ls('Salvage head', 'Tête de récupération', 'Bergungskopf'),
+  'tractor-beam': ls('Tractor beam', 'Rayon tracteur', 'Traktorstrahl'),
 };
 
 /** Resolves the thumbnail URL and mode from the blueprint media fallback chain. */
@@ -255,7 +255,7 @@ function QuickActionBtn({
         fontFamily: 'inherit',
         flex: 1,
         minHeight: 32,
-        transition: 'all 120ms ease',
+        transition: motion(['border-color', 'background-color', 'color']),
         '&:hover': {
           bgcolor: active ? alpha(resolvedColor, 0.18) : alpha(theme.palette.text.primary, 0.04),
           color: active ? resolvedColor : 'text.primary',
@@ -346,9 +346,9 @@ export const BlueprintCard = memo(function BlueprintCard({
         containIntrinsicSize: 'auto 340px',
         borderColor: isActive ? 'primary.main' : (isInInventory ? alpha(theme.palette.primary.main, 0.42) : 'ui.border'),
         backgroundColor: 'ui.surface',
-        transition: 'border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease',
+        transition: motion(['border-color', 'transform', 'box-shadow'], 'state'),
         overflow: 'hidden',
-        borderRadius: '5px',
+        borderRadius: 'var(--sc-radius-panel)',
         '&:hover': {
           borderColor: 'brand.accentBorder',
           transform: 'none',
@@ -369,7 +369,7 @@ export const BlueprintCard = memo(function BlueprintCard({
         aria-label={t(
           `${blueprint.rarity ? blueprint.rarity + ' ' : ''}Blueprint ${blueprint.name} by ${blueprint.manufacturer}`,
           `Blueprint ${blueprint.rarity ? blueprint.rarity + ' ' : ''}${blueprint.name} par ${blueprint.manufacturer}`,
-          `${blueprint.rarity ? blueprint.rarity + ' ' : ''}Bauplan ${blueprint.name} von ${blueprint.manufacturer}`,
+          `${blueprint.rarity ? blueprint.rarity + ' ' : ''}Blueprint ${blueprint.name} von ${blueprint.manufacturer}`,
         )}
         sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}
       >
@@ -422,7 +422,7 @@ export const BlueprintCard = memo(function BlueprintCard({
                   objectFit: 'contain',
                   filter: thumbMode === 'item' ? (theme.palette.mode === 'dark' ? 'drop-shadow(0 8px 16px rgba(0,0,0,0.6))' : 'drop-shadow(0 8px 16px rgba(0,0,0,0.1))') : 'none',
                   p: thumbMode === 'logo' ? 2 : 0,
-                  transition: 'transform 300ms ease',
+                  transition: motion('transform', 'state'),
                   '.blueprint-card-link:hover &': {
                     transform: 'scale(1.05)',
                   },
@@ -481,7 +481,7 @@ export const BlueprintCard = memo(function BlueprintCard({
                 component="span"
                 sx={{ fontFamily: FONT_MONO, fontSize: TEXT_LABEL, lineHeight: 1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
               >
-                {formatCraftTime(blueprint.craftTimeSecs)} · {blueprint.slotCount ?? blueprint.slots.length} {t('slots', 'slots')}
+                {formatCraftTime(blueprint.craftTimeSecs)} · {blueprint.slotCount ?? blueprint.slots.length} {(blueprint.slotCount ?? blueprint.slots.length) === 1 ? t('slot', 'slot', 'Slot') : t('slots', 'slots', 'Slots')}
               </Typography>
             </Box>
             {isObtainable && (
@@ -524,12 +524,12 @@ export const BlueprintCard = memo(function BlueprintCard({
           py: 1.125,
           borderTop: `1px solid ${theme.palette.divider}`,
           backgroundColor: alpha(theme.palette.background.default, 0.08),
-          // On pointer devices the quick actions only appear on hover/focus to keep
-          // the resting grid quiet; space stays reserved so the layout never shifts.
-          // Touch devices (no hover) always show them.
+          // On pointer devices the quick actions rest at 60 % so they stay
+          // discoverable, and reach full strength on hover/focus. Touch devices
+          // (no hover) always show them at full strength.
           '@media (hover: hover) and (pointer: fine)': {
-            opacity: actionsAlwaysVisible ? 1 : 0,
-            transition: 'opacity 160ms ease',
+            opacity: actionsAlwaysVisible ? 1 : 0.6,
+            transition: motion('opacity'),
             '.blueprint-card:hover &, .blueprint-card:focus-within &': { opacity: 1 },
           },
         }}
@@ -551,7 +551,7 @@ export const BlueprintCard = memo(function BlueprintCard({
         )}
         <QuickActionBtn
           onClick={() => onAddToPlanner ? onAddToPlanner(blueprint.id) : onSelect(blueprint)}
-          label={onAddToPlanner ? t('Planner', 'Planner', 'Planner') : t('Simulate', 'Simuler', 'Simulieren')}
+          label={onAddToPlanner ? t('Planner', 'Planificateur', 'Planer') : t('Simulate', 'Simuler', 'Simulieren')}
           icon={onAddToPlanner ? <PlaylistAddIcon /> : <GameIcon name="calculator" size={14} shimmer={false} />}
         />
         {organizationShareAction && (
@@ -1014,7 +1014,7 @@ export function BlueprintGrid() {
 
   const emptyMessage = librarySegment === 'inventory'
     ? (inventoryIds.length === 0
-      ? t('No blueprints in inventory.', 'Aucun blueprint dans l\'inventaire.')
+      ? t('No blueprints in inventory.', 'Aucun blueprint dans l’inventaire.', 'Keine Blueprints im Inventar.')
       : t('No blueprints match your filters.', 'Aucun blueprint ne correspond aux filtres.'))
     : librarySegment === 'favorites'
       ? t('No favorites yet. Star a blueprint to save it here.', 'Aucun favori pour le moment.')
@@ -1027,7 +1027,7 @@ export function BlueprintGrid() {
   const emptyDescription = normalizedSearchQuery
     ? t(
       `No results match “${normalizedSearchQuery}”.`,
-      `Aucun résultat ne correspond à « ${normalizedSearchQuery} ».`,
+      `Aucun résultat ne correspond à « ${normalizedSearchQuery} ».`,
     )
     : undefined;
 
@@ -1045,7 +1045,7 @@ export function BlueprintGrid() {
         eyebrow={t('01 / Production library', '01 / Bibliothèque de production', '01 / Produktionsbibliothek')}
         description={t(
           'Browse craftable items, simulate quality builds and plan your material runs.',
-          'Parcourez les objets craftables, simulez des builds qualite et planifiez vos collectes de materiaux.',
+          'Parcourez les objets fabricables, simulez la qualité de vos builds et planifiez la collecte des matériaux.',
         )}
       />
 
@@ -1070,7 +1070,7 @@ export function BlueprintGrid() {
           <SurfaceState
             title={emptyMessage}
             description={emptyDescription}
-            actionLabel={normalizedSearchQuery ? t('Clear search', 'Effacer la recherche') : undefined}
+            actionLabel={normalizedSearchQuery ? t('Clear search', 'Effacer la recherche', 'Suche leeren') : undefined}
             onAction={normalizedSearchQuery ? () => setSearchQuery('') : undefined}
           />
         ) : (
@@ -1127,7 +1127,7 @@ export function BlueprintGrid() {
                   <Typography variant="body2" sx={{ mb: 1.5, color: 'text.secondary' }}>
                     {t(
                       'Prepared card profiles for future blueprint support. These entries are currently informational.',
-                      'Cartes preparees pour les futurs blueprints. Ces entrees sont actuellement informatives.',
+                      'Cartes préparées pour les futurs blueprints. Ces entrées sont pour l’instant informatives.',
                     )}
                   </Typography>
                   <Box
@@ -1190,7 +1190,7 @@ export function BlueprintGrid() {
                       )
                     : t(
                         'Install the desktop app to sync blueprints directly from your Star Citizen logs.',
-                        'Installez l\'application de bureau pour synchroniser depuis vos logs Star Citizen.',
+                        'Installez l’application de bureau pour synchroniser depuis vos logs Star Citizen.',
                       )}
               </Typography>
               {isDesktop && Boolean(user) ? (
@@ -1213,7 +1213,7 @@ export function BlueprintGrid() {
                   startIcon={<DownloadOutlinedIcon sx={{ fontSize: 14 }} />}
                   sx={{ fontWeight: 700 }}
                 >
-                  {t('Download desktop app', 'Télécharger l\'app bureau')}
+                  {t('Download desktop app', 'Télécharger l’app bureau', 'Desktop-App herunterladen')}
                 </AppButton>
               )}
             </Box>

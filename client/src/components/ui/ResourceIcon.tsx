@@ -1,4 +1,4 @@
-import { styled, keyframes, Box } from '../../ui/system';
+import { styled, keyframes, Box, motion } from '../../ui/system';
 
 /**
  * Displays a resource icon (ore, metal…) using the same
@@ -70,7 +70,7 @@ const IconBase = styled('span', {
     filter: `hue-rotate(${hue}deg)`,
     flexShrink: 0,
     opacity: dimmed ? 0.4 : 1,
-    transition: 'opacity 0.2s',
+    transition: motion('opacity', 'state'),
 
     ...(shimmer && {
       background: `linear-gradient(90deg,

@@ -93,7 +93,7 @@ test('Fabricator opens a blueprint workspace and preserves craft navigation', as
       return children.map((child) => getComputedStyle(child).gridRowStart);
     });
   if ((page.viewportSize()?.width ?? 0) < 900) expect(slotPositions).toContain('2');
-  await page.getByRole('button', { name: '← Blueprints', exact: true }).click();
+  await page.locator('.fabricator-breadcrumb').getByRole('button', { name: 'Blueprints', exact: true }).click();
   await expect(page).toHaveURL(/\/blueprints$/);
   await expect(page.getByRole('heading', { name: 'Blueprints', exact: true })).toBeVisible();
   await page.goBack();
@@ -235,6 +235,9 @@ test('populated reputation routes show complete rank cards and usable mission li
   await firstList.getByRole('link', { name: /Mining assignment 1.8/ }).focus();
   await expect(firstList.getByRole('link', { name: /Mining assignment 1.8/ })).toBeInViewport();
   const pageScroll = page.locator('#main-content');
+  // Start from the bottom of the page so a wheel-up over the rank rail has
+  // somewhere to go, whatever the height of the panels above.
+  await pageScroll.evaluate(element => { element.scrollTop = element.scrollHeight; });
   await panel.getByText('Rank 1', { exact: true }).hover();
   const beforeRailWheel = await pageScroll.evaluate(element => element.scrollTop);
   await page.mouse.wheel(0, -140);
@@ -268,7 +271,7 @@ test('Fabricator starts at quality 500 and restores the last blueprint without o
   await expect(quality).toHaveValue('720');
   expect(await page.evaluate(() => localStorage.getItem('sc-craft-fabricator-blueprint:live'))).toBe('vendetta');
   await page.goto('/account');
-  await page.getByRole('link', { name: 'Fabricator', exact: true }).click();
+  await page.getByRole('link', { name: 'Workbench', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Vendetta HMG', exact: true })).toBeVisible();
   await expect(quality).toHaveValue('500');
   await page.reload();

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useI18n } from '../../i18n/I18nContext';
 import { FONT_MONO } from '../../theme';
-import { Inventory2OutlinedIcon } from '../../ui/icons';
+import { ChevronRightIcon, Inventory2OutlinedIcon } from '../../ui/icons';
 import { Box, Paper, Typography } from '../../ui/system';
 import { formatQualityLabel, formatResourceQuantity } from '../../utils/crafting';
 import { navigateToPath, resourcePathFromSlug } from '../../utils/slug';
@@ -77,7 +77,7 @@ export function AccountResourceCard({
         <Typography variant="body2" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
           {entry.isShared
             ? `${t('Shared with', 'Partagé avec', 'Geteilt mit')} ${entry.sharedOrganizationIds.join(', ')}`
-            : t('Only visible to you.', 'Visible uniquement par toi.', 'Nur für dich sichtbar.')}
+            : t('Only visible to you.', 'Visible uniquement par vous.', 'Nur für dich sichtbar.')}
         </Typography>
         {formatAbsoluteDate(lot.updatedAt) && (
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -96,7 +96,8 @@ export function AccountResourceCard({
             }}
             sx={{ alignSelf: 'flex-start', mt: 'auto' }}
           >
-            {t('Resource details', 'Détails de la ressource', 'Ressourcendetails')} →
+            {t('Resource details', 'Détails de la ressource', 'Ressourcendetails')}
+            <ChevronRightIcon className="sc-arrow" aria-hidden="true" sx={{ fontSize: 12, ml: 0.5 }} />
           </AppButton>
         )}
       </Box>

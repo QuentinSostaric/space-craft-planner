@@ -22,7 +22,7 @@ test('the initial library keeps obtainable blueprints and orders exact introduct
   const list=page.getByRole('list',{name:'Blueprint list',exact:true});
   await expect(list.getByRole('link')).toHaveCount(4);
   if ((page.viewportSize()?.width ?? 0) >= 900) {
-    await expect(page.getByRole('region',{name:'Blueprint filters'}).getByText('Newest first',{exact:true}).filter({visible:true})).toBeVisible();
+    await expect(page.getByRole('region',{name:'Blueprint library'}).getByText('Newest first',{exact:true}).filter({visible:true})).toBeVisible();
   }
   const hrefs=await list.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
   await expect(list.getByRole('link',{name:/Hidden newer/})).toHaveCount(0);

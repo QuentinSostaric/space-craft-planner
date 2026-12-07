@@ -111,7 +111,7 @@ export function MarketplacePublications({
             <Typography variant="body2" sx={{ color: "text.secondary", mt: 1 }}>
               {t(
                 "Select items below, then publish. Changes go live only when you publish.",
-                "Sélectionne tes offres ci-dessous, puis publie-les. Les modifications deviennent visibles uniquement après publication.",
+                "Sélectionnez vos offres ci-dessous, puis publiez-les. Les modifications ne deviennent visibles qu’après publication.",
                 "Wähle unten Angebote aus und veröffentliche sie. Änderungen werden erst danach sichtbar.",
               )}
             </Typography>
@@ -128,7 +128,7 @@ export function MarketplacePublications({
         <Typography variant="body2" sx={{ mt: 1.5, color: "text.secondary" }}>
           {t(
             "Publishing shares your public RSI identity and the selected offers with verified members. Organization shares remain separate. You can withdraw at any time.",
-            "Publier rend ton identité RSI publique et les offres choisies visibles aux membres vérifiés. Les partages avec tes organisations restent séparés. Tu peux retirer tes annonces à tout moment.",
+            "Publier rend votre identité RSI publique et les offres choisies visibles par les membres vérifiés. Les partages avec vos organisations restent séparés. Vous pouvez retirer vos annonces à tout moment.",
             "Die Veröffentlichung zeigt verifizierten Mitgliedern deine öffentliche RSI-Identität und gewählten Angebote. Organisationsfreigaben bleiben getrennt. Du kannst jederzeit zurückziehen.",
           )}
         </Typography>
@@ -316,7 +316,7 @@ export function MarketplacePublications({
         <AppAlert severity="warning">
           {t(
             "Select at most 400 offers per environment, combining blueprints and resource lots.",
-            "Sélectionne au maximum 400 offres par environnement, blueprints et lots confondus.",
+            "Sélectionnez au maximum 400 offres par environnement, blueprints et lots confondus.",
             "Wähle höchstens 400 Angebote pro Umgebung, Blueprints und Ressourcenlose zusammen.",
           )}
         </AppAlert>
@@ -398,12 +398,12 @@ export function MarketplacePublications({
             type === "resources"
               ? t(
                   "Add resource lots in your Account inventory, with quantity and quality, then select them here.",
-                  "Ajoute des lots dans l’inventaire de ton compte, avec leur quantité et leur qualité, puis sélectionne-les ici.",
+                  "Ajoutez des lots dans l’inventaire de votre compte, avec leur quantité et leur qualité, puis sélectionnez-les ici.",
                   "Füge Ressourcenlose mit Menge und Qualität im Kontoinventar hinzu und wähle sie hier aus.",
                 )
               : t(
                   "Add blueprints in Account or change your search.",
-                  "Ajoute des blueprints dans Account ou modifie ta recherche.",
+                  "Ajoutez des blueprints dans Compte ou modifiez votre recherche.",
                   "Füge Blueprints im Konto hinzu oder ändere die Suche.",
                 )
           }

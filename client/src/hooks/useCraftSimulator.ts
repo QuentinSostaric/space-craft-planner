@@ -162,8 +162,22 @@ export function calcQualityScore(
   }
 
   if (filled === 0) return 0;
+  // Average the assigned slots, then apply the unfilled-slot penalty once.
+  // Dividing by every slot and multiplying by the fill ratio penalised a
+  // partly configured build twice (one empty slot of two gave 250, not 500).
   const fillRatio = filled / blueprint.slots.length;
-  return Math.round((total / blueprint.slots.length) * fillRatio);
+  return Math.round((total / filled) * fillRatio);
+}
+
+/** Number of slots whose quality is set and meets the slot minimum. */
+export function countAssignedSlots(
+  blueprint: Blueprint,
+  assignments: Record<string, number | undefined>,
+): number {
+  return blueprint.slots.filter((slot) => {
+    const value = assignments[slot.id];
+    return value !== undefined && (slot.minQuality == null || value >= slot.minQuality);
+  }).length;
 }
 
 export function useCraftSimulator(

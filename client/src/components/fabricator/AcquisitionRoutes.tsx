@@ -1,10 +1,10 @@
-import { Box, ButtonBase, Paper, Typography, alpha, useTheme } from '../../ui/system';
+import { Box, ButtonBase, Paper, Typography, alpha, useTheme, motion } from '../../ui/system';
 import { CheckCircleIcon, ChevronRightIcon, PlaceOutlinedIcon, RadioButtonUncheckedIcon } from '../../ui/icons';
 import { useMemo, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { missionPathFromSlug, missionSlugFromContract, navigateToPath, toSlug } from '../../utils/slug';
 import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
-import { useI18n } from '../../i18n/I18nContext';
+import { loc, useI18n } from '../../i18n/I18nContext';
 import { FONT_DISPLAY, FONT_MONO } from '../../theme';
 import { formatProbabilityPercent } from '../../utils/crafting';
 import type {
@@ -113,7 +113,7 @@ function missionSecondaryLine(
   if (explicitReward !== null && explicitReward > 0) {
     parts.push(formatUec(explicitReward));
   } else if (contract.difficulty) {
-    const label = lang === 'fr' ? contract.difficulty.label.fr : contract.difficulty.label.en;
+    const label = loc(contract.difficulty.label, lang);
     parts.push(`${t('Difficulty', 'Difficulté')}: ${label}`);
   }
 
@@ -224,7 +224,7 @@ function ActivityIcon({ activity }: { activity: Activity }) {
         flexShrink: 0,
         width: 18,
         height: 18,
-        borderRadius: '5px',
+        borderRadius: 'var(--sc-radius-panel)',
         backgroundColor: alpha(color, 0.14),
         display: 'inline-flex',
         alignItems: 'center',
@@ -252,7 +252,7 @@ function RewardPool({ contract }: { contract: MissionContract }) {
       <Typography
         sx={{
           fontFamily: FONT_MONO,
-          fontSize: '0.54rem',
+          fontSize: '0.6875rem',
           fontWeight: 700,
           letterSpacing: '0.07em',
           textTransform: 'uppercase',
@@ -261,7 +261,7 @@ function RewardPool({ contract }: { contract: MissionContract }) {
           pb: 0.625,
         }}
       >
-        {t('Reward pool', 'Pool de récompense')} · {sorted.length}
+        {t('Reward pool', 'Récompenses possibles', 'Mögliche Belohnungen')} · {sorted.length}
       </Typography>
       {sorted.map((blueprint, index) => {
         // The Fabricator resolves /item/<slug> by name, and carries the id in
@@ -279,12 +279,12 @@ function RewardPool({ contract }: { contract: MissionContract }) {
             gap: 0.875,
             px: 0.75,
             py: 0.5,
-            borderRadius: '5px',
+            borderRadius: 'var(--sc-radius-panel)',
             borderTop: index === 0 ? 'none' : `1px solid ${theme.palette.ui.border}`,
             color: 'inherit',
             textDecoration: 'none',
             cursor: 'pointer',
-            transition: 'background-color 140ms ease',
+            transition: motion('background-color'),
             '&:hover': { backgroundColor: alpha(theme.palette.primary.main, 0.1) },
             '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: '-2px' },
           }}
@@ -294,13 +294,13 @@ function RewardPool({ contract }: { contract: MissionContract }) {
               {blueprint.name}
             </Typography>
             {blueprint.manufacturer && (
-              <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.56rem', color: 'text.disabled', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.disabled', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {blueprint.manufacturer}
               </Typography>
             )}
           </Box>
           {blueprint.chance != null && (
-            <Typography sx={{ flexShrink: 0, fontFamily: FONT_MONO, fontSize: '0.62rem', fontWeight: 700, color: green }}>
+            <Typography sx={{ flexShrink: 0, fontFamily: FONT_MONO, fontSize: '0.6875rem', fontWeight: 700, color: green }}>
               {formatProbabilityPercent(blueprint.chance)}
             </Typography>
           )}
@@ -338,7 +338,7 @@ function GrindRow({ contract }: { contract: MissionContract }) {
         borderRadius: '7px',
         border: '1px solid transparent',
         overflow: 'hidden',
-        transition: 'border-color 140ms ease, transform 140ms cubic-bezier(0.22,1,0.36,1)',
+        transition: motion(['border-color', 'transform']),
         '&:hover': {
           borderColor: theme.palette.ui.borderAccent,
           transform: 'translateX(2px)',
@@ -362,7 +362,7 @@ function GrindRow({ contract }: { contract: MissionContract }) {
           color: 'inherit',
           textDecoration: 'none',
           cursor: 'pointer',
-          transition: 'background-color 140ms ease',
+          transition: motion('background-color'),
           '&:hover': { backgroundColor: alpha(theme.palette.primary.main, 0.08) },
           '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: '-2px' },
         }}
@@ -386,7 +386,7 @@ function GrindRow({ contract }: { contract: MissionContract }) {
         <Typography
           sx={{
             fontFamily: FONT_MONO,
-            fontSize: '0.56rem',
+            fontSize: '0.6875rem',
             color: 'text.disabled',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
@@ -400,7 +400,7 @@ function GrindRow({ contract }: { contract: MissionContract }) {
 
       {rewardCount > 0 && (
         <AppOverlayPanel
-          ariaLabel={t('Blueprints in the reward pool', 'Blueprints dans le pool de récompense')}
+          ariaLabel={t('Blueprints in the reward pool', 'Blueprints parmi les récompenses possibles', 'Blueprints unter den möglichen Belohnungen')}
           /* The rank card clips, so the panel has to escape it. */
           appendTo={typeof document === 'undefined' ? undefined : document.body}
           trigger={
@@ -408,7 +408,7 @@ function GrindRow({ contract }: { contract: MissionContract }) {
               className="sc-row-split"
               aria-label={t(
                 `${rewardCount} blueprints in the reward pool — show them`,
-                `${rewardCount} blueprints dans le pool de récompense — les afficher`,
+                `${rewardCount} blueprints parmi les récompenses possibles — les afficher`,
               )}
               sx={{
                 flexShrink: 0,
@@ -418,10 +418,10 @@ function GrindRow({ contract }: { contract: MissionContract }) {
                 borderLeft: '1px solid transparent',
                 color: green,
                 fontFamily: FONT_MONO,
-                fontSize: '0.56rem',
+                fontSize: '0.6875rem',
                 fontWeight: 700,
                 cursor: 'pointer',
-                transition: 'background-color 140ms ease, border-color 140ms ease',
+                transition: motion(['background-color', 'border-color']),
                 '&:hover': { backgroundColor: alpha(green, 0.16) },
                 '&:focus-visible': { outline: `2px solid ${green}`, outlineOffset: '-2px' },
               }}
@@ -473,7 +473,7 @@ function TargetRow({
         backgroundColor: alpha(blue, 0.09),
         boxShadow: `inset 2px 0 0 0 ${blue}`,
         overflow: 'hidden',
-        transition: 'border-color 140ms ease, transform 140ms cubic-bezier(0.22,1,0.36,1)',
+        transition: motion(['border-color', 'transform']),
         '&:hover': {
           borderColor: alpha(blue, 0.7),
           transform: 'translateX(2px)',
@@ -494,7 +494,7 @@ function TargetRow({
           color: 'inherit',
           textDecoration: 'none',
           cursor: 'pointer',
-          transition: 'background-color 140ms ease',
+          transition: motion('background-color'),
           '&:hover': { backgroundColor: alpha(blue, 0.14) },
           '&:focus-visible': { outline: `2px solid ${blue}`, outlineOffset: '-2px' },
         }}
@@ -502,7 +502,7 @@ function TargetRow({
         <Typography
           sx={{
             fontFamily: FONT_MONO,
-            fontSize: '0.54rem',
+            fontSize: '0.6875rem',
             fontWeight: 700,
             letterSpacing: '0.07em',
             textTransform: 'uppercase',
@@ -510,7 +510,7 @@ function TargetRow({
             mb: 0.375,
           }}
         >
-          {t('Drops the blueprint', 'Droppe le blueprint')}
+          {t('Drops the blueprint', 'Peut donner ce blueprint', 'Kann diesen Blueprint geben')}
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.875 }}>
           <ActivityIcon activity={classifyActivity(contract)} />
@@ -527,7 +527,7 @@ function TargetRow({
             <Typography
               sx={{
                 fontFamily: FONT_MONO,
-                fontSize: '0.58rem',
+                fontSize: '0.6875rem',
                 color: 'text.secondary',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
@@ -542,14 +542,14 @@ function TargetRow({
 
       {missionContract && rewardCount > 0 && (
         <AppOverlayPanel
-          ariaLabel={t('Blueprints in the reward pool', 'Blueprints dans le pool de récompense')}
+          ariaLabel={t('Blueprints in the reward pool', 'Blueprints parmi les récompenses possibles', 'Blueprints unter den möglichen Belohnungen')}
           appendTo={typeof document === 'undefined' ? undefined : document.body}
           trigger={
             <ButtonBase
               className="sc-row-split"
               aria-label={t(
                 `${rewardCount} blueprints in the reward pool — show them`,
-                `${rewardCount} blueprints dans le pool de récompense — les afficher`,
+                `${rewardCount} blueprints parmi les récompenses possibles — les afficher`,
               )}
               sx={{
                 flexShrink: 0,
@@ -559,10 +559,10 @@ function TargetRow({
                 borderLeft: '1px solid transparent',
                 color: blue,
                 fontFamily: FONT_MONO,
-                fontSize: '0.56rem',
+                fontSize: '0.6875rem',
                 fontWeight: 700,
                 cursor: 'pointer',
-                transition: 'background-color 140ms ease, border-color 140ms ease',
+                transition: motion(['background-color', 'border-color']),
                 '&:hover': { backgroundColor: alpha(blue, 0.2) },
                 '&:focus-visible': { outline: `2px solid ${blue}`, outlineOffset: '-2px' },
               }}
@@ -646,15 +646,15 @@ export function AcquisitionRoutes({
     <BentoPanel
       id={id}
       accent={magenta}
-      title={t('Acquisition routes', 'Routes d’acquisition')}
-      note={`${lanes.length} ${lanes.length === 1 ? t('faction drops this', 'faction droppe ça') : t('factions drop this', 'factions droppent ça')}`}
+      title={t('Acquisition routes', 'Routes d’acquisition', 'Beschaffungswege')}
+      note={`${lanes.length} ${lanes.length === 1 ? t('faction drops this', 'faction peut le donner', 'Fraktion vergibt ihn') : t('factions drop this', 'factions peuvent le donner', 'Fraktionen vergeben ihn')}`}
       span={12}
-      right={<BentoHero value={formatProbabilityPercent(bestOverall)} unit={t('best drop', 'meilleur drop')} color={magenta} />}
+      right={<BentoHero value={formatProbabilityPercent(bestOverall)} unit={t('best drop', 'meilleure chance', 'beste Chance')} color={magenta} />}
     >
       {/* Route selector */}
       <Box
         role="tablist"
-        aria-label={t('Acquisition routes', 'Routes d’acquisition')}
+        aria-label={t('Acquisition routes', 'Routes d’acquisition', 'Beschaffungswege')}
         sx={{
           display: 'flex',
           gap: 0.875,
@@ -685,17 +685,17 @@ export function AcquisitionRoutes({
               }}
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                <Typography sx={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: '0.68rem', color: 'text.primary' }}>
-                  {candidate.faction.contractorDisplayName ?? t('Faction', 'Faction')}
+                <Typography sx={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: '0.6875rem', color: 'text.primary' }}>
+                  {candidate.faction.contractorDisplayName ?? t('Faction', 'Faction', 'Fraktion')}
                 </Typography>
                 {ready && (
                   <Box
-                    title={t('Tier already reached', 'Palier déjà atteint')}
+                    title={t('Tier already reached', 'Palier déjà atteint', 'Stufe bereits erreicht')}
                     sx={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: 'success.main' }}
                   />
                 )}
               </Box>
-              <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.56rem', color: active ? magenta : 'text.disabled' }}>
+              <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: active ? magenta : 'text.disabled' }}>
                 {candidate.scope?.displayName ?? candidate.scope?.scopeName ?? '—'} ·{' '}
                 {formatProbabilityPercent(candidate.bestChance)}
               </Typography>
@@ -754,7 +754,7 @@ export function AcquisitionRoutes({
                   maxHeight: { xs: 300, lg: 336 },
                   boxShadow: `inset 2px 0 0 0 ${statusColor}`,
                   // Marking a rank reached recolours the tick — ease it.
-                  transition: 'box-shadow 200ms ease, border-color 200ms ease',
+                  transition: motion(['box-shadow', 'border-color'], 'state'),
                 }}
               >
                 {/* Rank head */}
@@ -771,7 +771,7 @@ export function AcquisitionRoutes({
                   <Typography
                     sx={{
                       fontFamily: FONT_MONO,
-                      fontSize: '0.58rem',
+                      fontSize: '0.6875rem',
                       fontWeight: 700,
                       letterSpacing: '0.05em',
                       textTransform: 'uppercase',
@@ -781,21 +781,21 @@ export function AcquisitionRoutes({
                       textOverflow: 'ellipsis',
                     }}
                   >
-                    {isTarget ? t('Drops the blueprint', 'Droppe le blueprint') : `${t('Rank', 'Rang')} ${index + 1}`}
+                    {isTarget ? t('Drops the blueprint', 'Peut donner ce blueprint', 'Kann diesen Blueprint geben') : `${t('Rank', 'Rang', 'Rang')} ${index + 1}`}
                   </Typography>
                   <Typography
                     sx={{
                       ml: 'auto',
                       flexShrink: 0,
                       fontFamily: FONT_MONO,
-                      fontSize: '0.54rem',
+                      fontSize: '0.6875rem',
                       fontWeight: 700,
                       color: isTarget ? blue : reached ? 'success.main' : isNext ? magenta : 'text.disabled',
                     }}
                   >
                     {isTarget
-                      ? reached ? t('REACHED', 'ATTEINT') : t('TARGET', 'CIBLE')
-                      : reached ? t('REACHED', 'ATTEINT') : isNext ? t('NEXT', 'SUIVANT') : t('LOCKED', 'VERROUILLÉ')}
+                      ? reached ? t('REACHED', 'ATTEINT', 'ERREICHT') : t('TARGET', 'CIBLE', 'ZIEL')
+                      : reached ? t('REACHED', 'ATTEINT', 'ERREICHT') : isNext ? t('NEXT', 'SUIVANT', 'NÄCHSTE') : t('LOCKED', 'VERROUILLÉ', 'GESPERRT')}
                   </Typography>
                 </Box>
 
@@ -804,14 +804,14 @@ export function AcquisitionRoutes({
                     px: 1.125,
                     pt: 0.75,
                     fontFamily: FONT_MONO,
-                    fontSize: '0.58rem',
+                    fontSize: '0.6875rem',
                     color: isTarget ? 'text.secondary' : 'text.disabled',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                   }}
                 >
-                  {laneTier.tier.displayName ?? t('Entry', 'Départ')} · {rep.toLocaleString()} rep
+                  {laneTier.tier.displayName ?? t('Entry', 'Départ', 'Einstieg')} · {rep.toLocaleString()} rep
                   {!reached && rep > Math.max(0, reachedReputation) && (
                     <Box component="span" sx={{ color: magenta }}>
                       {' '}· +{(rep - Math.max(0, reachedReputation)).toLocaleString()}
@@ -853,8 +853,8 @@ export function AcquisitionRoutes({
                         <GrindRow key={contractKey(contract, contractIndex)} contract={contract} />
                       ))
                     : !isTarget && (
-                        <Typography sx={{ fontSize: '0.62rem', color: 'text.disabled' }}>
-                          {t('No grind contracts listed here', 'Aucun contrat de grind listé ici')}
+                        <Typography sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}>
+                          {t('No grind contracts listed here', 'Aucun contrat répétable listé ici', 'Hier sind keine wiederholbaren Aufträge aufgeführt')}
                         </Typography>
                       )}
                 </Box>
@@ -881,8 +881,8 @@ export function AcquisitionRoutes({
 
       {/* Route summary — aggregates across the ranks, so it sits under the tray. */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap', px: 1.25, py: 1.125 }}>
-        <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6rem', color: 'text.secondary' }}>
-          {lane.tiers.length} {t('steps', 'étapes')} · {missionCount} {t('missions', 'missions')} ·{' '}
+        <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.secondary' }}>
+          {lane.tiers.length} {t('steps', 'étapes', 'Schritte')} · {missionCount} {t('missions', 'missions')} ·{' '}
           {/*
             This counts the union of rewards across the whole grind pool, which
             is only obtainable by running every listed mission — so it is
@@ -891,7 +891,7 @@ export function AcquisitionRoutes({
           <Box component="span" sx={{ color: theme.palette.domain.green, fontWeight: 700 }}>
             {alsoUnlocks} {t('blueprints', 'blueprints')}
           </Box>{' '}
-          {t('in the reward pool', 'dans le pool de récompense')}
+          {t('in the reward pool', 'parmi les récompenses possibles', 'unter den möglichen Belohnungen')}
         </Typography>
       </Box>
     </BentoPanel>

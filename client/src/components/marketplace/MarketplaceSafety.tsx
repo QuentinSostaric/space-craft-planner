@@ -59,7 +59,7 @@ export function MarketplaceReportDialog({
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {t(
             'Reports are private. The other player will not see your identity or report.',
-            'Les signalements sont privés. Le joueur ne verra ni ton identité ni ton signalement.',
+            'Les signalements sont privés. Le joueur ne verra ni votre identité ni votre signalement.',
             'Meldungen sind privat. Der andere Spieler sieht weder deine Identität noch deine Meldung.',
           )}
         </Typography>
@@ -119,7 +119,7 @@ export function MarketplaceSafety({
         <Typography sx={{ color: 'text.secondary', mt: 0.75 }}>
           {t(
             'You decide who can contact you through community craft requests.',
-            'Tu décides qui peut te contacter via les demandes de craft communautaires.',
+            'Vous décidez qui peut vous contacter via les demandes de craft communautaires.',
             'Du entscheidest, wer dir Community-Craft-Anfragen senden kann.',
           )}
         </Typography>
@@ -127,7 +127,7 @@ export function MarketplaceSafety({
       <AppAlert severity="info">
         {t(
           'Blocking hides each player’s listings from the other and stops new community craft requests between you. Existing requests remain in Account, where you can close them. Organization sharing is managed separately.',
-          'Le blocage masque vos annonces respectives et empêche les nouvelles demandes de craft communautaires entre vous. Les demandes existantes restent dans Account, où tu peux les clôturer. Les partages d’organisation se gèrent séparément.',
+          'Le blocage masque vos annonces respectives et empêche les nouvelles demandes de craft communautaires entre vous. Les demandes existantes restent dans Compte, où vous pouvez les clôturer. Les partages d’organisation se gèrent séparément.',
           'Blockieren verbirgt eure Angebote voreinander und verhindert neue Community-Craft-Anfragen zwischen euch. Bestehende Anfragen bleiben im Konto und können dort geschlossen werden. Organisationsfreigaben werden getrennt verwaltet.',
         )}
       </AppAlert>
@@ -160,7 +160,7 @@ export function MarketplaceSafety({
       </Typography>
       {(account.marketplace?.blockedHandles ?? []).length === 0 && (
         <Typography sx={{ color: 'text.secondary' }}>
-          {t('You have not blocked anyone.', 'Tu n’as bloqué personne.', 'Du hast niemanden blockiert.')}
+          {t('You have not blocked anyone.', 'Vous n’avez bloqué personne.', 'Du hast niemanden blockiert.')}
         </Typography>
       )}
       {(account.marketplace?.blockedHandles ?? []).map((blocked) => (
@@ -372,12 +372,12 @@ export function MarketplaceModeration({ scope }: { scope: AccountDatasetScope })
           {confirmation?.action === 'suspend'
             ? t(
                 `Suspend community access for ${confirmation?.handle}?`,
-                `Suspendre l’accès communautaire de ${confirmation?.handle} ?`,
+                `Suspendre l’accès communautaire de ${confirmation?.handle} ?`,
                 `Community-Zugang für ${confirmation?.handle} sperren?`,
               )
             : t(
                 `Restore community access for ${confirmation?.handle}?`,
-                `Rétablir l’accès communautaire de ${confirmation?.handle} ?`,
+                `Rétablir l’accès communautaire de ${confirmation?.handle} ?`,
                 `Community-Zugang für ${confirmation?.handle} wiederherstellen?`,
               )}
         </Typography>

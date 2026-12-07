@@ -1,4 +1,4 @@
-import { Box, Divider, Paper, Stack, Typography, alpha, useTheme } from '../ui/system';
+import { Box, Divider, Paper, Stack, Typography, alpha, useTheme, motion } from '../ui/system';
 import { Card, Link } from './ui/primitives';
 import { AppProgressBar } from './ui/feedback';
 import { AppChip } from './ui/data-display/AppChip';
@@ -300,27 +300,27 @@ function MissionPayoutFact({
   return (
     <MissionFact
       icon={<PaidOutlinedIcon fontSize="small" />}
-      label={t('Payout', 'Paiement')}
+      label={t('Payout', 'Paiement', 'Auszahlung')}
       value={
         <Stack spacing={0.5}>
           {explicitReward !== null && explicitReward > 0 ? (
             <Typography variant="body2" sx={{ fontWeight: 700 }}>{formatUec(explicitReward)}</Typography>
           ) : (
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              {t('Calculated in game from difficulty', 'Calculé en jeu selon la difficulté')}
+              {t('Calculated in game from difficulty', 'Calculé en jeu selon la difficulté', 'Im Spiel nach Schwierigkeit berechnet')}
             </Typography>
           )}
           {difficulty && (
             <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              {t('Difficulty', 'Difficulté')}: {lang === 'fr' ? difficulty.label.fr : difficulty.label.en}
+              {t('Difficulty', 'Difficulté')}: {loc(difficulty.label, lang)}
               {' '}({difficulty.weightedRank}/{difficulty.maxRank})
             </Typography>
           )}
           {employerRange && (
             <Typography variant="caption" sx={{ color: 'text.disabled' }}>
-              {t('This employer pays', 'Cet employeur paie')} {formatUec(employerRange.minRewardUec)}
+              {t('This employer pays', 'Cet employeur paie', 'Dieser Auftraggeber zahlt')} {formatUec(employerRange.minRewardUec)}
               {' – '}{formatUec(employerRange.maxRewardUec)}
-              {' '}({t('across', 'sur')} {employerRange.missionCount} {t('missions', 'missions')})
+              {' '}({t('across', 'sur', 'über')} {employerRange.missionCount} {t('missions', 'missions')})
             </Typography>
           )}
         </Stack>
@@ -360,7 +360,7 @@ function MissionPayoutsSection({ payouts }: { payouts: MissionPayouts | null }) 
   return (
     <Panel
       component="section"
-      title={t('Mission payouts', 'Paiements de mission')}
+      title={t('Mission payouts', 'Paiements de mission', 'Missionsauszahlungen')}
       titleComponent="h2"
       variant="raised"
     >
@@ -373,8 +373,8 @@ function MissionPayoutsSection({ payouts }: { payouts: MissionPayouts | null }) 
 
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 1.5, mt: 1.5 }}>
         <PageStatCard label={t('Missions', 'Missions')} value={String(payouts.missionCount)} domain="blue" />
-        <PageStatCard label={t('Median', 'Médiane')} value={formatUec(payouts.medianRewardUec)} domain="magenta" />
-        <PageStatCard label={t('Highest', 'Maximum')} value={formatUec(payouts.maxRewardUec)} />
+        <PageStatCard label={t('Median', 'Médiane', 'Median')} value={formatUec(payouts.medianRewardUec)} domain="magenta" />
+        <PageStatCard label={t('Highest', 'Maximum', 'Höchstwert')} value={formatUec(payouts.maxRewardUec)} />
       </Box>
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1.5 }}>
@@ -424,7 +424,7 @@ function MissionPayoutsSection({ payouts }: { payouts: MissionPayouts | null }) 
                 {[mission.giver, mission.lawful ? t('Lawful', 'Légale') : t('Unlawful', 'Illégale')]
                   .filter(Boolean)
                   .join(' · ')}
-                {mission.buyInUec > 0 && ` · ${t('Buy-in', 'Mise')} ${formatUec(mission.buyInUec)}`}
+                {mission.buyInUec > 0 && ` · ${t('Buy-in', 'Mise', 'Einsatz')} ${formatUec(mission.buyInUec)}`}
               </Typography>
             </Box>
             <Typography variant="body2" sx={{ fontFamily: FONT_MONO, fontWeight: 700, whiteSpace: 'nowrap' }}>
@@ -438,7 +438,7 @@ function MissionPayoutsSection({ payouts }: { payouts: MissionPayouts | null }) 
 
       {matching.length > visible.length && (
         <AppButton variant="secondary" size="sm" onClick={() => setExpanded(true)} sx={{ mt: 1.5 }}>
-          {t('Show all', 'Tout afficher')} ({matching.length})
+          {t('Show all', 'Tout afficher', 'Alle anzeigen')} ({matching.length})
         </AppButton>
       )}
     </Panel>
@@ -506,6 +506,9 @@ function MissionsFilterBar({
     onResourceObjectiveModeChange('all');
   };
 
+  const advancedActiveCount = [employerFilter, locationFilter, rewardBlueprintFilter].filter(Boolean).length
+    + (standingBucketFilter !== 'all' ? 1 : 0)
+    + (resourceObjectiveMode !== 'all' ? 1 : 0);
   const filters = (
     <Paper
       variant="outlined"
@@ -526,25 +529,16 @@ function MissionsFilterBar({
         justifyContent="space-between"
         alignItems={{ xs: 'stretch', xl: 'center' }}
       >
-        <Box>
-          <Typography variant="overline" sx={{ color: 'secondary.main', letterSpacing: '0.12em' }}>
-            {t('Mission filters', 'Filtres missions', 'Missionsfilter')}
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            {t(
-              'Search across every mission field, then filter by employer, theater, reward, standing and legality.',
-              'Recherchez dans tous les champs, puis filtrez par employeur, théâtre, récompense, réputation et légalité.',
-              'Suche über alle Missionsfelder und filtere nach Arbeitgeber, Einsatzraum, Belohnung, Ruf und Legalität.',
-            )}
-          </Typography>
-        </Box>
+        <Typography component="h2" sx={{ fontSize: '0.875rem', fontWeight: 700 }}>
+          {t('Mission filters', 'Filtres des missions', 'Missionsfilter')}
+        </Typography>
         {hasActiveFilters && (
           <AppButton
             variant="secondary"
             size="sm"
             icon={<FilterListOffOutlinedIcon />}
             onClick={resetFilters}
-            ariaLabel={t('Reset mission filters', 'Réinitialiser les filtres de mission')}
+            ariaLabel={t('Reset mission filters', 'Réinitialiser les filtres de mission', 'Missionsfilter zurücksetzen')}
             sx={{ whiteSpace: 'nowrap', alignSelf: { xs: 'flex-start', xl: 'center' } }}
           >
             {t('Reset filters', 'Réinitialiser', 'Filter zurücksetzen')}
@@ -552,17 +546,17 @@ function MissionsFilterBar({
         )}
       </Stack>
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'minmax(0, 1fr) minmax(210px, 0.45fr)' }, gap: 1 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'minmax(0, 1fr) minmax(190px, 0.4fr)', xl: 'minmax(0, 1fr) minmax(190px, 0.35fr) auto' }, gap: 1, alignItems: 'center' }}>
         <Box sx={{ position: 'relative' }}>
           <Box sx={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', zIndex: 1, color: 'text.secondary', lineHeight: 0, pointerEvents: 'none' }}>
             <AppGlyph name="search" size={18} />
           </Box>
           <AppTextField
             type="search"
-            placeholder={t('Search contracts...', 'Rechercher des contrats...')}
+            placeholder={t('Search contracts…', 'Rechercher des contrats…', 'Aufträge suchen…')}
             value={search}
             onValueChange={onSearchChange}
-            ariaLabel={t('Search missions', 'Rechercher des missions')}
+            ariaLabel={t('Search missions', 'Rechercher des missions', 'Missionen durchsuchen')}
             sx={{ ...compactControlSx, width: '100%', pl: 4 }}
           />
         </Box>
@@ -570,37 +564,48 @@ function MissionsFilterBar({
           value={sortBy}
           options={MISSION_SORT_OPTIONS.map((option) => ({ value: option.value, label: loc(option.label, lang) }))}
           onValueChange={(value) => { if (value) onSortChange(value); }}
-          ariaLabel={t('Sort missions', 'Trier les missions')}
+          ariaLabel={t('Sort missions', 'Trier les missions', 'Missionen sortieren')}
           sx={compactControlSx}
         />
-      </Box>
-
-      <Box role="group" aria-label={t('Legality filter', 'Filtre de légalité')} sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
+      <Box role="group" aria-label={t('Legality filter', 'Filtre de légalité', 'Legalitätsfilter')} sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
         {[
-          { value: 'all', label: t('All', 'Tous') },
-          { value: 'lawful', label: t('Lawful', 'Légal') },
-          { value: 'unlawful', label: t('Unlawful', 'Illégal') },
+          { value: 'all', label: t('All', 'Tous', 'Alle') },
+          { value: 'lawful', label: t('Lawful', 'Légal', 'Legal') },
+          { value: 'unlawful', label: t('Unlawful', 'Illégal', 'Illegal') },
         ].map((option) => (
           <AppButton
             key={option.value}
             variant={legalityFilter === option.value ? 'primary' : 'secondary'}
             size="sm"
             ariaPressed={legalityFilter === option.value}
-            ariaLabel={`${t('Show', 'Afficher')} ${option.label.toLowerCase()}`}
+            ariaLabel={`${t('Show', 'Afficher', 'Anzeigen:')} ${option.label.toLowerCase()}`}
             onClick={() => onLegalityChange(option.value)}
           >
             {option.label}
           </AppButton>
         ))}
       </Box>
+      </Box>
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(5, minmax(0, 1fr))' }, gap: 1 }}>
+      {/* Secondary filters fold away; the summary counts those in use. */}
+      <details className="workspace-disclosure mission-more-filters" open={advancedActiveCount > 0 || undefined}>
+        <summary>
+          <strong>{t('More filters', 'Plus de filtres', 'Weitere Filter')}</strong>
+          {advancedActiveCount > 0 && (
+            <span className="fabricator-disclosure-note">
+              {advancedActiveCount === 1
+                ? t('1 active', '1 actif', '1 aktiv')
+                : t(`${advancedActiveCount} active`, `${advancedActiveCount} actifs`, `${advancedActiveCount} aktiv`)}
+            </span>
+          )}
+        </summary>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(5, minmax(0, 1fr))' }, gap: 1, pt: 1 }}>
         <AppSelect
           value={employerFilter}
           options={stringOptions(employers)}
           onValueChange={onEmployerChange}
-          placeholder={t('Employer', 'Employeur')}
-          ariaLabel={t('Filter by employer', 'Filtrer par employeur')}
+          placeholder={t('Employer', 'Employeur', 'Auftraggeber')}
+          ariaLabel={t('Filter by employer', 'Filtrer par employeur', 'Nach Auftraggeber filtern')}
           clearable
           filterable
           sx={compactControlSx}
@@ -609,8 +614,8 @@ function MissionsFilterBar({
           value={locationFilter}
           options={stringOptions(locations)}
           onValueChange={onLocationChange}
-          placeholder={t('Location', 'Lieu')}
-          ariaLabel={t('Filter by location', 'Filtrer par lieu')}
+          placeholder={t('Location', 'Lieu', 'Ort')}
+          ariaLabel={t('Filter by location', 'Filtrer par lieu', 'Nach Ort filtern')}
           clearable
           filterable
           sx={compactControlSx}
@@ -619,8 +624,8 @@ function MissionsFilterBar({
           value={rewardBlueprintFilter}
           options={stringOptions(rewardBlueprints)}
           onValueChange={onRewardBlueprintChange}
-          placeholder={t('Reward blueprint', 'Blueprint récompense')}
-          ariaLabel={t('Filter by reward blueprint', 'Filtrer par blueprint récompense')}
+          placeholder={t('Reward blueprint', 'Blueprint en récompense', 'Belohnungs-Blueprint')}
+          ariaLabel={t('Filter by reward blueprint', 'Filtrer par blueprint récompense', 'Nach Belohnungs-Blueprint filtern')}
           clearable
           filterable
           sx={compactControlSx}
@@ -629,27 +634,28 @@ function MissionsFilterBar({
           value={standingBucketFilter}
           options={STANDING_OPTIONS.map((option) => ({ value: option.value, label: loc(option.label, lang) }))}
           onValueChange={(value) => { if (value) onStandingBucketChange(value); }}
-          ariaLabel={t('Standing requirement', 'Prérequis réputation')}
+          ariaLabel={t('Standing requirement', 'Réputation requise', 'Benötigter Ruf')}
           sx={compactControlSx}
         />
         <AppSelect
           value={resourceObjectiveMode}
           options={RESOURCE_OBJECTIVE_OPTIONS.map((option) => ({ value: option.value, label: loc(option.label, lang) }))}
           onValueChange={(value) => { if (value) onResourceObjectiveModeChange(value); }}
-          ariaLabel={t('Resource objective filter', 'Filtre objectif ressource')}
+          ariaLabel={t('Resource objective filter', 'Filtre d’objectif de ressource', 'Filter für Ressourcenziele')}
           sx={compactControlSx}
         />
       </Box>
+      </details>
     </Paper>
   );
 
   return (
     <ResponsiveFilters
-      title={t('Mission filters and sort', 'Filtres et tri des missions')}
-      triggerLabel={t('Filters and sort', 'Filtres et tri')}
-      closeLabel={t('Show missions', 'Afficher les missions')}
-      dismissLabel={t('Close mission filters', 'Fermer les filtres de mission')}
-      summary={hasActiveFilters ? t('Filters active', 'Filtres actifs') : t('All missions', 'Toutes les missions')}
+      title={t('Mission filters and sort', 'Filtres et tri des missions', 'Missionsfilter und Sortierung')}
+      triggerLabel={t('Filters and sort', 'Filtres et tri', 'Filter und Sortierung')}
+      closeLabel={t('Show missions', 'Afficher les missions', 'Missionen anzeigen')}
+      dismissLabel={t('Close mission filters', 'Fermer les filtres de mission', 'Missionsfilter schließen')}
+      summary={hasActiveFilters ? t('Filters active', 'Filtres actifs', 'Filter aktiv') : t('All missions', 'Toutes les missions', 'Alle Missionen')}
     >
       {filters}
     </ResponsiveFilters>
@@ -688,7 +694,7 @@ const ContractRow = memo(function ContractRow({
         py: 1,
         borderBottom: `1px solid ${theme.palette.ui.border}`,
         '&:hover': { backgroundColor: alpha(theme.palette.primary.main, 0.04) },
-        transition: 'background-color 120ms',
+        transition: motion('background-color'),
       }}
     >
       <Box component="td" sx={{ minWidth: 0 }}>
@@ -804,7 +810,7 @@ const ContractCard = memo(function ContractCard({
         borderColor: 'ui.border',
         bgcolor: 'ui.surface',
         overflow: 'hidden',
-        transition: 'border-color 150ms, box-shadow 150ms, transform 150ms',
+        transition: motion(['border-color', 'box-shadow', 'transform']),
         '&:hover': {
           borderColor: alpha(theme.palette.primary.main, 0.55),
           boxShadow: `0 8px 24px ${alpha(theme.palette.common.black, 0.28)}`,
@@ -852,7 +858,7 @@ const ContractCard = memo(function ContractCard({
                   width: 36,
                   height: 36,
                   objectFit: 'contain',
-                  borderRadius: 0.75,
+                  borderRadius: 'var(--sc-radius-control)',
                   flexShrink: 0,
                   filter: `drop-shadow(0 2px 6px ${alpha(theme.palette.common.black, 0.5)})`,
                 }}
@@ -899,7 +905,7 @@ const ContractCard = memo(function ContractCard({
               alignItems: 'center',
               px: 0.875,
               py: 0.25,
-              borderRadius: 0.75,
+              borderRadius: 'var(--sc-radius-control)',
               bgcolor: isUnlawful ? alpha(theme.palette.warning.main, 0.12) : alpha(theme.palette.primary.main, 0.1),
               color: isUnlawful ? 'warning.main' : 'primary.main',
               fontFamily: FONT_MONO,
@@ -956,26 +962,23 @@ const ContractCard = memo(function ContractCard({
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
+          gridTemplateColumns: 'repeat(2, 1fr)',
           borderTop: '1px solid',
           borderColor: 'ui.border',
           bgcolor: 'background.paper',
         }}
       >
+        {/* The blueprint count is stated once, in the reward section below. */}
         {[
           {
-            label: t('Pool', 'Pool'),
-            value: `${blueprintCount} bp`,
-          },
-          {
-            label: t('Scale', 'Portée'),
+            label: t('Scale', 'Portée', 'Umfang'),
             value: contract.availability.derivedScale
               ? formatScaleLabel(contract.availability.derivedScale, lang)
               : '—',
           },
           {
-            label: t('Standing', 'Réputation'),
-            value: standingLabel ?? (maxStanding > 0 ? String(maxStanding) : t('None', 'Aucune')),
+            label: t('Standing', 'Réputation', 'Ruf'),
+            value: standingLabel ?? (maxStanding > 0 ? String(maxStanding) : t('None', 'Aucune', 'Keiner')),
           },
         ].map((fact, i) => (
           <Box
@@ -985,7 +988,7 @@ const ContractCard = memo(function ContractCard({
               display: 'flex',
               flexDirection: 'column',
               gap: 0.25,
-              borderRight: i < 2 ? '1px solid' : 'none',
+              borderRight: i < 1 ? '1px solid' : 'none',
               borderColor: 'ui.border',
             }}
           >
@@ -1019,7 +1022,9 @@ const ContractCard = memo(function ContractCard({
           {/* Pool header */}
           <Box sx={{ px: 2, py: 1.25, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
             <Typography sx={{ fontFamily: FONT_MONO, fontSize: TEXT_LABEL_SM, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              {t('Pool', 'Pool')} · {blueprintCount} {t('blueprints', 'blueprints')}
+              {blueprintCount === 1
+                ? t('Possible reward · 1 blueprint', 'Récompense possible · 1 blueprint', 'Mögliche Belohnung · 1 Blueprint')
+                : t(`Possible rewards · ${blueprintCount} blueprints`, `Récompenses possibles · ${blueprintCount} blueprints`, `Mögliche Belohnungen · ${blueprintCount} Blueprints`)}
             </Typography>
             {blueprintDropChance > 0 && (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexShrink: 0 }}>
@@ -1174,7 +1179,7 @@ function MissionHero({
   const factionType = contract.faction?.factionType?.toLowerCase() ?? group.faction?.factionType?.toLowerCase() ?? '';
   const isUnlawful = factionType === 'unlawful';
   const locations = getMissionLocalities(contract);
-  const primaryLocation = locations[0] ?? t('Unknown theater', 'Theatre inconnu');
+  const primaryLocation = locations[0] ?? t('Unknown theater', 'Théâtre inconnu');
 
   return (
     <Paper
@@ -1240,14 +1245,14 @@ function MissionHero({
           <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center' }}>
             <ScaleBadge scale={contract.availability.derivedScale} label={formatScaleLabel(contract.availability.derivedScale, lang)} />
             <AppChip
-              label={factionType === 'unlawful' ? t('Unlawful', 'Illegal') : t('Lawful', 'Legal')}
+              label={factionType === 'unlawful' ? t('Unlawful', 'Illégal') : t('Lawful', 'Légal')}
               size="small"
               color={factionType === 'unlawful' ? 'error' : 'success'}
               variant="outlined"
             />
           </Box>
           <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.14em' }}>
-            {t('Mission theater', 'Theatre de mission')}
+            {t('Mission theater', 'Théâtre de mission')}
           </Typography>
           <Typography variant="h2" sx={{ lineHeight: 0.95 }}>
             {primaryLocation}
@@ -1362,7 +1367,7 @@ function MissionDetail({
                             height: 44,
                             p: 0.75,
                             objectFit: 'contain',
-                            borderRadius: 1.25,
+                            borderRadius: 'var(--sc-radius-panel)',
                             border: (theme) => `1px solid ${theme.palette.divider}`,
                             backgroundColor: (theme) => alpha(theme.palette.common.white, theme.palette.mode === 'dark' ? 0.03 : 0.75),
                             flexShrink: 0,
@@ -1403,7 +1408,7 @@ function MissionDetail({
             {group.reputationScopes.length > 0 && group.reputationScopes.some((scope) => scope.standings && scope.standings.length > 0) && (
               <MissionFact
                 icon={<LeaderboardOutlinedIcon fontSize="small" />}
-                label={t('Reputation tracks', 'Voies de reputation', 'Reputationswege')}
+                label={t('Reputation tracks', 'Voies de réputation', 'Reputationswege')}
                 value={
                   <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap">
                     {group.reputationScopes
@@ -1471,7 +1476,7 @@ function MissionDetail({
             />
             <MissionFact
               icon={<MilitaryTechOutlinedIcon fontSize="small" />}
-              label={t('Standing requirements', 'Conditions de reputation')}
+              label={t('Standing requirements', 'Conditions de réputation')}
               value={
                 contract.minimumRequiredStandings.length > 0 ? (
                   <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
@@ -1501,7 +1506,7 @@ function MissionDetail({
             {(contract.resourceObjectives.length > 0 || contract.itemAwards.length > 0) && (
               <MissionFact
                 icon={<TravelExploreOutlinedIcon fontSize="small" />}
-                label={t('Operational notes', 'Notes operationnelles')}
+                label={t('Operational notes', 'Notes opérationnelles')}
                 value={
                   <Stack spacing={0.75}>
                     {contract.resourceObjectives.length > 0 && (
@@ -1518,7 +1523,7 @@ function MissionDetail({
                     )}
                     {contract.itemAwards.length > 0 && (
                       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                        {contract.itemAwards.length} {t('item awards', 'recompenses d objet')}
+                        {contract.itemAwards.length} {t('item awards', 'récompenses d’objet')}
                       </Typography>
                     )}
                   </Stack>
@@ -1539,7 +1544,7 @@ function MissionDetail({
         >
           <Stack spacing={1}>
             <Typography variant="caption" sx={{ color: 'text.secondary', letterSpacing: '0.14em' }}>
-              {t('Blueprint rewards', 'Recompenses blueprint')}
+              {t('Blueprint rewards', 'Récompenses blueprint')}
             </Typography>
             <Typography variant="h4" sx={{ lineHeight: 0.95 }}>
               {getMissionContractName(contract)}
@@ -1547,11 +1552,11 @@ function MissionDetail({
             <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 720 }}>
               {t(
                 'Loot table view for this contract. Click any blueprint card to jump to the craft workspace.',
-                'Vue des blueprints obtenables sur ce contrat. Clique sur une carte pour ouvrir son espace de craft.',
+                'Blueprints obtenables avec ce contrat. Cliquez sur une carte pour l’ouvrir dans l’atelier.',
               )}
             </Typography>
             <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
-              <AppChip label={`${missionBlueprints.length} ${t('lootable blueprints', 'blueprints recuperables')}`} size="small" />
+              <AppChip label={`${missionBlueprints.length} ${t('lootable blueprints', 'blueprints récupérables')}`} size="small" />
               <AppChip
                 label={`${formatProbabilityPercent(blueprintDropChance)} ${t('blueprint chance', 'chance blueprint', 'Blueprint-Chance')}`}
                 size="small"
@@ -1578,7 +1583,7 @@ function MissionDetail({
             <Typography sx={{ color: 'text.secondary' }}>
               {t(
                 'No blueprint rewards are linked to this mission in the current dataset.',
-                'Aucune recompense blueprint n est liee a cette mission dans le dataset actuel.',
+                'Aucune récompense blueprint n’est liée à cette mission dans le dataset actuel.',
               )}
             </Typography>
           </Paper>
@@ -1590,7 +1595,7 @@ function MissionDetail({
               gap: 3,
             }}
             role="list"
-            aria-label={t('Lootable blueprint list', 'Liste des blueprints recuperables')}
+            aria-label={t('Lootable blueprint list', 'Liste des blueprints récupérables')}
           >
             {missionBlueprints.map((blueprint) => (
               <BlueprintCard
@@ -1895,13 +1900,29 @@ function MissionCatalog() {
   );
 
   const factionsLoading = factionContractsLoadingIds.size > 0;
+  // Contracts arrive one employer at a time while scrolling. Until every pool
+  // is loaded, say how many are known in total so a partial list does not read
+  // as the full result (the cards view once showed 6 where rows later showed 24).
+  const totalContractCount = missionRewards?.factionGroups.reduce((sum, group) => sum + (group.contractCount ?? 0), 0) ?? 0;
+  const allFactionsLoaded = Boolean(missionRewards)
+    && missionRewards!.factionGroups.every((group) => !group.id || Boolean(factionContractsByFactionId[group.id]));
+  const shownCount = filteredContracts.length;
+  const contractCountLabel = !allFactionsLoaded && totalContractCount > shownCount
+    ? t(
+        `${shownCount} of ${totalContractCount} contracts loaded · more load as you scroll`,
+        `${shownCount} contrats chargés sur ${totalContractCount} · la suite arrive au défilement`,
+        `${shownCount} von ${totalContractCount} Aufträgen geladen · weitere beim Scrollen`,
+      )
+    : shownCount === 1
+      ? t('1 contract', '1 contrat', '1 Auftrag')
+      : t(`${shownCount} contracts`, `${shownCount} contrats`, `${shownCount} Aufträge`);
 
   if (missionRewardsLoading) {
     return (
       <PageLayout width="wide">
         <SurfaceState
           tone="loading"
-          title={t('Loading mission rewards...', 'Chargement des récompenses de mission...')}
+          title={t('Loading mission rewards…', 'Chargement des récompenses de mission…', 'Missionsbelohnungen werden geladen…')}
         />
       </PageLayout>
     );
@@ -1912,7 +1933,7 @@ function MissionCatalog() {
       <PageLayout width="wide">
         <SurfaceState
           tone="error"
-          title={t('Mission rewards unavailable', 'Récompenses de mission indisponibles')}
+          title={t('Mission rewards unavailable', 'Récompenses de mission indisponibles', 'Missionsbelohnungen nicht verfügbar')}
           description={missionRewardsError}
         />
       </PageLayout>
@@ -1967,16 +1988,16 @@ function MissionCatalog() {
           {selectedMissionSlug && (
             <SurfaceState
               tone="error"
-              title={t('Mission not found', 'Mission introuvable')}
+              title={t('Mission not found', 'Mission introuvable', 'Mission nicht gefunden')}
               description={t(
                 `Nothing in this dataset matches “${selectedMissionSlug}”. Showing every contract instead.`,
-                `Rien dans ce dataset ne correspond à « ${selectedMissionSlug} ». Affichage de tous les contrats à la place.`,
+                `Rien dans ce dataset ne correspond à « ${selectedMissionSlug} ». Affichage de tous les contrats à la place.`,
               )}
             />
           )}
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 1 }}>
-            <Typography component="h2" sx={{ fontFamily: FONT_DISPLAY, fontSize: '1.25rem', fontWeight: 650 }}>{t('Quests & contracts', 'Quêtes & contrats')}</Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>{t('Select a quest to view its contracts and blueprints.', 'Sélectionnez une quête pour voir ses contrats et blueprints.')}</Typography>
+            <Typography component="h2" sx={{ fontFamily: FONT_DISPLAY, fontSize: '1.25rem', fontWeight: 650 }}>{t('Quests & contracts', 'Quêtes & contrats', 'Quests & Aufträge')}</Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>{t('Select a quest to view its contracts and blueprints.', 'Sélectionnez une quête pour voir ses contrats et blueprints.', 'Wähle eine Quest, um ihre Aufträge und Blueprints zu sehen.')}</Typography>
           </Box>
 
           {/* Filter bar */}
@@ -2009,16 +2030,16 @@ function MissionCatalog() {
               sx={{ color: 'text.secondary', fontFamily: FONT_MONO }}
               aria-live="polite"
             >
-              {filteredContracts.length} {t('contracts', 'contrats')}
+              {contractCountLabel}
             </Typography>
-            <Box role="group" aria-label={t('View mode', 'Mode d’affichage')} sx={{ display: 'flex', gap: 0.75 }}>
+            <Box role="group" aria-label={t('View mode', 'Mode d’affichage', 'Ansicht')} sx={{ display: 'flex', gap: 0.75 }}>
               <AppButton
                 variant={missionView === 'cards' ? 'primary' : 'secondary'}
                 size="sm"
                 ariaPressed={missionView === 'cards'}
                 onClick={() => setMissionView('cards')}
               >
-                {t('Cards', 'Cartes')}
+                {t('Cards', 'Cartes', 'Karten')}
               </AppButton>
               <AppButton
                 variant={missionView === 'rows' ? 'primary' : 'secondary'}
@@ -2026,7 +2047,7 @@ function MissionCatalog() {
                 ariaPressed={missionView === 'rows'}
                 onClick={() => setMissionView('rows')}
               >
-                {t('Rows', 'Lignes')}
+                {t('Rows', 'Lignes', 'Zeilen')}
               </AppButton>
             </Box>
           </Box>
@@ -2034,7 +2055,7 @@ function MissionCatalog() {
           {/* Contract grid / rows */}
           {filteredContracts.length === 0 ? (
             <Typography sx={{ color: 'text.secondary', py: 4, textAlign: 'center' }} role="status">
-              {t('No contracts match your filters.', 'Aucun contrat ne correspond à tes filtres.')}
+              {t('No contracts match your filters.', 'Aucun contrat ne correspond à vos filtres.', 'Keine Aufträge entsprechen deinen Filtern.')}
             </Typography>
           ) : (
             <>
@@ -2089,7 +2110,7 @@ function MissionCatalog() {
             </>
           )}
           <Box component="details" sx={{ borderTop: '1px solid', borderColor: 'ui.border', pt: 1.5 }}>
-            <summary style={{ cursor: 'pointer', fontSize: 13 }}>{t('Other contracts & aUEC payouts', 'Autres contrats & paiements aUEC')}</summary>
+            <summary style={{ cursor: 'pointer', fontSize: 13 }}>{t('Other contracts & aUEC payouts', 'Autres contrats & paiements aUEC', 'Weitere Aufträge & aUEC-Auszahlungen')}</summary>
             <MissionPayoutsSection payouts={missionRewards?.missionPayouts ?? null} />
           </Box>
         </>

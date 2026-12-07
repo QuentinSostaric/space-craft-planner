@@ -8,7 +8,7 @@ import { navigateToPath } from '../../utils/slug';
 import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
 import { CATEGORY_LABELS } from '../../types';
 import { BlueprintThumbnail } from './BlueprintThumbnail';
-import { CheckIcon, StarIcon } from '../../ui/icons';
+import { CheckIcon, ChevronRightIcon, StarIcon } from '../../ui/icons';
 import type { Blueprint, AcquisitionGraphEntry } from '../../types';
 import './fabricator-focus.css';
 
@@ -33,17 +33,19 @@ export function WorkbenchHome({ onSelect, suggestions }: {
     );
   }, [blueprints, favorites, inventory, query, scope]);
   const modules = [
-    { href: '/blueprints', title: t('Blueprints', 'Blueprints', 'Baupläne'), value: blueprints.length,
+    { href: '/blueprints', title: t('Blueprints', 'Blueprints', 'Blueprints'), value: blueprints.length,
       description: t('Explore recipes & compare builds', 'Explorer les recettes et comparer les builds', 'Rezepte und Builds vergleichen') },
     { href: '/resources', title: t('Resources', 'Ressources', 'Ressourcen'), value: activeDataset.resources.length,
       description: t('Locate materials & supply sources', 'Localiser les matériaux et leurs sources', 'Materialien und Bezugsquellen finden') },
+    { href: '/missions', title: t('Missions', 'Missions', 'Missionen'), value: null,
+      description: t('Find contracts that reward blueprints', 'Trouver les contrats qui donnent des blueprints', 'Aufträge mit Blueprint-Belohnung finden') },
     { href: '/planner', title: t('Planner', 'Planificateur', 'Planer'), value: null,
       description: t('Prepare your next operation', 'Préparer votre prochaine opération', 'Den nächsten Einsatz vorbereiten') },
   ];
   return (
     <>
       <PageHeader
-        title={t('Workbench', 'Atelier', 'Werkstatt')}
+        title={t('Workbench', 'Atelier', 'Werkbank')}
         description={t('Choose an item to simulate its quality and prepare its materials.', 'Choisissez un objet pour simuler sa qualité et préparer ses matériaux.', 'Objekt auswählen, Qualität simulieren und Materialien vorbereiten.')}
         actions={
           <nav className="workbench-shortcuts" aria-label={t('Production tools', 'Outils de production', 'Produktionswerkzeuge')}>
@@ -52,7 +54,7 @@ export function WorkbenchHome({ onSelect, suggestions }: {
                 if (!shouldHandleInternalLinkClick(event)) return;
                 event.preventDefault(); navigateToPath(module.href);
               }}>
-                {module.value !== null && <strong>{module.value}</strong>}<span>{module.title}</span><span aria-hidden="true">↗</span>
+                {module.value !== null && <strong>{module.value}</strong>}<span>{module.title}</span><ChevronRightIcon className="sc-arrow" aria-hidden="true" sx={{ fontSize: 12 }} />
               </a>
             ))}
           </nav>
@@ -62,25 +64,29 @@ export function WorkbenchHome({ onSelect, suggestions }: {
         <Box className="workbench-library-toolbar">
           <Box className="workbench-library-heading">
             <Typography component="h2" sx={{ fontSize: '0.875rem', fontWeight: 700 }}>
-              {t('Select a blueprint', 'Sélectionner un blueprint', 'Bauplan auswählen')}
+              {t('Select a blueprint', 'Sélectionner un blueprint', 'Blueprint auswählen')}
             </Typography>
-            <span className="workbench-result-count" aria-live="polite">{filtered.length} {t('results', 'résultats', 'Ergebnisse')}</span>
+            <span className="workbench-result-count" aria-live="polite">
+              {filtered.length === 1
+                ? t('1 result', '1 résultat', '1 Ergebnis')
+                : t(`${filtered.length} results`, `${filtered.length} résultats`, `${filtered.length} Ergebnisse`)}
+            </span>
           </Box>
           <Box sx={{ flex: '1 1 260px', minWidth: 0 }}>
           <AppTextField id="workbench-search" type="search" value={query} onValueChange={setQuery}
-            ariaLabel={t('Search the blueprint register', 'Rechercher dans le registre', 'Bauplanregister durchsuchen')}
+            ariaLabel={t('Search the blueprint register', 'Rechercher dans le registre', 'Blueprintregister durchsuchen')}
             placeholder={t('Name, manufacturer, category…', 'Nom, fabricant, catégorie…', 'Name, Hersteller, Kategorie…')}
             sx={{ minHeight: 36, px: 1.25, width: '100%' }} />
           </Box>
           <AppToggleGroup value={scope} onValueChange={setScope}
-            ariaLabel={t('Blueprint scope', 'Collection de blueprints', 'Bauplansammlung')}
+            ariaLabel={t('Blueprint scope', 'Collection de blueprints', 'Blueprintsammlung')}
             options={[
               { value: 'all', label: t('All', 'Tous', 'Alle') },
               { value: 'favorites', label: t('Favorites', 'Favoris', 'Favoriten') },
               { value: 'inventory', label: t('Inventory', 'Inventaire', 'Inventar') },
             ]} partSx={{ button: { minHeight: 32, px: 1.25, fontSize: '0.75rem' } }} />
         </Box>
-        <div className="workbench-item-grid" role="list" aria-label={t('Blueprint register', 'Registre des blueprints', 'Bauplanregister')}>
+        <div className="workbench-item-grid" role="list" aria-label={t('Blueprint register', 'Registre des blueprints', 'Blueprintregister')}>
           {filtered.slice(0, visibleCount).map((bp) => (
             <div role="listitem" key={bp.id}>
               <button type="button" className="workbench-item-choice" onClick={() => onSelect(bp)}
@@ -93,21 +99,41 @@ export function WorkbenchHome({ onSelect, suggestions }: {
                 <span className="workbench-item-status">
                   {favorites.has(bp.id) && <span aria-label={t('Favorite', 'Favori', 'Favorit')} title={t('Favorite', 'Favori', 'Favorit')}><StarIcon sx={{ fontSize: 13 }} /></span>}
                   {inventory.has(bp.id) && <span aria-label={t('In inventory', 'En inventaire', 'Im Inventar')} title={t('In inventory', 'En inventaire', 'Im Inventar')}><CheckIcon sx={{ fontSize: 13 }} /></span>}
-                  <span className="workbench-item-arrow" aria-hidden="true">↗</span>
+                  <ChevronRightIcon className="workbench-item-arrow sc-arrow" aria-hidden="true" sx={{ fontSize: 12 }} />
                 </span>
               </button>
             </div>
           ))}
           {filtered.length === 0 && (
             <div className="workbench-empty">
-              {t('No blueprints in this selection. Try another collection or search.', 'Aucun blueprint dans cette sélection. Changez de collection ou de recherche.', 'Keine Baupläne gefunden. Andere Sammlung oder Suche versuchen.')}
+              <span>
+                {scope === 'favorites' && !query
+                  ? t('No favourites yet. Star a blueprint to find it here.', 'Aucun favori pour l’instant. Ajoutez une étoile à un blueprint pour le retrouver ici.', 'Noch keine Favoriten. Markiere einen Blueprint mit einem Stern, um ihn hier zu finden.')
+                  : scope === 'inventory' && !query
+                    ? t('No owned blueprints yet.', 'Aucun blueprint possédé pour l’instant.', 'Noch keine eigenen Blueprints.')
+                    : query
+                      ? t('No blueprints match this search.', 'Aucun blueprint ne correspond à cette recherche.', 'Keine Blueprints passen zu dieser Suche.')
+                      : t('No blueprints are available in this dataset.', 'Aucun blueprint n’est disponible dans ce dataset.', 'In diesem Datensatz sind keine Blueprints verfügbar.')}
+              </span>
+              <span className="workbench-empty-actions">
+                {query && (
+                  <AppButton size="sm" variant="secondary" onClick={() => setQuery('')}>
+                    {t('Clear search', 'Effacer la recherche', 'Suche leeren')}
+                  </AppButton>
+                )}
+                {scope !== 'all' && (
+                  <AppButton size="sm" variant="ghost" onClick={() => setScope('all')}>
+                    {t('Show all blueprints', 'Voir tous les blueprints', 'Alle Blueprints anzeigen')}
+                  </AppButton>
+                )}
+              </span>
             </div>
           )}
         </div>
         {filtered.length > visibleCount && (
           <Box sx={{ p: 1.25, borderTop: '1px solid', borderColor: 'divider' }}>
             <AppButton size="sm" variant="secondary" onClick={() => setVisibleCount((count) => count + 24)}>
-              {t('Show more blueprints', 'Afficher plus de blueprints', 'Weitere Baupläne anzeigen')} ({filtered.length - visibleCount})
+              {t('Show more blueprints', 'Afficher plus de blueprints', 'Weitere Blueprints anzeigen')} ({filtered.length - visibleCount})
             </AppButton>
           </Box>
         )}
@@ -115,22 +141,21 @@ export function WorkbenchHome({ onSelect, suggestions }: {
       <div className="workbench-support">
         {suggestions.length > 0 && (
           <details className="workspace-disclosure fabricator-disclosure workbench-suggestions">
-            <summary><strong>{t('Easiest confirmed drops', 'Drops confirmés les plus accessibles', 'Leichteste bestätigte Drops')}</strong>
-              <span className="fabricator-disclosure-note">{suggestions.length} {t('blueprints', 'blueprints', 'Baupläne')}</span>
+            <summary><strong>{t('Easiest confirmed drops', 'Récompenses confirmées les plus accessibles', 'Am leichtesten erreichbare bestätigte Belohnungen')}</strong>
+              <span className="fabricator-disclosure-note">{suggestions.length} {t('blueprints', 'blueprints', 'Blueprints')}</span>
             </summary>
             <div className="workbench-item-grid">
               {suggestions.map((entry) => {
                 const bp = blueprints.find((item) => item.id === entry.blueprint.id);
                 return bp ? (
                   <button key={bp.id} type="button" className="workbench-item-choice" onClick={() => onSelect(bp)}>
-                    <BlueprintThumbnail blueprint={bp} /><span className="workbench-item-identity"><strong>{bp.name}</strong><span>{bp.manufacturer}</span></span><span aria-hidden="true">↗</span>
+                    <BlueprintThumbnail blueprint={bp} /><span className="workbench-item-identity"><strong>{bp.name}</strong><span>{bp.manufacturer}</span></span><ChevronRightIcon className="workbench-item-arrow sc-arrow" aria-hidden="true" sx={{ fontSize: 12 }} />
                   </button>
                 ) : null;
               })}
             </div>
           </details>
         )}
-        <AppButton variant="ghost" size="sm" onClick={() => navigateToPath('/missions')} sx={{ justifySelf: 'start' }}>{t('Explore missions', 'Explorer les missions', 'Missionen erkunden')} ↗</AppButton>
         <details className="workspace-disclosure fabricator-disclosure workbench-guide">
           <summary><strong>{t('Production sequence', 'Séquence de production', 'Produktionsablauf')}</strong><span className="fabricator-disclosure-note">{t('Quality → acquisition → plan', 'Qualité → acquisition → plan', 'Qualität → Beschaffung → Plan')}</span></summary>
           <ol className="workbench-sequence">

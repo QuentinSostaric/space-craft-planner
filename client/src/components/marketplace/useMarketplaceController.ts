@@ -223,7 +223,7 @@ export function useMarketplaceController() {
             ? error.message
             : t(
                 "The action failed. Try again.",
-                "L’action a échoué. Réessaie.",
+                "L’action a échoué. Réessayez.",
                 "Aktion fehlgeschlagen. Versuche es erneut.",
               ),
         );
@@ -242,12 +242,12 @@ export function useMarketplaceController() {
       publication.enabled
         ? t(
             "Your selection is now published.",
-            "Ta sélection est maintenant publiée.",
+            "Votre sélection est maintenant publiée.",
             "Deine Auswahl ist jetzt veröffentlicht.",
           )
         : t(
             "Your listings are private.",
-            "Tes annonces sont privées.",
+            "Vos annonces sont privées.",
             "Deine Angebote sind privat.",
           ),
     );
@@ -299,7 +299,7 @@ export function useMarketplaceController() {
       },
       t(
         "Craft request sent. Follow it in Account → Craft requests.",
-        "Demande envoyée. Retrouve son suivi dans Account → Demandes de craft.",
+        "Demande envoyée. Suivez-la dans Compte → Demandes de craft.",
         "Craft-Anfrage gesendet. Verfolge sie unter Konto → Craft-Anfragen.",
       ),
     );

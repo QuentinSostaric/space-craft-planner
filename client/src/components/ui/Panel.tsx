@@ -1,4 +1,4 @@
-import { Box, Collapse, IconButton, Paper, Typography, useTheme, alpha } from '../../ui/system';
+import { Box, Collapse, IconButton, Paper, Typography, useTheme, alpha, motion } from '../../ui/system';
 import type { SxProps, Theme } from '../../ui/system';
 import { ExpandMoreIcon } from '../../ui/icons';
 import { useId, useState } from 'react';
@@ -100,7 +100,7 @@ export function Panel({
         VARIANT_SX[variant],
         {
           padding: hasHeader || noPad ? 0 : dense ? theme.spacing(1.25) : theme.spacing(2),
-          transition: 'all 200ms ease',
+          transition: motion(['border-color', 'background-color', 'box-shadow'], 'state'),
           overflow: 'hidden',
         },
         accent ? { boxShadow: `inset 2px 0 0 0 ${accent}` } : null,
@@ -233,7 +233,7 @@ export function Panel({
                     sx={{
                       fontSize: 18,
                       transform: collapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
-                      transition: 'transform 180ms ease',
+                      transition: motion('transform', 'state'),
                     }}
                   />
                 </IconButton>

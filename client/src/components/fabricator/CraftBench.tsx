@@ -1,5 +1,5 @@
 import { ValueFeedback } from '../ui/ValueFeedback';
-import { Box, IconButton, Typography, alpha, useTheme } from '../../ui/system';
+import { Box, IconButton, Typography, alpha, useTheme, motion } from '../../ui/system';
 import type { Theme } from '../../ui/system';
 import { AddIcon, CloseIcon, RemoveIcon } from '../../ui/icons';
 import { AppSlider } from '../ui/controls';
@@ -87,9 +87,9 @@ export function SlotTableHeader() {
       }}
     >
       <span />
-      <Typography sx={cell}>{t('Material', 'Matériau')}</Typography>
+      <Typography sx={cell}>{t('Material', 'Matériau', 'Material')}</Typography>
       <Typography sx={{ ...cell, display: { xs: 'none', md: 'block' } }}>{t('Quality', 'Qualité')}</Typography>
-      <Typography sx={{ ...cell, textAlign: 'right' }}>{t('Value', 'Valeur')}</Typography>
+      <Typography sx={{ ...cell, textAlign: 'right' }}>{t('Value', 'Valeur', 'Wert')}</Typography>
       <Typography sx={{ ...cell, textAlign: 'center' }}>{t('Min', 'Min')}</Typography>
     </Box>
   );
@@ -139,7 +139,7 @@ export function SlotRow({
         px: 1.5,
         py: 0.75,
         borderBottom: (t: Theme) => `1px solid ${t.palette.ui.border}`,
-        transition: 'background-color 120ms ease',
+        transition: motion('background-color'),
         '&:hover': { backgroundColor: (t: Theme) => alpha(t.palette.primary.main, 0.06) },
         // Keep the dense table clean: the clear affordance surfaces on hover.
         '&:hover .slot-clear, &:focus-within .slot-clear': { opacity: 1 },
@@ -163,7 +163,7 @@ export function SlotRow({
           gridRow: { xs: 1, md: 'auto' },
           width: 22,
           height: 22,
-          borderRadius: '5px',
+          borderRadius: 'var(--sc-radius-panel)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -193,7 +193,7 @@ export function SlotRow({
             textOverflow: 'ellipsis',
           }}
         >
-          {isPlaceholderResourceSlot(slot) ? t('System slot', 'Slot système') : requirementName}
+          {isPlaceholderResourceSlot(slot) ? t('System slot', 'Slot système', 'System-Slot') : requirementName}
         </Typography>
         <Typography
           sx={{
@@ -205,7 +205,11 @@ export function SlotRow({
             textOverflow: 'ellipsis',
           }}
         >
-          {loc(slot.label, lang)} · {formatSlotQuantity(slot)} · {t('opt', 'opt')} {optimalStart}–100%
+          {loc(slot.label, lang)} · {formatSlotQuantity(slot)} · {slot.modifiers.length === 0
+            // Slots without modifiers still count in the quality index but move no stat:
+            // say so instead of an "opt 0–100%" range that reads as meaningful.
+            ? t('no effect on stats', 'sans effet sur les statistiques', 'ohne Einfluss auf Werte')
+            : t(`optimal ${optimalStart}–100%`, `optimal ${optimalStart}–100 %`, `optimal ${optimalStart}–100 %`)}
         </Typography>
       </Box>
 
@@ -231,7 +235,25 @@ export function SlotRow({
           <RemoveIcon sx={{ fontSize: 15 }} />
         </IconButton>
         {/* The slider needs a sized flex parent: PrimeReact's track is width-driven. */}
-        <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Box sx={{ flex: 1, minWidth: 0, position: 'relative' }}>
+          {slot.modifiers.length > 0 && optimalStart > 0 && (
+            // Optimal range drawn under the track, so the target is visible
+            // without reading the "optimal 40–100%" caption.
+            <Box
+              aria-hidden="true"
+              title={t(`Optimal from ${optimalStart}%`, `Optimal dès ${optimalStart} %`, `Optimal ab ${optimalStart} %`)}
+              sx={{
+                position: 'absolute',
+                left: `${optimalStart}%`,
+                right: 0,
+                top: 'calc(50% + 5px)',
+                height: 2,
+                borderRadius: 999,
+                backgroundColor: alpha(tone, 0.45),
+                pointerEvents: 'none',
+              }}
+            />
+          )}
           <AppSlider
             min={0}
             max={1000}
@@ -241,8 +263,8 @@ export function SlotRow({
             label={t(`Quality for ${requirementName}`, `Qualité pour ${requirementName}`, `Qualität für ${requirementName}`)}
             formatValue={(value) => t(
               assigned ? `${Math.round(value / 10)}% quality, ${value} of 1000` : 'Quality not assigned',
-              assigned ? `${Math.round(value / 10)}% de qualité, ${value} sur 1000` : 'Qualité non définie',
-              assigned ? `${Math.round(value / 10)}% Qualität, ${value} von 1000` : 'Qualität nicht festgelegt',
+              assigned ? `${Math.round(value / 10)} % de qualité, ${value} sur 1000` : 'Qualité non définie',
+              assigned ? `${Math.round(value / 10)} % Qualität, ${value} von 1000` : 'Qualität nicht festgelegt',
             )}
             sx={{
               width: '100%',
@@ -301,11 +323,11 @@ export function SlotRow({
             height: { xs: 44, md: 26 },
             flexShrink: 0,
             border: `1px solid ${theme.palette.ui.border}`,
-            borderRadius: '5px',
+            borderRadius: 'var(--sc-radius-panel)',
             backgroundColor: alpha(theme.palette.background.default, 0.4),
             color: 'text.primary',
             fontFamily: FONT_MONO,
-            fontSize: '0.66rem',
+            fontSize: '0.6875rem',
             textAlign: 'center',
             p: 0,
           }}
@@ -325,7 +347,7 @@ export function SlotRow({
             color: 'text.disabled',
             // Always reachable on touch; hover-revealed on pointer devices.
             opacity: { xs: 1, md: 0 },
-            transition: 'opacity 120ms ease',
+            transition: motion('opacity'),
             '&:hover, &:focus-visible': { color: 'primary.main', opacity: 1 },
           }}
         >
@@ -346,7 +368,7 @@ export function SlotRow({
         >
           {assigned ? current : '–'}
         </Typography>
-        <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.58rem', color: 'text.disabled' }}>
+        <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.disabled' }}>
           {assigned ? `${Math.round(current / 10)}%` : ''}
         </Typography>
       </Box>
@@ -371,7 +393,7 @@ export function SlotRow({
               alignItems: 'center',
               height: 18,
               px: 0.625,
-              borderRadius: '5px',
+              borderRadius: 'var(--sc-radius-panel)',
               border: `1px solid ${alpha(meetsMin ? theme.palette.success.main : theme.palette.warning.main, 0.45)}`,
               color: meetsMin ? 'success.main' : 'warning.main',
               fontFamily: FONT_MONO,
@@ -384,8 +406,8 @@ export function SlotRow({
         )}
         {hasMultiplier && (
           <Typography
-            title={t('Quantity multiplier', 'Multiplicateur de quantité')}
-            sx={{ fontFamily: FONT_MONO, fontSize: '0.62rem', fontWeight: 700, color: 'text.disabled' }}
+            title={t('Quantity multiplier', 'Multiplicateur de quantité', 'Mengenmultiplikator')}
+            sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', fontWeight: 700, color: 'text.disabled' }}
           >
             ×{multiplier}
           </Typography>
@@ -422,7 +444,7 @@ export function BuildIndexKnob({ score, color }: { score: number; color: string 
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - Math.max(0, Math.min(BUILD_INDEX_MAX, score)) / BUILD_INDEX_MAX)}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          style={{ transition: 'stroke-dashoffset 500ms cubic-bezier(.22,1,.36,1), stroke 300ms ease' }}
+          style={{ transition: motion(['stroke-dashoffset', 'stroke'], 'enter') }}
         />
       </svg>
       <Box
@@ -462,7 +484,7 @@ export function BuildIndexKnob({ score, color }: { score: number; color: string 
             mt: 0.25,
           }}
         >
-          {t('Build index', 'Indice de build', 'Build-Index')}
+          {t('Build index', 'Indice de qualité', 'Build-Index')}
         </Typography>
       </Box>
     </Box>
@@ -518,10 +540,10 @@ export function StatMeterRow({ meter }: { meter: StatMeter }) {
       ? theme.palette.success.main
       : theme.palette.error.main;
   const outcome = meter.neutral
-    ? t('Unchanged', 'Inchangé')
+    ? t('Unchanged', 'Inchangé', 'Unverändert')
     : meter.improved
-      ? t('Improved', 'Amélioré')
-      : t('Degraded', 'Dégradé');
+      ? t('Improved', 'Amélioré', 'Verbessert')
+      : t('Degraded', 'Dégradé', 'Verschlechtert');
 
   return (
     <Box component="article" aria-label={`${meter.label}: ${outcome}`} sx={{ minWidth: 0 }}>
@@ -533,14 +555,14 @@ export function StatMeterRow({ meter }: { meter: StatMeter }) {
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, flexShrink: 0, fontFamily: FONT_MONO }}>
           <Typography
-            title={t('Base value', 'Valeur de base')}
+            title={t('Base value', 'Valeur de base', 'Basiswert')}
             sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}
           >
             {formatStatValue(meter.key, meter.base)}
           </Typography>
           <Typography sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}>→</Typography>
           <Typography
-            title={t('Projected value', 'Valeur projetée')}
+            title={t('Projected value', 'Valeur projetée', 'Voraussichtlicher Wert')}
             sx={{ fontSize: '0.72rem', fontWeight: 700, color: 'text.primary' }}
           >
             <ValueFeedback value={formatStatValue(meter.key, meter.final)} />
@@ -574,7 +596,7 @@ export function StatMeterRow({ meter }: { meter: StatMeter }) {
             width: `${meter.fillFinal}%`,
             backgroundColor: meter.neutral ? theme.palette.primary.main : color,
             opacity: 0.85,
-            transition: 'width 300ms cubic-bezier(.22,1,.36,1)',
+            transition: motion('width', 'enter'),
           }}
         />
       </Box>

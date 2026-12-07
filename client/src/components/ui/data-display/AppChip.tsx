@@ -1,4 +1,5 @@
 import type { MouseEventHandler, ReactNode } from 'react';
+import { CloseIcon } from '../../../ui/icons';
 import { Box, ButtonBase, alpha, type SxValue, useTheme } from '../../../ui/system';
 
 export type AppChipTone = 'default' | 'primary' | 'info' | 'success' | 'warning' | 'danger';
@@ -72,7 +73,7 @@ export function AppChip({
           minWidth: 0,
           height,
           px: compact ? 1 : 1.25,
-          borderRadius: 0.75,
+          borderRadius: 'var(--sc-radius-control)',
           border: `1px solid ${resolvedOutlined ? alpha(chipColor, 0.5) : selected ? alpha(chipColor, 0.65) : 'transparent'}`,
           backgroundColor: resolvedOutlined ? 'transparent' : selected ? alpha(chipColor, 0.2) : alpha(chipColor, 0.12),
           color: chipColor,
@@ -113,7 +114,7 @@ export function AppChip({
             '&:hover': { backgroundColor: alpha(chipColor, 0.18) },
           }}
         >
-          <span aria-hidden="true">×</span>
+          <CloseIcon aria-hidden="true" sx={{ fontSize: 10 }} />
         </ButtonBase>
       )}
     </Box>

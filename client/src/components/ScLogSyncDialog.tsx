@@ -52,9 +52,9 @@ export function SyncBlueprintsButton({
   const unmatchedCount = (sync.live?.unmatchedNames.length ?? 0) + (sync.ptu?.unmatchedNames.length ?? 0);
   const pendingScopes = (['live', 'ptu'] as const).filter(scope => sync[scope]?.pendingCatalog);
   const tooltipTitle = !isLoggedIn
-    ? t('Login with Discord to sync your inventory', 'Connecte-toi avec Discord pour synchroniser')
+    ? t('Login with Discord to sync your inventory', 'Connectez-vous avec Discord pour synchroniser')
     : !hasPath
-      ? t('No Star Citizen installation detected', 'Aucune installation Star Citizen détectée')
+      ? t('No Star Citizen installation detected', 'Aucune installation Star Citizen détectée', 'Keine Star-Citizen-Installation gefunden')
       : displayedError ?? '';
 
   const appVariant = variant === 'contained' ? 'primary' : variant === 'text' ? 'ghost' : 'secondary';
@@ -95,7 +95,7 @@ export function SyncBlueprintsButton({
               ? t('Scanning…', 'Scan…')
               : t('Syncing…', 'Sync…'))
             : isPartial
-              ? t('Partially synced', 'Synchronisation partielle')
+              ? t('Partially synced', 'Synchronisation partielle', 'Teilweise synchronisiert')
             : isDone
               ? t('Synced', 'Synchronisé')
               : t('Sync game', 'Sync game')}
@@ -105,22 +105,22 @@ export function SyncBlueprintsButton({
     <AppDialog
       open={detailsOpen}
       onOpenChange={setDetailsOpen}
-      title={t('Blueprint synchronization', 'Synchronisation des blueprints')}
+      title={t('Blueprint synchronization', 'Synchronisation des blueprints', 'Blueprint-Synchronisierung')}
       closeLabel={t('Close', 'Fermer')}
       footer={<AppButton variant="secondary" onClick={() => setDetailsOpen(false)}>{t('Close', 'Fermer')}</AppButton>}
     >
-      {isBusy && <p role="status">{t('Reading logs and synchronizing…', 'Lecture des logs et synchronisation…')}</p>}
+      {isBusy && <p role="status">{t('Reading logs and synchronizing…', 'Lecture des logs et synchronisation…', 'Logs werden gelesen und synchronisiert…')}</p>}
       {(['live', 'ptu'] as const).map(scope => {
         const result = sync[scope];
         if (!result?.scanned || result.pendingCatalog) return null;
-        return <p key={scope}>{scope.toUpperCase()} — {t(`${result.matchedIds.length} blueprints recognized.`, `${result.matchedIds.length} blueprints reconnus.`)}</p>;
+        return <p key={scope}>{scope.toUpperCase()} — {t(`${result.matchedIds.length} blueprints recognized.`, `${result.matchedIds.length} blueprints reconnus.`, `${result.matchedIds.length} Blueprints erkannt.`)}</p>;
       })}
-      {isDone && <AppAlert severity="success">{t('Synchronization complete.', 'Synchronisation terminée.')}</AppAlert>}
+      {isDone && <AppAlert severity="success">{t('Synchronization complete.', 'Synchronisation terminée.', 'Synchronisierung abgeschlossen.')}</AppAlert>}
       {pendingScopes.map(scope => <AppAlert key={scope} severity="warning">
-        {t(`No ${scope.toUpperCase()} catalog is currently published. Detected names are saved on this computer. Run Sync game again once the catalog is available.`, `Aucun catalogue ${scope.toUpperCase()} n’est actuellement publié. Les noms détectés sont conservés sur cet ordinateur. Relance Sync game lorsque le catalogue sera disponible.`)}
+        {t(`No ${scope.toUpperCase()} catalog is currently published. Detected names are saved on this computer. Run Sync game again once the catalog is available.`, `Aucun catalogue ${scope.toUpperCase()} n’est actuellement publié. Les noms détectés sont conservés sur cet ordinateur. Relancez « Synchroniser le jeu » lorsque le catalogue sera disponible.`, `Derzeit ist kein ${scope.toUpperCase()}-Katalog veröffentlicht. Erkannte Namen sind auf diesem Computer gespeichert. Starte „Spiel synchronisieren“ erneut, sobald der Katalog verfügbar ist.`)}
       </AppAlert>)}
       {displayedError && <AppAlert severity="error" sx={{ overflowWrap: 'anywhere' }}>{displayedError}</AppAlert>}
-      {(isDone || isPartial) && unmatchedCount > 0 && <AppAlert severity="warning">{t(`${unmatchedCount} blueprint names could not be matched to the catalog.`, `${unmatchedCount} noms de blueprints ne correspondent pas au catalogue.`)}</AppAlert>}
+      {(isDone || isPartial) && unmatchedCount > 0 && <AppAlert severity="warning">{t(`${unmatchedCount} blueprint names could not be matched to the catalog.`, `${unmatchedCount} noms de blueprints ne correspondent pas au catalogue.`, `${unmatchedCount} Blueprint-Namen konnten keinem Katalogeintrag zugeordnet werden.`)}</AppAlert>}
     </AppDialog>
     </>
   );

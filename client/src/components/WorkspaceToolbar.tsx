@@ -9,8 +9,8 @@ export function WorkspaceToolbar({ view }: { view: MainView }) {
   const { t } = useI18n();
   useEffect(() => { document.documentElement.dataset.density = 'compact'; }, []);
   const labels: Record<MainView, string> = {
-    fabricator: t('Fabricator', 'Fabricator', 'Fertigung'),
-    blueprints: t('Blueprint library', 'Bibliothèque de blueprints', 'Bauplanbibliothek'),
+    fabricator: t('Workbench', 'Atelier', 'Werkbank'),
+    blueprints: t('Blueprint library', 'Bibliothèque de blueprints', 'Blueprintbibliothek'),
     missions: t('Mission intelligence', 'Renseignements missions', 'Missionsübersicht'),
     resources: t('Resource database', 'Base de ressources', 'Ressourcendatenbank'),
     planner: t('Operations planner', 'Planification des opérations', 'Einsatzplanung'),
@@ -43,7 +43,7 @@ export function WorkspaceToolbar({ view }: { view: MainView }) {
           component="span"
           sx={{ display: { xs: 'none', sm: 'inline' }, color: 'text.disabled' }}
         >
-          SC CRAFT /{' '}
+          Item Fabricator /{' '}
         </Box>
         {labels[view]}
       </Typography>

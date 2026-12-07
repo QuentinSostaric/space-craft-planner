@@ -1,4 +1,4 @@
-import { Box, Stack, Typography, alpha, useTheme } from '../../ui/system';
+import { Box, Stack, Typography, alpha, useTheme, motion } from '../../ui/system';
 import { Avatar, Card, CardActionArea, CardMedia } from '../ui/primitives';
 import { AppChip } from '../ui/data-display/AppChip';
 import { memo } from 'react';
@@ -32,9 +32,9 @@ function getResourceFamilyLabel(
 ): string {
   switch (visualKind) {
     case 'metal':
-      return lang === 'fr' ? 'Metal' : lang === 'de' ? 'Metall' : 'Metal';
+      return lang === 'fr' ? 'Métal' : lang === 'de' ? 'Metall' : 'Metal';
     case 'mineral':
-      return lang === 'fr' ? 'Mineral' : lang === 'de' ? 'Mineral' : 'Mineral';
+      return lang === 'fr' ? 'Minéral' : lang === 'de' ? 'Mineral' : 'Mineral';
     case 'crystal':
       return lang === 'fr' ? 'Cristal' : lang === 'de' ? 'Kristall' : 'Crystal';
     case 'ice':
@@ -141,7 +141,7 @@ export const ResourceAssetCard = memo(function ResourceAssetCard({
             color={missionCount > 0 ? 'primary' : 'default'}
             label={
               missionCount > 0
-                ? t('Mission-linked', 'Liee aux missions', 'Missionsbezogen')
+                ? t('Mission-linked', 'Liée aux missions', 'Missionsbezogen')
                 : t('No missions', 'Sans mission', 'Keine Missionen')
             }
           />
@@ -268,7 +268,7 @@ export const ResourceAssetCard = memo(function ResourceAssetCard({
         display: 'flex',
         flexDirection: 'column',
         backgroundColor: 'background.paper',
-        transition: 'transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease',
+        transition: motion(['transform', 'box-shadow', 'border-color'], 'state'),
         '&:hover': {
           transform: 'none',
           borderColor: onOpen ? 'primary.main' : undefined,

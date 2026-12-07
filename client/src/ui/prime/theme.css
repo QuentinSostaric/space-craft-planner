@@ -260,7 +260,7 @@ html[data-theme='light'] {
   height: 100%;
   box-sizing: border-box;
   border: 1px solid var(--sc-border-strong);
-  border-radius: 3px;
+  border-radius: var(--sc-radius-control);
 }
 
 .p-checkbox:has(.p-checkbox-input:focus-visible) .p-checkbox-box {
@@ -318,7 +318,7 @@ html[data-theme='light'] {
  * Grab feedback. Every rule restates the centring translate because `transform`
  * is one property — dropping it here would snap the handle back off the rail
  * for the duration of the hover. The global prefers-reduced-motion guard in
- * theme.ts collapses the durations, so the scale still reads as a state change
+ * ui/workspace.css collapses the durations, so the scale still reads as a state change
  * without the travel.
  */
 .p-slider:not(.p-disabled).p-slider-horizontal .p-slider-handle:hover {

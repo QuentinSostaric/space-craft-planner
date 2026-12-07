@@ -280,7 +280,7 @@ export function useAccountController() {
     } catch {
       return t(
         "Saved installation paths could not be read. Add them again below.",
-        "Les chemins enregistrés sont illisibles. Ajoute-les à nouveau ci-dessous.",
+        "Les chemins enregistrés sont illisibles. Ajoutez-les à nouveau ci-dessous.",
         "Gespeicherte Installationspfade sind ungültig. Füge sie unten erneut hinzu.",
       );
     }
@@ -924,7 +924,7 @@ export function useAccountController() {
     const confirmed = await requestConfirmation(
       t(
         "Delete your cloud account and Discord-linked data permanently? This also signs you out.",
-        "Supprimer definitivement ton compte cloud et les donnees liees a Discord ? Cela te deconnectera aussi.",
+        "Supprimer définitivement votre compte cloud et les données liées à Discord ? Vous serez aussi déconnecté.",
         "Soll dein Cloud-Konto mit den Discord-gebundenen Daten dauerhaft gelöscht werden? Du wirst dabei auch abgemeldet.",
       ),
     );
@@ -936,7 +936,7 @@ export function useAccountController() {
       () => deleteAccount(),
       t(
         "Failed to delete the account.",
-        "La suppression du compte a echoue.",
+        "La suppression du compte a échoué.",
         "Das Konto konnte nicht gelöscht werden.",
       ),
     );
@@ -946,8 +946,8 @@ export function useAccountController() {
     const confirmed = await requestConfirmation(
       t(
         "Copy your LIVE favorites, inventory, planner, organization shares and craft requests into PTU? This replaces the current PTU account data.",
-        "Copier tes favoris, inventaire, planner, partages d organisation et demandes de craft LIVE vers le PTU ? Cela remplace les donnees de compte PTU actuelles.",
-        "LIVE-Favoriten, Inventar, Planner, Organisationsfreigaben und Craft-Anfragen nach PTU kopieren? Das ersetzt die aktuellen PTU-Kontodaten.",
+        "Copier vos favoris, inventaire, planificateur, partages d’organisation et demandes de craft LIVE vers le PTU ? Cela remplace les données actuelles du compte PTU.",
+        "LIVE-Favoriten, Inventar, Planer, Organisationsfreigaben und Craft-Anfragen nach PTU kopieren? Das ersetzt die aktuellen PTU-Kontodaten.",
       ),
     );
     if (!confirmed) {
@@ -958,7 +958,7 @@ export function useAccountController() {
       () => copyLiveDataToPtu(),
       t(
         "Failed to copy LIVE account data to PTU.",
-        "La copie des donnees de compte LIVE vers PTU a echoue.",
+        "La copie des données du compte LIVE vers le PTU a échoué.",
         "Die LIVE-Kontodaten konnten nicht nach PTU kopiert werden.",
       ),
     );
@@ -1034,7 +1034,7 @@ export function useAccountController() {
       },
       t(
         "Failed to import the local collections.",
-        "L import des collections locales a echoue.",
+        "L’import des collections locales a échoué.",
         "Der Import der lokalen Sammlungen ist fehlgeschlagen.",
       ),
     );
@@ -1056,7 +1056,7 @@ export function useAccountController() {
       setRsiCopyFeedback(
         t(
           "Verification code copied.",
-          "Code de verification copie.",
+          "Code de vérification copié.",
           "Verifizierungscode kopiert.",
         ),
       );
@@ -1064,7 +1064,7 @@ export function useAccountController() {
       setRsiCopyFeedback(
         t(
           "Copy failed. Select the code manually.",
-          "La copie a echoue. Selectionne le code manuellement.",
+          "La copie a échoué. Sélectionnez le code manuellement.",
           "Kopieren fehlgeschlagen. Bitte den Code manuell markieren.",
         ),
       );
@@ -1096,7 +1096,7 @@ export function useAccountController() {
         },
         t(
           "Failed to verify the RSI account.",
-          "La verification du compte RSI a echoue.",
+          "La vérification du compte RSI a échoué.",
           "Die Verifizierung des RSI-Kontos ist fehlgeschlagen.",
         ),
       );
@@ -1127,7 +1127,7 @@ export function useAccountController() {
       },
       t(
         "Failed to update onboarding.",
-        "La mise a jour de l onboarding a echoue.",
+        "La mise à jour de l’accueil a échoué.",
         "Onboarding konnte nicht aktualisiert werden.",
       ),
     );
@@ -1138,7 +1138,7 @@ export function useAccountController() {
       !(await requestConfirmation(
         t(
           "Unlink your RSI identity? Organization access and sharing will be removed. Your personal inventory is kept.",
-          "Délier ton identité RSI ? L’accès aux organisations et leurs partages seront retirés. Ton inventaire personnel est conservé.",
+          "Délier votre identité RSI ? L’accès aux organisations et à leurs partages sera retiré. Votre inventaire personnel est conservé.",
           "RSI-Identität trennen? Organisationszugang und Freigaben werden entfernt. Dein persönliches Inventar bleibt erhalten.",
         ),
       ))
@@ -1148,7 +1148,7 @@ export function useAccountController() {
       () => unlinkRsiAccount(),
       t(
         "Failed to remove the RSI account link.",
-        "La suppression du lien RSI a echoue.",
+        "La suppression du lien RSI a échoué.",
         "Die RSI-Verknüpfung konnte nicht entfernt werden.",
       ),
     );
@@ -1217,7 +1217,7 @@ export function useAccountController() {
           ? error.message
           : t(
               "Failed to update blueprint sharing.",
-              "La mise a jour du partage blueprint a echoue.",
+              "La mise à jour du partage de blueprint a échoué.",
               "Die Blueprint-Freigabe konnte nicht aktualisiert werden.",
             ),
       );
@@ -1348,7 +1348,7 @@ export function useAccountController() {
         setResourceBatchError(
           t(
             "This resource lot was removed. Close the editor and refresh your inventory.",
-            "Ce lot a été retiré. Ferme l’éditeur et actualise ton inventaire.",
+            "Ce lot a été retiré. Fermez l’éditeur et actualisez votre inventaire.",
             "Dieser Bestand wurde entfernt. Schließe den Editor und aktualisiere dein Inventar.",
           ),
         );
@@ -1363,8 +1363,8 @@ export function useAccountController() {
         setResourceBatchError(
           t(
             "Choose a valid resource for every row before saving.",
-            "Choisis une ressource valide sur chaque ligne avant d enregistrer.",
-            "Wahle fur jede Zeile eine gultige Ressource, bevor du speicherst.",
+            "Choisissez une ressource valide sur chaque ligne avant d’enregistrer.",
+            "Wähle für jede Zeile eine gültige Ressource, bevor du speicherst.",
           ),
         );
         return;
@@ -1382,8 +1382,8 @@ export function useAccountController() {
         setResourceBatchError(
           t(
             "Enter a valid quantity on every row before saving.",
-            "Saisis une quantite valide sur chaque ligne avant d enregistrer.",
-            "Gib in jeder Zeile eine gultige Menge ein, bevor du speicherst.",
+            "Saisissez une quantité valide sur chaque ligne avant d’enregistrer.",
+            "Gib in jeder Zeile eine gültige Menge ein, bevor du speicherst.",
           ),
         );
         return;
@@ -1465,7 +1465,7 @@ export function useAccountController() {
           ? error.message
           : t(
               "Failed to update the resource inventory.",
-              "La mise a jour de l inventaire des ressources a echoue.",
+              "La mise à jour de l’inventaire des ressources a échoué.",
               "Das Ressourceninventar konnte nicht aktualisiert werden.",
             ),
       );
@@ -1506,8 +1506,8 @@ export function useAccountController() {
       setResourceBulkShareError(
         t(
           "Choose which linked organization should receive these resource shares.",
-          "Choisis quelle organisation liee doit recevoir ce partage de ressources.",
-          "Wahle aus, welche verknupfte Organisation diese Ressourcenfreigabe erhalten soll.",
+          "Choisissez l’organisation liée qui doit recevoir ce partage de ressources.",
+          "Wähle aus, welche verknüpfte Organisation diese Ressourcenfreigabe erhalten soll.",
         ),
       );
       return;
@@ -1531,8 +1531,8 @@ export function useAccountController() {
       setResourceBulkShareError(
         t(
           "Minimum quality cannot be higher than maximum quality.",
-          "La qualite minimale ne peut pas etre superieure a la qualite maximale.",
-          "Die minimale Qualitat kann nicht hoher als die maximale Qualitat sein.",
+          "La qualité minimale ne peut pas être supérieure à la qualité maximale.",
+          "Die minimale Qualität kann nicht höher als die maximale Qualität sein.",
         ),
       );
       return;
@@ -1542,8 +1542,8 @@ export function useAccountController() {
       setResourceBulkShareError(
         t(
           "No stored resource entries match this filter yet.",
-          "Aucune entree ressource stockee ne correspond encore a ce filtre.",
-          "Keine gespeicherten Ressourceneintrage passen aktuell zu diesem Filter.",
+          "Aucune ressource stockée ne correspond encore à ce filtre.",
+          "Keine gespeicherten Ressourceneinträge passen aktuell zu diesem Filter.",
         ),
       );
       return;
@@ -1553,8 +1553,8 @@ export function useAccountController() {
       setResourceBulkShareError(
         t(
           "All matching entries are already shared with this organization.",
-          "Toutes les entrees correspondantes sont deja partagees avec cette organisation.",
-          "Alle passenden Eintrage sind bereits mit dieser Organisation geteilt.",
+          "Toutes les entrées correspondantes sont déjà partagées avec cette organisation.",
+          "Alle passenden Einträge sind bereits mit dieser Organisation geteilt.",
         ),
       );
       return;
@@ -1588,8 +1588,8 @@ export function useAccountController() {
       setResourceCollectionNotice(
         t(
           `${bulkResourceSharePreview.newEntryIds.length} resource entries shared with ${organizationSid}.`,
-          `${bulkResourceSharePreview.newEntryIds.length} entrees ressource partagees avec ${organizationSid}.`,
-          `${bulkResourceSharePreview.newEntryIds.length} Ressourceneintrage wurden mit ${organizationSid} geteilt.`,
+          `${bulkResourceSharePreview.newEntryIds.length} entrées de ressources partagées avec ${organizationSid}.`,
+          `${bulkResourceSharePreview.newEntryIds.length} Ressourceneinträge wurden mit ${organizationSid} geteilt.`,
         ),
       );
     } catch (error) {
@@ -1598,7 +1598,7 @@ export function useAccountController() {
           ? error.message
           : t(
               "Failed to update resource sharing.",
-              "La mise a jour du partage des ressources a echoue.",
+              "La mise à jour du partage des ressources a échoué.",
               "Die Ressourcenfreigabe konnte nicht aktualisiert werden.",
             ),
       );
@@ -1650,7 +1650,7 @@ export function useAccountController() {
           ? error.message
           : t(
               "Failed to update resource sharing.",
-              "La mise a jour du partage des ressources a echoue.",
+              "La mise à jour du partage des ressources a échoué.",
               "Die Ressourcenfreigabe konnte nicht aktualisiert werden.",
             ),
       );
@@ -1672,13 +1672,13 @@ export function useAccountController() {
       !(await requestConfirmation(
         t(
           `Remove ${entry.resourceName} from your inventory? Its organization shares will also be removed.`,
-          `Retirer ${entry.resourceName} de ton inventaire ? Ses partages avec les organisations seront également retirés.`,
+          `Retirer ${entry.resourceName} de votre inventaire ? Ses partages avec les organisations seront également retirés.`,
           `${entry.resourceName} aus dem Inventar entfernen? Die Organisationsfreigaben werden ebenfalls entfernt.`,
         ),
         {
           title: t(
             "Remove resource?",
-            "Retirer la ressource ?",
+            "Retirer la ressource ?",
             "Ressource entfernen?",
           ),
           label: t(
@@ -1698,7 +1698,7 @@ export function useAccountController() {
           throw new Error(
             t(
               "Your account changed. Please try again.",
-              "Ton compte a changé. Réessaie.",
+              "Votre compte a changé. Réessayez.",
               "Dein Konto hat sich geändert. Bitte erneut versuchen.",
             ),
           );
@@ -1715,7 +1715,7 @@ export function useAccountController() {
           ? error.message
           : t(
               "Failed to update the resource inventory.",
-              "La mise a jour de l inventaire des ressources a echoue.",
+              "La mise à jour de l’inventaire des ressources a échoué.",
               "Das Ressourceninventar konnte nicht aktualisiert werden.",
             ),
       );
@@ -1739,7 +1739,7 @@ export function useAccountController() {
       setOrganizationError(
         t(
           "This organization is already linked to your account.",
-          "Cette organisation est deja liee a ton compte.",
+          "Cette organisation est déjà liée à votre compte.",
           "Diese Organisation ist bereits mit deinem Konto verknüpft.",
         ),
       );
@@ -1758,7 +1758,7 @@ export function useAccountController() {
           ? error.message
           : t(
               "Failed to add the organization.",
-              "L ajout de l organisation a echoue.",
+              "L’ajout de l’organisation a échoué.",
               "Die Organisation konnte nicht hinzugefügt werden.",
             ),
       );
@@ -1779,7 +1779,7 @@ export function useAccountController() {
           ? error.message
           : t(
               "Failed to remove the organization.",
-              "La suppression de l organisation a echoue.",
+              "La suppression de l’organisation a échoué.",
               "Die Organisation konnte nicht entfernt werden.",
             ),
       );
@@ -1841,7 +1841,7 @@ export function useAccountController() {
       setOrganizationNotice(
         t(
           "Your organization claim request was sent for manual review.",
-          "Ta demande de claim d organisation a ete envoyee pour revue manuelle.",
+          "Votre demande de revendication d’organisation a été envoyée pour examen manuel.",
           "Deine Organisationsanfrage wurde zur manuellen Prüfung gesendet.",
         ),
       );
@@ -1852,7 +1852,7 @@ export function useAccountController() {
           ? error.message
           : t(
               "Failed to send the organization claim request.",
-              "L envoi de la demande de claim d organisation a echoue.",
+              "L’envoi de la demande de revendication d’organisation a échoué.",
               "Die Organisationsanfrage konnte nicht gesendet werden.",
             ),
       );
@@ -1875,7 +1875,7 @@ export function useAccountController() {
       setOrganizationNotice(
         t(
           "Organization deleted from the app.",
-          "Organisation supprimee de l appli.",
+          "Organisation supprimée de l’app.",
           "Organisation wurde aus der App entfernt.",
         ),
       );
@@ -1886,7 +1886,7 @@ export function useAccountController() {
           ? error.message
           : t(
               "Failed to delete the organization.",
-              "La suppression de l organisation a echoue.",
+              "La suppression de l’organisation a échoué.",
               "Die Organisation konnte nicht gelöscht werden.",
             ),
       );
@@ -1910,12 +1910,12 @@ export function useAccountController() {
         enabled
           ? t(
               "Blueprint sharing enabled for this organization.",
-              "Le partage de blueprints est active pour cette organisation.",
+              "Le partage de blueprints est activé pour cette organisation.",
               "Die Blueprint-Freigabe ist für diese Organisation aktiviert.",
             )
           : t(
               "Blueprint sharing disabled for this organization.",
-              "Le partage de blueprints est desactive pour cette organisation.",
+              "Le partage de blueprints est désactivé pour cette organisation.",
               "Die Blueprint-Freigabe ist für diese Organisation deaktiviert.",
             ),
       );
@@ -1926,7 +1926,7 @@ export function useAccountController() {
           ? error.message
           : t(
               "Failed to update organization blueprint sharing.",
-              "La mise a jour du partage des blueprints de l organisation a echoue.",
+              "La mise à jour du partage des blueprints de l’organisation a échoué.",
               "Die Blueprint-Freigabe der Organisation konnte nicht aktualisiert werden.",
             ),
       );
@@ -1948,18 +1948,18 @@ export function useAccountController() {
         decision === "accepted"
           ? t(
               "Craft request accepted.",
-              "Demande de craft acceptee.",
+              "Demande de craft acceptée.",
               "Craft-Anfrage angenommen.",
             )
           : decision === "denied"
             ? t(
                 "Craft request denied.",
-                "Demande de craft refusee.",
+                "Demande de craft refusée.",
                 "Craft-Anfrage abgelehnt.",
               )
             : t(
                 "Craft request closed.",
-                "Demande de craft cloturee.",
+                "Demande de craft clôturée.",
                 "Craft-Anfrage geschlossen.",
               ),
       );
@@ -1969,7 +1969,7 @@ export function useAccountController() {
           ? error.message
           : t(
               "Failed to answer the craft request.",
-              "La reponse a la demande de craft a echoue.",
+              "La réponse à la demande de craft a échoué.",
               "Die Craft-Anfrage konnte nicht beantwortet werden.",
             ),
       );
@@ -2025,7 +2025,7 @@ export function useAccountController() {
       },
       t(
         "Unable to download your data.",
-        "Impossible de télécharger tes données.",
+        "Impossible de télécharger vos données.",
         "Deine Daten konnten nicht heruntergeladen werden.",
       ),
     );

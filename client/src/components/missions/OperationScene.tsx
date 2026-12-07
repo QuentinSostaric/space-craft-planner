@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { MissionOperation } from '../../types/missionOperations';
-import { useI18n } from '../../i18n/I18nContext';
+import { loc, useI18n } from '../../i18n/I18nContext';
 import { operationImages, qvLaserImage, orisonStepImages, type OperationImage } from './operationImages';
 
 export function operationIcon(id: string) {
@@ -11,10 +11,10 @@ function LocationImage({ reference, title, icon }: { reference?: OperationImage;
   const { t, lang } = useI18n();
   const [failed, setFailed] = useState(false);
   return <figure className="operation-scene">
-    {reference && !failed ? <img className="operation-photo" src={reference.url} alt={lang === 'fr' ? reference.description.fr : reference.description.en} style={{ objectPosition: reference.position ?? 'center' }} onError={() => setFailed(true)} decoding="async" referrerPolicy="no-referrer" />
+    {reference && !failed ? <img className="operation-photo" src={reference.url} alt={loc(reference.description, lang)} style={{ objectPosition: reference.position ?? 'center' }} onError={() => setFailed(true)} decoding="async" referrerPolicy="no-referrer" />
       : <div className="operation-photo-fallback"><i className={`pi ${icon}`} aria-hidden="true" /></div>}
-    {reference && !failed && <a className="operation-photo-credit" href={reference.source} target="_blank" rel="noopener noreferrer" aria-label={`${t('Image credit', 'Crédit image')} : ${reference.credit}`}>{reference.credit}</a>}
-    <figcaption className="operation-photo-label"><span>{failed ? t('Image unavailable', 'Image indisponible') : t('Location reference', 'Repère visuel')}</span><strong>{reference?.place ?? title}</strong></figcaption>
+    {reference && !failed && <a className="operation-photo-credit" href={reference.source} target="_blank" rel="noopener noreferrer" aria-label={`${t('Image credit', 'Crédit image', 'Bildnachweis')} : ${reference.credit}`}>{reference.credit}</a>}
+    <figcaption className="operation-photo-label"><span>{failed ? t('Image unavailable', 'Image indisponible', 'Bild nicht verfügbar') : t('Location reference', 'Repère visuel', 'Ortsreferenz')}</span><strong>{reference?.place ?? title}</strong></figcaption>
   </figure>;
 }
 

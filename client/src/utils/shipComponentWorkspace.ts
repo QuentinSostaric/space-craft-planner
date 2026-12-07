@@ -181,13 +181,13 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     BRIEF_SECTION(),
     createMetricGridSection(
       'detection-suite',
-      ls('Detection suite', 'Suite detection', 'Erfassungsprofil'),
+      ls('Detection suite', 'Suite détection', 'Erfassungsprofil'),
       ['standardSensitivity', 'rsSensitivity', 'batterySlot', 'focusAngleRange'],
     ),
     createScannerMatrixSection(),
     createFieldDataSection(
       'scanner-integration',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['mass'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -201,7 +201,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'nozzle-field-data',
-      ls('Field data', 'Donnees terrain', 'Felddaten'),
+      ls('Field data', 'Données de terrain', 'Felddaten'),
       {
         metricIds: ['mass', 'charges'],
         factIds: ['itemType'],
@@ -219,7 +219,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'fuel-pod-field-data',
-      ls('Field data', 'Donnees terrain', 'Felddaten'),
+      ls('Field data', 'Données de terrain', 'Felddaten'),
       {
         metricIds: ['grade'],
         factIds: ['itemType', 'capacity', 'flowRate'],
@@ -237,7 +237,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'salvage-head-field-data',
-      ls('Field data', 'Donnees terrain', 'Felddaten'),
+      ls('Field data', 'Données de terrain', 'Felddaten'),
       {
         metricIds: ['mass', 'grade'],
         factIds: ['itemType', 'moduleCapacity', 'size'],
@@ -255,7 +255,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'scraper-field-data',
-      ls('Field data', 'Donnees terrain', 'Felddaten'),
+      ls('Field data', 'Données de terrain', 'Felddaten'),
       {
         metricIds: ['activationMethod', 'charges', 'subtype', 'mass'],
         factIds: ['itemType', 'extractionSpeed', 'extractionEfficiency', 'radius'],
@@ -273,7 +273,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'tractor-field-data',
-      ls('Field data', 'Donnees terrain', 'Felddaten'),
+      ls('Field data', 'Données de terrain', 'Felddaten'),
       {
         metricIds: ['subtype', 'mass'],
         factIds: ['itemType', 'maxRange', 'fullStrengthDistance', 'maxAngle'],
@@ -291,7 +291,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'buff-field-data',
-      ls('Field data', 'Donnees terrain', 'Felddaten'),
+      ls('Field data', 'Données de terrain', 'Felddaten'),
       {
         metricIds: ['subtype', 'mass'],
         factIds: ['itemType'],
@@ -314,7 +314,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'mining-laser-field-data',
-      ls('Field data', 'Donnees terrain', 'Felddaten'),
+      ls('Field data', 'Données de terrain', 'Felddaten'),
       {
         factIds: ['itemType', 'size', 'grade', 'resistance', 'laserInstability'],
         includeCommonMetrics: true,
@@ -331,7 +331,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'active-module-field-data',
-      ls('Field data', 'Donnees terrain', 'Felddaten'),
+      ls('Field data', 'Données de terrain', 'Felddaten'),
       {
         metricIds: ['activationMethod', 'charges', 'subtype', 'mass'],
         factIds: ['itemType', 'duration', 'uses', 'resistance', 'shatterDamage'],
@@ -349,7 +349,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'passive-module-field-data',
-      ls('Field data', 'Donnees terrain', 'Felddaten'),
+      ls('Field data', 'Données de terrain', 'Felddaten'),
       {
         metricIds: ['activationMethod', 'charges', 'subtype'],
         factIds: ['itemType', 'optimalChargeWindowSize', 'resistance', 'inertMaterialLevel'],
@@ -367,7 +367,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'powerplant-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'grade', 'mass'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -381,7 +381,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'cooler-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'grade'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -395,7 +395,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'shield-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'grade'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -409,7 +409,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'quantum-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'grade', 'mass'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -423,7 +423,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'radar-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'grade', 'mass'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -437,7 +437,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'weapon-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'grade'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -451,7 +451,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'rack-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'grade'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -465,7 +465,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'emp-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'mass'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -479,7 +479,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'qed-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'mass'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -493,7 +493,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'jump-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'grade'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -507,7 +507,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'thruster-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'grade'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -516,12 +516,12 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     BRIEF_SECTION(),
     createMetricGridSection(
       'tank-profile',
-      ls('Tank profile', 'Profil reservoir', 'Tankprofil'),
+      ls('Tank profile', 'Profil réservoir', 'Tankprofil'),
       ['capacity', 'transferRate', 'mass', 'compatibleHull', 'gridFootprint'],
     ),
     createFieldDataSection(
       'tank-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'grade'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -535,7 +535,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'intake-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'grade'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -549,7 +549,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'battery-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'grade'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -563,7 +563,7 @@ export const SHIP_COMPONENT_LEFT_COLUMN_LAYOUTS: Record<
     ),
     createFieldDataSection(
       'computer-field-data',
-      ls('Integration data', 'Donnees integration', 'Integrationsdaten'),
+      ls('Integration data', 'Données d’intégration', 'Integrationsdaten'),
       { metricIds: ['size', 'grade'], includeCommonMetrics: true },
     ),
     TECHNICAL_TAGS_SECTION(),
@@ -597,7 +597,7 @@ function buildCommonMetrics(component: ShipComponentEntry): ShipComponentCommonM
   if (gridSize) {
     metrics.push({
       id: 'gridSize',
-      label: ls('Grid size', 'Taille grille', 'Rastergrosse'),
+      label: ls('Grid size', 'Taille grille', 'Rastergröße'),
       value: gridSize,
     });
   }
@@ -613,7 +613,7 @@ function buildCommonMetrics(component: ShipComponentEntry): ShipComponentCommonM
   if (attachProfile) {
     metrics.push({
       id: 'attachProfile',
-      label: ls('Attach profile', 'Profil equipement', 'Anbauprofil'),
+      label: ls('Attach profile', 'Profil d’équipement', 'Anbauprofil'),
       value: attachProfile,
     });
   }

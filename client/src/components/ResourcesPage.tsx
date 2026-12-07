@@ -145,11 +145,11 @@ function getResourceFamilyLabel(
 ): string {
   const labels: Record<ResourceFamilyFilter, { en: string; fr: string; de?: string }> = {
     all: { en: 'All', fr: 'Toutes', de: 'Alle' },
-    metal: { en: 'Metal', fr: 'Metal', de: 'Metall' },
-    mineral: { en: 'Mineral', fr: 'Mineral', de: 'Mineral' },
+    metal: { en: 'Metal', fr: 'Métal', de: 'Metall' },
+    mineral: { en: 'Mineral', fr: 'Minéral', de: 'Mineral' },
     crystal: { en: 'Crystal', fr: 'Cristal', de: 'Kristall' },
     ice: { en: 'Ice', fr: 'Glace', de: 'Eis' },
-    'crafting-slot': { en: 'Crafting part', fr: 'Piece de craft', de: 'Fertigungsteil' },
+    'crafting-slot': { en: 'Crafting part', fr: 'Pièce de craft', de: 'Fertigungsteil' },
   };
 
   return loc(labels[family] ?? labels.all, lang);
@@ -161,8 +161,8 @@ function getSourceTypeLabel(
 ): string {
   const labels: Record<ResourceSourceTypeFilter, { en: string; fr: string; de?: string }> = {
     all: { en: 'All', fr: 'Toutes', de: 'Alle' },
-    planetary: { en: 'Planetary', fr: 'Planetaires', de: 'Planetar' },
-    asteroid: { en: 'Asteroid', fr: 'Asteroides', de: 'Asteroid' },
+    planetary: { en: 'Planetary', fr: 'Planétaires', de: 'Planetar' },
+    asteroid: { en: 'Asteroid', fr: 'Astéroïdes', de: 'Asteroid' },
   };
 
   return loc(labels[type], lang);
@@ -342,35 +342,6 @@ function summarizeResourceCraftDemand(
   };
 }
 
-function ResourceFact({ label, value }: { label: string; value: string }) {
-  return (
-    <Paper
-      variant="outlined"
-      sx={{
-        px: 1.5,
-        py: 1.25,
-        minWidth: 0,
-        flex: '1 1 120px',
-        backgroundColor: 'background.paper',
-      }}
-    >
-      <Typography
-        variant="caption"
-        sx={{
-          display: 'block',
-          color: 'text.secondary',
-          mb: 0.5,
-        }}
-      >
-        {label}
-      </Typography>
-      <Typography variant="body2" sx={{ fontWeight: 700 }}>
-        {value}
-      </Typography>
-    </Paper>
-  );
-}
-
 function ResourceThumbnail({ resource, size = 44 }: { resource: Resource; size?: number }) {
   const [imgError, setImgError] = useState(false);
   const imageUrl = resource.visual?.imageUrl ?? null;
@@ -493,6 +464,8 @@ function ResourcePreviewPanel({ resource, insight, providers, linkedBlueprints, 
     || String(left.providerDisplayName ?? '').localeCompare(String(right.providerDisplayName ?? '')),
   ).slice(0, 3);
   return <aside className="resource-inspector" aria-label={t(`${resource.name} preview`, `Aperçu de ${resource.name}`, `${resource.name} Vorschau`)}>
+    {/* Keyed wrapper: switching resource fades the new content in instead of swapping it. */}
+    <div key={resource.id} className="resource-inspector-body">
     <div className="resource-inspector-identity">
       <ResourceThumbnail key={resource.id} resource={resource} size={92} />
       <div><ResourceFamilyChip resource={resource} /><h2>{resource.name}</h2>
@@ -525,12 +498,13 @@ function ResourcePreviewPanel({ resource, insight, providers, linkedBlueprints, 
       <AppButton variant="ghost" size="sm" startIcon={<Inventory2OutlinedIcon />} onClick={() => onAddToInventory(resource)}>{t('Add to inventory', 'Ajouter au stock', 'Zum Bestand')}</AppButton>
     </div>
     <details key={resource.id} className="resource-disclosure">
-      <summary>{t('Uses & properties', 'Usages et propriétés', 'Verwendung & Eigenschaften')}<span>{insight?.blueprintUsageCount ?? 0} bp · {insight?.missionObjectiveContractCount ?? 0} {t('missions', 'missions', 'Missionen')}</span></summary>
+      <summary>{t('Uses & properties', 'Usages et propriétés', 'Verwendung & Eigenschaften')}<span>{t(`${insight?.blueprintUsageCount ?? 0} blueprints`, `${insight?.blueprintUsageCount ?? 0} blueprints`, `${insight?.blueprintUsageCount ?? 0} Blueprints`)} · {insight?.missionObjectiveContractCount ?? 0} {t('missions', 'missions', 'Missionen')}</span></summary>
       <div className="resource-disclosure-content"><p className="resource-muted">{resource.description || t('No description available.', 'Aucune description disponible.', 'Keine Beschreibung verfügbar.')}</p>
         <div className="resource-fact-line"><span>{t('Systems', 'Systèmes', 'Systeme')}</span><strong>{insight?.systems.length ?? 0}</strong></div>
         {linkedBlueprints.length > 0 && <div className="resource-linked-items">{linkedBlueprints.map((blueprint) => <AppButton key={blueprint.id} variant="ghost" size="sm" onClick={() => onOpenBlueprint(blueprint)} endIcon={<ChevronRightOutlinedIcon />} sx={{ justifyContent: 'space-between', width: '100%', textAlign: 'left' }}>{blueprint.name}</AppButton>)}</div>}
       </div>
     </details>
+  </div>
   </aside>;
 }
 
@@ -648,13 +622,13 @@ function ResourceMissionSection({
         </Stack>
         {missionRewardsLoading ? (
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            {t('Loading mission data...', 'Chargement des donnees mission...')}
+            {t('Loading mission data...', 'Chargement des données de mission…')}
           </Typography>
         ) : !hasMissionRewardData ? (
           <DatasetTooOldNotice />
         ) : selection.length === 0 ? (
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            {t('No mission objectives currently reference this resource.', 'Aucun objectif de mission ne reference actuellement cette ressource.')}
+            {t('No mission objectives currently reference this resource.', 'Aucun objectif de mission ne référence actuellement cette ressource.')}
           </Typography>
         ) : (
           <Box
@@ -821,12 +795,12 @@ function ResourceBlueprintUsageSection({
         >
           <Stack direction="row" spacing={1} alignItems="center">
             <ViewInArOutlinedIcon sx={{ color: 'secondary.main', fontSize: '1.1rem' }} />
-            <Typography component="h2" variant="overline">{t('Used In Blueprints', 'Utilisee dans les blueprints')}</Typography>
+            <Typography component="h2" variant="overline">{t('Used In Blueprints', 'Utilisée dans les blueprints')}</Typography>
           </Stack>
           {categoryOptions.length > 1 && (
             <Box
               role="group"
-              aria-label={t('Filter blueprints by category', 'Filtrer les blueprints par catégorie')}
+              aria-label={t('Filter blueprints by category', 'Filtrer les blueprints par catégorie', 'Blueprints nach Kategorie filtern')}
               sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}
             >
               <AppButton
@@ -856,7 +830,7 @@ function ResourceBlueprintUsageSection({
 
         {filteredBlueprints.length === 0 ? (
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            {t('No blueprint currently uses this resource.', 'Aucun blueprint n utilise actuellement cette ressource.')}
+            {t('No blueprint currently uses this resource.', 'Aucun blueprint n’utilise actuellement cette ressource.')}
           </Typography>
         ) : (
           <Box
@@ -1029,8 +1003,8 @@ export function ResourcesPage() {
       setInventoryError(
         t(
           'Enter a valid quantity before adding this resource to the inventory.',
-          'Saisis une quantite valide avant d ajouter cette ressource a l inventaire.',
-          'Gib eine gultige Menge ein, bevor du diese Ressource zum Inventar hinzufugst.',
+          'Saisissez une quantité valide avant d’ajouter cette ressource à l’inventaire.',
+          'Gib eine gültige Menge ein, bevor du diese Ressource zum Inventar hinzufügst.',
         ),
       );
       return;
@@ -1083,7 +1057,7 @@ export function ResourcesPage() {
           ? error.message
           : t(
               'Failed to update the resource inventory.',
-              'La mise a jour de l inventaire de ressources a echoue.',
+              'La mise à jour de l’inventaire de ressources a échoué.',
               'Das Ressourceninventar konnte nicht aktualisiert werden.',
             ),
       );
@@ -1369,12 +1343,12 @@ export function ResourcesPage() {
           inventoryDialog
             ? t(
                 `Add ${inventoryDialog.resourceName} to inventory`,
-                `Ajouter ${inventoryDialog.resourceName} a l inventaire`,
-                `${inventoryDialog.resourceName} zum Inventar hinzufugen`,
+                `Ajouter ${inventoryDialog.resourceName} à l’inventaire`,
+                `${inventoryDialog.resourceName} zum Inventar hinzufügen`,
               )
-            : t('Add resource to inventory', 'Ajouter la ressource a l inventaire')
+            : t('Add resource to inventory', 'Ajouter la ressource à l’inventaire')
         }
-        closeLabel={t('Close inventory dialog', 'Fermer la fenêtre d inventaire')}
+        closeLabel={t('Close inventory dialog', 'Fermer la fenêtre d’inventaire', 'Inventardialog schließen')}
         dismissable={!inventoryBusy}
         width="min(28rem, calc(100vw - 2rem))"
         footer={
@@ -1385,7 +1359,7 @@ export function ResourcesPage() {
             <AppButton variant="primary" onClick={() => { void submitInventoryDialog(); }} disabled={inventoryBusy}>
               {inventoryBusy
                 ? t('Saving...', 'Enregistrement...', 'Speichere...')
-                : t('Add entry', 'Ajouter l entree', 'Eintrag hinzufugen')}
+                : t('Add entry', 'Ajouter l’entrée', 'Eintrag hinzufügen')}
             </AppButton>
           </Box>
         }
@@ -1412,11 +1386,11 @@ export function ResourcesPage() {
                   : current,
               );
             }}
-            ariaLabel={`${t('Quantity', 'Quantite', 'Menge')} (${inventoryDialog?.quantityUnit === 'count' ? t('items', 'objets', 'Teile') : 'SCU'})`}
+            ariaLabel={`${t('Quantity', 'Quantité', 'Menge')} (${inventoryDialog?.quantityUnit === 'count' ? t('items', 'objets', 'Teile') : 'SCU'})`}
           />
 
           <AppTextField
-            label={t('Quality (optional)', 'Qualite (optionnelle)', 'Qualitat (optional)')}
+            label={t('Quality (optional)', 'Qualité (facultative)', 'Qualität (optional)')}
             type="number"
             value={inventoryDialog?.quality ?? ''}
             onValueChange={(value) => {
@@ -1429,7 +1403,7 @@ export function ResourcesPage() {
                   : current,
               );
             }}
-            ariaLabel={t('Quality (optional)', 'Qualite (optionnelle)', 'Qualitat (optional)')}
+            ariaLabel={t('Quality (optional)', 'Qualité (facultative)', 'Qualität (optional)')}
             helperText={
               inventoryDialog?.quality.trim()
                 ? formatQualityLabel(
@@ -1438,7 +1412,7 @@ export function ResourcesPage() {
                   )
                 : t(
                     'Leave empty if the resource quality is unknown.',
-                    'Laisse vide si la qualite de la ressource est inconnue.',
+                    'Laissez vide si la qualité de la ressource est inconnue.',
                     'Leer lassen, wenn die Ressourcenqualitat unbekannt ist.',
                   )
             }
@@ -1485,11 +1459,17 @@ export function ResourcesPage() {
     >
       <PageHeader variant="compact" title={t('Resources', 'Ressources', 'Ressourcen')}
         description={t('Find a material. Choose a source. Plan your collection.', 'Trouvez un matériau, choisissez une source, préparez votre collecte.', 'Material finden, Quelle wählen, Sammlung planen.')}
-        actions={<details className="resource-catalog-summary"><summary>{resourceStats.resourceCount} {t('resources', 'ressources', 'Ressourcen')}</summary><div>
-          <ResourceFact label={t('Systems', 'Systèmes', 'Systeme')} value={String(resourceStats.systemCount)} />
-          <ResourceFact label={t('Mission-linked', 'Liées aux missions', 'Missionsbezogen')} value={String(resourceStats.missionLinkedCount)} />
-          <ResourceFact label={t('Sources', 'Sources', 'Quellen')} value={String(resourceStats.providerCount)} />
-        </div></details>} />
+        actions={(
+          // Plain text: a count is not something to open.
+          <p className="resource-catalog-line">
+            {[
+              resourceStats.resourceCount === 1 ? t('1 resource', '1 ressource', '1 Ressource') : t(`${resourceStats.resourceCount} resources`, `${resourceStats.resourceCount} ressources`, `${resourceStats.resourceCount} Ressourcen`),
+              resourceStats.systemCount === 1 ? t('1 system', '1 système', '1 System') : t(`${resourceStats.systemCount} systems`, `${resourceStats.systemCount} systèmes`, `${resourceStats.systemCount} Systeme`),
+              t(`${resourceStats.missionLinkedCount} mission-linked`, `${resourceStats.missionLinkedCount} liées aux missions`, `${resourceStats.missionLinkedCount} mit Missionsbezug`),
+              resourceStats.providerCount === 1 ? t('1 source', '1 source', '1 Quelle') : t(`${resourceStats.providerCount} sources`, `${resourceStats.providerCount} sources`, `${resourceStats.providerCount} Quellen`),
+            ].join(' · ')}
+          </p>
+        )} />
 
       {(inventoryNotice || inventoryError) && (
         <AppAlert severity={inventoryError ? 'error' : 'success'}>
@@ -1504,7 +1484,7 @@ export function ResourcesPage() {
         <AppSelect<ResourceFamilyFilter> label={t('Family', 'Famille', 'Familie')} value={familyFilter}
           options={(['all', 'metal', 'mineral', 'crystal', 'ice', 'crafting-slot'] as ResourceFamilyFilter[]).map((family) => ({ value: family, label: getResourceFamilyLabel(family, lang) }))}
           onValueChange={(value) => value && setFamilyFilter(value)} fieldSx={{ minWidth: 150 }} />
-        <details className="resource-filter-options"><summary>{t('Filters & sort', 'Filtres et tri', 'Filter & Sortierung')}{sourceTypeFilter !== 'all' || sortBy !== 'name-asc' ? ' •' : ''}</summary>
+        <details className="resource-filter-options"><summary>{t('Filters & sort', 'Filtres et tri', 'Filter & Sortierung')}{(sourceTypeFilter !== 'all' ? 1 : 0) + (sortBy !== 'name-asc' ? 1 : 0) > 0 ? ` (${(sourceTypeFilter !== 'all' ? 1 : 0) + (sortBy !== 'name-asc' ? 1 : 0)})` : ''}</summary>
           <div><AppSelect<ResourceSourceTypeFilter> label={t('Source type', 'Type de source', 'Quellentyp')} value={sourceTypeFilter}
             options={(['all', 'planetary', 'asteroid'] as ResourceSourceTypeFilter[]).map((type) => ({ value: type, label: getSourceTypeLabel(type, lang) }))}
             onValueChange={(value) => value && setSourceTypeFilter(value)} />
@@ -1518,8 +1498,8 @@ export function ResourcesPage() {
       {resourceDataLoading && resources.length === 0 ? (
         <SurfaceState
           tone="loading"
-          title={t('Loading resources', 'Chargement des ressources')}
-          description={t('Preparing material and provider data.', 'Préparation des données de matériaux et de sources.')}
+          title={t('Loading resources', 'Chargement des ressources', 'Ressourcen werden geladen')}
+          description={t('Preparing material and provider data.', 'Préparation des données de matériaux et de sources.', 'Material- und Quellendaten werden vorbereitet.')}
         />
       ) : filteredResources.length === 0 ? (
         <SurfaceState

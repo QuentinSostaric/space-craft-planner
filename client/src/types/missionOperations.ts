@@ -1,4 +1,4 @@
-export type OperationText = string | { en: string; fr: string };
+export type OperationText = string | { en: string; fr: string; de?: string };
 
 export interface OperationEvidence {
   kind: string;

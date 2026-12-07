@@ -1,13 +1,7 @@
 import discordSymbol from '../../assets/discord-symbol.svg';
 import rsiLogo from '../../assets/rsi-logo-official.jpg';
 import { FONT_DISPLAY, FONT_MONO } from '../../theme';
-import {
-  ArrowForwardIcon,
-  GroupsOutlinedIcon,
-  HandymanOutlinedIcon,
-  Inventory2OutlinedIcon,
-  StarBorderIcon,
-} from '../../ui/icons';
+import { ArrowForwardIcon, ChevronRightIcon, GroupsOutlinedIcon, HandymanOutlinedIcon, Inventory2OutlinedIcon, StarBorderIcon } from '../../ui/icons';
 import { alpha, Box, Paper, Stack, Typography } from '../../ui/system';
 import { CitizenIdSignInButton } from '../CitizenIdBrand';
 import { AppButton } from '../ui/controls';
@@ -82,12 +76,12 @@ export function AccountOverviewPanel({ model }: { model: AccountController }) {
     >
       <Box>
         <Typography component="h2" sx={{ fontSize: '1.4rem', fontFamily: FONT_DISPLAY, fontWeight: 750 }}>
-          {t('Your crafting workspace', 'Ton espace de craft', 'Dein Crafting-Arbeitsbereich')}
+          {t('Your crafting workspace', 'Votre espace de craft', 'Dein Crafting-Arbeitsbereich')}
         </Typography>
         <Typography variant="body2" sx={{ mt: 0.5, color: 'text.secondary' }}>
           {t(
             'Everything you own and everyone you craft with, in one place.',
-            'Tout ce que tu possèdes et les personnes avec qui tu craftes, au même endroit.',
+            'Tout ce que vous possédez et les personnes avec qui vous fabriquez, au même endroit.',
             'Deine Sammlung und deine Crafting-Kontakte an einem Ort.',
           )}
         </Typography>
@@ -183,7 +177,7 @@ export function AccountOverviewPanel({ model }: { model: AccountController }) {
             <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
               {t(
                 'Review the blueprint and resource arrangement before accepting.',
-                'Vérifie le blueprint et les ressources prévues avant d’accepter.',
+                'Vérifiez le blueprint et les ressources prévues avant d’accepter.',
                 'Prüfe Blueprint und Ressourcenabsprache, bevor du annimmst.',
               )}
             </Typography>
@@ -201,14 +195,14 @@ export function AccountOverviewPanel({ model }: { model: AccountController }) {
                 <Typography component="h3" sx={{ fontWeight: 700 }}>
                   {t(
                     'Make this workspace yours',
-                    'Personnalise ton espace',
+                    'Personnalisez votre espace',
                     'Mach diesen Arbeitsbereich zu deinem',
                   )}
                 </Typography>
                 <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
                   {t(
                     'Your account is ready. These next steps are optional.',
-                    'Ton compte est prêt. Ces prochaines étapes sont facultatives.',
+                    'Votre compte est prêt. Les étapes suivantes sont facultatives.',
                     'Dein Konto ist bereit. Die nächsten Schritte sind optional.',
                   )}
                 </Typography>
@@ -225,10 +219,10 @@ export function AccountOverviewPanel({ model }: { model: AccountController }) {
               <AppButton variant="secondary" onClick={handleStartRsiLink} disabled={canManageOrganizations}>
                 {canManageOrganizations
                   ? t('RSI identity verified', 'Identité RSI vérifiée', 'RSI-Identität verifiziert')
-                  : t('Link your RSI identity', 'Lier ton identité RSI', 'RSI-Identität verknüpfen')}
+                  : t('Link your RSI identity', 'Lier votre identité RSI', 'RSI-Identität verknüpfen')}
               </AppButton>
               <AppButton variant="secondary" onClick={() => setActiveTab('inventory')}>
-                {t('Build your inventory', 'Compléter ton inventaire', 'Dein Inventar aufbauen')}
+                {t('Build your inventory', 'Compléter votre inventaire', 'Dein Inventar aufbauen')}
               </AppButton>
             </Box>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -360,7 +354,7 @@ export function AccountOverviewPanel({ model }: { model: AccountController }) {
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {t(
                 'Owned blueprints from the obtainable mission catalog. Your full inventory can include other blueprints.',
-                'Blueprints possédés parmi ceux obtenables en mission. Ton inventaire peut aussi contenir d’autres blueprints.',
+                'Blueprints possédés parmi ceux obtenables en mission. Votre inventaire peut aussi contenir d’autres blueprints.',
                 'Eigene Blueprints aus dem erhältlichen Missionskatalog. Dein Inventar kann weitere Blueprints enthalten.',
               )}
             </Typography>
@@ -373,8 +367,8 @@ export function AccountOverviewPanel({ model }: { model: AccountController }) {
                 'Explore blueprint rewards',
                 'Explorer les récompenses de missions',
                 'Blueprint-Belohnungen entdecken',
-              )}{' '}
-              →
+              )}
+              <ChevronRightIcon className="sc-arrow" aria-hidden="true" sx={{ fontSize: 12, ml: 0.5 }} />
             </Link>
           </Stack>
         </Paper>

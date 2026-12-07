@@ -16,22 +16,22 @@ function OperationCard({ operation }: { operation: MissionOperation }) {
   const href = `/missions?operation=${encodeURIComponent(operation.id)}`;
   const count = new Set(operation.contracts.flatMap((contract) => contract.blueprintRewards.flatMap((pool) => pool.blueprints.map((blueprint) => blueprint.id)))).size;
   return <div className="mission-operation-card">
-    <a href={href} aria-label={`${t('Open operation', 'Voir l’opération')} : ${operation.title}`} onClick={(event) => {
+    <a href={href} aria-label={`${t('Open operation', 'Voir l’opération', 'Operation öffnen')} : ${operation.title}`} onClick={(event) => {
       if (!shouldHandleInternalLinkClick(event)) return;
       event.preventDefault(); navigateToPath(href, { mainView: 'missions' });
     }}>
       <div className="mission-operation-card-image">{reference && !failed ? <img src={reference.url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <i className={`pi ${operationIcon(operation.id)}`} aria-hidden="true" />}<span>{operation.systems.join(' / ')}</span></div>
-      <strong>{operation.title}</strong><span className="mission-operation-card-meta">{count ? `${count} blueprints` : t('View operation', 'Voir l’opération')}<i className="pi pi-arrow-up-right" aria-hidden="true" /></span>
+      <strong>{operation.title}</strong><span className="mission-operation-card-meta">{count ? (count === 1 ? t('1 blueprint', '1 blueprint', '1 Blueprint') : t(`${count} blueprints`, `${count} blueprints`, `${count} Blueprints`)) : t('View operation', 'Voir l’opération', 'Operation ansehen')}<i className="pi pi-arrow-right sc-arrow" aria-hidden="true" /></span>
     </a>
-    {reference && !failed && <a className="mission-operation-credit" href={reference.source} target="_blank" rel="noopener noreferrer" aria-label={`${t('Image credit', 'Crédit image')} : ${operation.title} · ${reference.credit}`}>{reference.credit}</a>}
+    {reference && !failed && <a className="mission-operation-credit" href={reference.source} target="_blank" rel="noopener noreferrer" aria-label={t(`Image credit: ${operation.title} · ${reference.credit}`, `Crédit image : ${operation.title} · ${reference.credit}`, `Bildnachweis: ${operation.title} · ${reference.credit}`)}>{reference.credit}</a>}
   </div>;
 }
 
 export function MissionOperationShelf() {
   const { t } = useI18n();
   const { data, loading, error, retry } = useMissionSnapshot<MissionOperationsData>('operations');
-  return <section className="mission-operation-shelf" aria-label={t('Operations & events', 'Opérations & événements')}>
-    <div className="mission-section-heading"><h2>{t('Operations & events', 'Opérations & événements')}</h2><span>{t('Unlocks, blueprints & walkthroughs', 'Déblocage, blueprints & parcours')}</span></div>
-    {loading ? <SurfaceState tone="loading" title={t('Loading operations…', 'Chargement des opérations…')} /> : error || !data ? <SurfaceState tone="error" title={t('Operations unavailable', 'Opérations indisponibles')} actionLabel={t('Retry', 'Réessayer')} onAction={retry} /> : <div className="mission-operation-shelf-cards">{data.operations.map((operation) => <OperationCard key={operation.id} operation={operation} />)}</div>}
+  return <section className="mission-operation-shelf" aria-label={t('Operations & events', 'Opérations & événements', 'Operationen & Events')}>
+    <div className="mission-section-heading"><h2>{t('Operations & events', 'Opérations & événements', 'Operationen & Events')}</h2><span>{t('Unlocks, blueprints & walkthroughs', 'Déblocages, blueprints & parcours', 'Freischaltungen, Blueprints & Abläufe')}</span></div>
+    {loading ? <SurfaceState tone="loading" title={t('Loading operations…', 'Chargement des opérations…', 'Operationen werden geladen…')} /> : error || !data ? <SurfaceState tone="error" title={t('Operations unavailable', 'Opérations indisponibles', 'Operationen nicht verfügbar')} actionLabel={t('Retry', 'Réessayer', 'Erneut versuchen')} onAction={retry} /> : <div className="mission-operation-shelf-cards">{data.operations.map((operation) => <OperationCard key={operation.id} operation={operation} />)}</div>}
   </section>;
 }

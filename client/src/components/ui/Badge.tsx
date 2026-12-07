@@ -19,7 +19,7 @@ export function QualityBadge({ qualityValue, size = 'md' }: QualityBadgeProps) {
       label={label}
       size="sm"
       outlined
-      ariaLabel={`${t('Quality', 'Qualite')} ${Math.round(qualityValue)}`}
+      ariaLabel={`${t('Quality', 'Qualité')} ${Math.round(qualityValue)}`}
       sx={{
         fontFamily: FONT_MONO,
         fontSize: TEXT_LABEL,
@@ -43,7 +43,7 @@ export function MinQualityBadge({ minQuality, size = 'md' }: MinQualityBadgeProp
       label={label}
       size="sm"
       outlined
-      ariaLabel={`${t('Minimum quality', 'Qualite minimale')} ${Math.round(minQuality)}`}
+      ariaLabel={`${t('Minimum quality', 'Qualité minimale')} ${Math.round(minQuality)}`}
       sx={{
         fontFamily: FONT_MONO,
         fontSize: TEXT_LABEL,

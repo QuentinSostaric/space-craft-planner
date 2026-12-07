@@ -1,4 +1,4 @@
-import { Box, Divider, Stack, Typography, alpha, useTheme } from '../../ui/system';
+import { Box, Divider, Stack, Typography, alpha, useTheme, motion } from '../../ui/system';
 import { Accordion, AccordionDetails, AccordionSummary } from '../ui/primitives';
 import { AppChip } from '../ui/data-display/AppChip';
 import { ExpandMoreIcon, CheckCircleOutlineIcon, RefreshIcon, AutoAwesomeIcon, ArrowForwardIcon } from '../../ui/icons';
@@ -198,7 +198,7 @@ export function FieldDataBody({ blueprint }: { blueprint: Blueprint }) {
         {blueprint.introducedInBuild && <FieldRow
           label={blueprint.introductionIsBaseline
             ? t('Observed by build', 'Présent dès la build', 'Seit Build beobachtet')
-            : t('Added to catalogue in build', 'Ajout au catalogue : build', 'Im Katalog seit Build')}
+            : t('Added to catalogue in build', 'Ajout au catalogue : build', 'Im Katalog seit Build')}
           value={blueprint.introducedInBuild} />}
         {itemType && <FieldRow label={t('Item Type', 'Type objet')} value={itemType} />}
         {sizeVal && <FieldRow label={t('Size', 'Taille')} value={sizeVal} />}
@@ -301,13 +301,13 @@ export function CraftSection({
           title={t('Materials & quality', 'Matériaux et qualité')}
           subtitle={t(
             `Place a material in each slot and adjust its quality. 500 = standard.`,
-            `Place un matériau dans chaque slot, ajuste sa qualité. 500 = standard.`,
+            `Placez un matériau dans chaque slot et réglez sa qualité. 500 = standard.`,
           )}
           accent={theme.palette.primary.main}
           heroValue={`${validAssignedCount}/${blueprint.slots.length}`}
           heroUnit={t('slots', 'slots')}
         >
-          <Stack component="div" role="list" aria-label={t('Material slots', 'Slots de matériaux')} spacing={0.65}>
+          <Stack component="div" role="list" aria-label={t('Material slots', 'Slots de matériaux', 'Material-Slots')} spacing={0.65}>
             {blueprint.slots.map((slot) => (
               <SlotCard
                 key={slot.id}
@@ -423,7 +423,7 @@ export function CraftSection({
                 variant="overline"
                 sx={{ fontFamily: FONT_MONO, fontSize: TEXT_LABEL_SM, letterSpacing: '0.1em', color: 'text.secondary', lineHeight: 1 }}
               >
-                {t('Detailed stats', 'Stats détaillées')}
+                {t('Detailed stats', 'Stats détaillées', 'Detaillierte Werte')}
               </Typography>
             </AccordionSummary>
             <AccordionDetails sx={{ px: 1.5, pt: 1, pb: 1.25 }}>
@@ -438,10 +438,10 @@ export function CraftSection({
                 const deltaSign = row.delta > 0 ? '+' : '';
                 const deltaStr = `${deltaSign}${Math.abs(row.deltaPct) >= 1 ? row.deltaPct.toFixed(1) : row.deltaPct.toFixed(2)}%`;
                 const outcomeLabel = row.isNeutral
-                  ? t('Unchanged', 'Inchangé')
+                  ? t('Unchanged', 'Inchangé', 'Unverändert')
                   : row.isImproved
-                    ? t('Improved', 'Amélioré')
-                    : t('Degraded', 'Dégradé');
+                    ? t('Improved', 'Amélioré', 'Verbessert')
+                    : t('Degraded', 'Dégradé', 'Verschlechtert');
                 return (
                   <Box key={row.key} component="article" aria-label={`${row.label}: ${outcomeLabel}`}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 0.5, mb: 0.3 }}>
@@ -470,7 +470,7 @@ export function CraftSection({
                           height: '100%',
                           width: `${row.fillBase}%`,
                           backgroundColor: alpha(theme.palette.text.secondary, 0.3),
-                          transition: 'width 300ms ease',
+                          transition: motion('width', 'enter'),
                         }}
                       />
                       <Box
@@ -486,7 +486,7 @@ export function CraftSection({
                               ? theme.palette.success.main
                               : theme.palette.error.main,
                           opacity: 0.75,
-                          transition: 'width 300ms ease',
+                          transition: motion('width', 'enter'),
                         }}
                       />
                     </Box>

@@ -275,18 +275,19 @@ export function PlannerPage() {
 
   return <PageLayout width="wide">
     <PageHeader title={t('Planner', 'Planificateur', 'Planer')} variant="compact"
-      description={t('Your next action, and the notes that keep it on track.', 'Votre prochaine action et les notes pour la mener à bien.', 'Ihre nächste Aktion und die passenden Notizen dazu.')}
+      description={t('Your next action, and the notes that keep it on track.', 'Votre prochaine action et les notes pour la mener à bien.', 'Deine nächste Aktion und die passenden Notizen dazu.')}
       actions={<AppButton variant="primary" size="sm" icon={<AddIcon />} onClick={addNote}>{t('New note', 'Nouvelle note', 'Neue Notiz')}</AppButton>} />
     <PlannerSavedWork />
     <div className="planner-notebook">
-      <aside className="planner-note-library" aria-label={t('Your notes', 'Vos notes', 'Ihre Notizen')}>
-        <div className="planner-note-library-heading"><h2>{t('Your notes', 'Vos notes', 'Ihre Notizen')}</h2><span>{notes.length}</span></div>
+      <aside className="planner-note-library" aria-label={t('Your notes', 'Vos notes', 'Deine Notizen')}>
+        <div className="planner-note-library-heading"><h2>{t('Your notes', 'Vos notes', 'Deine Notizen')}</h2><span>{notes.length}</span></div>
         {totalOpen > 0 && <p className="planner-note-library-status"><i className="pi pi-list-check" aria-hidden="true" />{totalOpen} {t('tasks remaining', 'tâches restantes', 'offene Aufgaben')}</p>}
         {notes.length > 0 && <AppTextField type="search" ariaLabel={t('Filter notes', 'Filtrer les notes', 'Notizen filtern')} placeholder={t('Find a note…', 'Trouver une note…', 'Notiz finden…')} value={search} onValueChange={setSearch} />}
         <nav className="planner-note-cards" aria-label={t('Select a note', 'Sélectionner une note', 'Notiz auswählen')}>
           {pinned.length > 0 && <><h3>{t('Pinned', 'Épinglées', 'Angeheftet')}</h3>{pinned.map((note) => <NoteListItem key={note.id} note={note} active={note.id === activeNote?.id} onClick={() => selectNote(note.id)} untitledLabel={t('Untitled', 'Sans titre', 'Ohne Titel')} locale={locale} />)}</>}
           {others.length > 0 && <>{pinned.length > 0 && <h3>{t('Other notes', 'Autres notes', 'Weitere Notizen')}</h3>}{others.map((note) => <NoteListItem key={note.id} note={note} active={note.id === activeNote?.id} onClick={() => selectNote(note.id)} untitledLabel={t('Untitled', 'Sans titre', 'Ohne Titel')} locale={locale} />)}</>}
-          {filtered.length === 0 && <p className="planner-note-muted">{search ? t('No matching notes.', 'Aucune note correspondante.', 'Keine passenden Notizen.') : t('Your plans will appear here.', 'Vos plans apparaîtront ici.', 'Ihre Pläne erscheinen hier.')}</p>}
+          {/* One empty state only: the workspace on the right invites the first note. */}
+          {filtered.length === 0 && search && <p className="planner-note-muted">{t('No matching notes.', 'Aucune note correspondante.', 'Keine passenden Notizen.')}</p>}
         </nav>
       </aside>
 
@@ -302,18 +303,18 @@ export function PlannerPage() {
             <div className="planner-next-action-body"><span className="planner-kicker">{nextTask ? t('Next action', 'Prochaine action', 'Nächste Aktion') : t('Checklist complete', 'Checklist terminée', 'Checkliste abgeschlossen')}</span>
               <h3>{nextTask ? <InlineMd text={nextTask.title} /> : t('Everything is checked off.', 'Tout est coché.', 'Alles ist erledigt.')}</h3>
               {nextTask && <AppButton variant="primary" size="sm" onClick={completeNextTask} icon={<CheckIcon />}>{t('Complete task', 'Terminer la tâche', 'Aufgabe abschließen')}</AppButton>}
-              {!nextTask && <p>{t('You can reopen any task in the full checklist below.', 'Vous pouvez rouvrir une tâche dans la checklist complète ci-dessous.', 'Sie können Aufgaben in der vollständigen Checkliste unten wieder öffnen.')}</p>}
+              {!nextTask && <p>{t('You can reopen any task in the full checklist below.', 'Vous pouvez rouvrir une tâche dans la checklist complète ci-dessous.', 'Du kannst Aufgaben in der vollständigen Checkliste unten wieder öffnen.')}</p>}
             </div>
           </section>}
 
           {mode === 'edit' ? <div className="planner-note-editor">
             <AppTextArea value={activeNote.body} onValueChange={(body) => updateBody(body, false)} rows={14}
               ariaLabel={t('Note body', 'Contenu de la note', 'Notizinhalt')}
-              placeholder={t('Write your notes. Start a task with - [ ]', 'Écrivez vos notes. Commencez une tâche par - [ ]', 'Schreiben Sie Ihre Notizen. Beginnen Sie eine Aufgabe mit - [ ]')}
+              placeholder={t('Write your notes. Start a task with - [ ]', 'Écrivez vos notes. Commencez une tâche par - [ ]', 'Schreib deine Notizen. Beginne eine Aufgabe mit - [ ]')}
               sx={{ width: '100%', minHeight: 310, resize: 'vertical', border: 'none', boxShadow: 'none', backgroundColor: 'transparent', fontFamily: FONT_MONO, fontSize: '.8125rem', lineHeight: 1.7, p: 0 }} />
             <details className="planner-writing-help"><summary>{t('Formatting & references', 'Mise en forme & références', 'Formatierung & Referenzen')}</summary><p>**{t('bold', 'gras', 'fett')}** · _{t('italic', 'italique', 'kursiv')}_ · `{t('code', 'code', 'Code')}` · # {t('heading', 'titre', 'Überschrift')} · - [ ] {t('task', 'tâche', 'Aufgabe')} · @bp:id · @res:id</p></details>
           </div> : tasks.length > 0 ? <details className="planner-note-full" key={activeNote.id}><summary><span><i className="pi pi-list" aria-hidden="true" />{t('Full checklist & notes', 'Checklist complète & notes', 'Vollständige Checkliste & Notizen')}</span><small>{done}/{tasks.length}</small></summary><div><MarkdownView source={activeNote.body} onChange={updateBody} /></div></details>
-            : <div className="planner-note-reading">{activeNote.body ? <MarkdownView source={activeNote.body} onChange={updateBody} /> : <div className="planner-note-empty-body"><i className="pi pi-pencil" aria-hidden="true" /><p>{t('Add notes or a checklist to prepare your next session.', 'Ajoutez des notes ou une checklist pour préparer votre prochaine session.', 'Fügen Sie Notizen oder eine Checkliste für Ihre nächste Sitzung hinzu.')}</p><AppButton variant="secondary" size="sm" onClick={() => setMode('edit')}>{t('Start writing', 'Commencer à écrire', 'Mit dem Schreiben beginnen')}</AppButton></div>}</div>}
+            : <div className="planner-note-reading">{activeNote.body ? <MarkdownView source={activeNote.body} onChange={updateBody} /> : <div className="planner-note-empty-body"><i className="pi pi-pencil" aria-hidden="true" /><p>{t('Add notes or a checklist to prepare your next session.', 'Ajoutez des notes ou une checklist pour préparer votre prochaine session.', 'Füge Notizen oder eine Checkliste für deine nächste Sitzung hinzu.')}</p><AppButton variant="secondary" size="sm" onClick={() => setMode('edit')}>{t('Start writing', 'Commencer à écrire', 'Mit dem Schreiben beginnen')}</AppButton></div>}</div>}
 
           <div className="planner-note-feedback"><span role="status">{notice || t('Saved on this device', 'Enregistré sur cet appareil', 'Auf diesem Gerät gespeichert')}</span>{undo && undo.noteId === activeNote.id && <AppButton variant="ghost" size="sm" onClick={undoLastAction}>{t('Undo', 'Annuler', 'Rückgängig')}</AppButton>}</div>
 
@@ -325,10 +326,10 @@ export function PlannerPage() {
               <p>{t('Updated', 'Modifiée', 'Aktualisiert')} {new Date(activeNote.updatedAt).toLocaleString(locale)} · {activeNote.body.length} {t('characters', 'caractères', 'Zeichen')}</p>
             </div>
           </details>
-        </> : <div className="planner-notebook-empty"><i className="pi pi-book" aria-hidden="true" /><h2>{t('Prepare your next session', 'Préparez votre prochaine session', 'Bereiten Sie Ihre nächste Sitzung vor')}</h2><p>{t('Keep a route, a materials list or a mission checklist ready to use.', 'Gardez un itinéraire, une liste de matériaux ou une checklist de mission à portée de main.', 'Halten Sie eine Route, eine Materialliste oder eine Missionscheckliste bereit.')}</p><AppButton variant="primary" size="sm" icon={<AddIcon />} onClick={addNote}>{t('Create a note', 'Créer une note', 'Notiz erstellen')}</AppButton></div>}
+        </> : <div className="planner-notebook-empty"><i className="pi pi-book" aria-hidden="true" /><h2>{t('Prepare your next session', 'Préparez votre prochaine session', 'Bereite deine nächste Sitzung vor')}</h2><p>{t('Keep a route, a materials list or a mission checklist ready to use.', 'Gardez un itinéraire, une liste de matériaux ou une checklist de mission à portée de main.', 'Halte eine Route, eine Materialliste oder eine Missionscheckliste bereit.')}</p><AppButton variant="primary" size="sm" icon={<AddIcon />} onClick={addNote}>{t('Create a note', 'Créer une note', 'Notiz erstellen')}</AppButton></div>}
       </article>
     </div>
-    <AppDialog open={pendingDeleteNote !== null} onOpenChange={(open) => { if (!open) setPendingDeleteNote(null); }} title={t('Delete this note?', 'Supprimer cette note ?', 'Diese Notiz löschen?')}
+    <AppDialog open={pendingDeleteNote !== null} onOpenChange={(open) => { if (!open) setPendingDeleteNote(null); }} title={t('Delete this note?', 'Supprimer cette note ?', 'Diese Notiz löschen?')}
       description={t('This action permanently removes the note from this device.', 'Cette action supprime définitivement la note de cet appareil.', 'Diese Aktion entfernt die Notiz dauerhaft von diesem Gerät.')}
       closeLabel={t('Close', 'Fermer', 'Schließen')}
       footer={<Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, flexWrap: 'wrap' }}><AppButton variant="secondary" onClick={() => setPendingDeleteNote(null)}>{t('Keep note', 'Conserver la note', 'Notiz behalten')}</AppButton><AppButton variant="danger" onClick={() => {

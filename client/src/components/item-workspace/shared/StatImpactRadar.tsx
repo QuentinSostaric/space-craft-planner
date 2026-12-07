@@ -268,12 +268,13 @@ export function StatImpactRadar({
           variant="body2"
           sx={{ fontWeight: 700, fontFamily: FONT_HEADING, mb: 0.5, fontSize: '.85rem' }}
         >
-          {t('Quality Impact Profile', 'Profil d impact qualite')}
+          {t('Quality Impact Profile', 'Profil d’impact de la qualité', 'Qualitäts-Wirkungsprofil')}
         </Typography>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           {t(
             'Not enough comparable stats for a radar profile.',
-            'Pas assez de stats comparables pour un profil radar.',
+            'Pas assez de statistiques comparables pour un profil radar.',
+            'Nicht genug vergleichbare Werte für ein Radarprofil.',
           )}
         </Typography>
       </Box>
@@ -296,16 +297,16 @@ export function StatImpactRadar({
             variant="body2"
             sx={{ fontWeight: 700, fontFamily: FONT_HEADING, fontSize: '.85rem' }}
           >
-            {t('Quality Impact Profile', 'Profil d impact qualite')}
+            {t('Quality Impact Profile', 'Profil d’impact de la qualité', 'Qualitäts-Wirkungsprofil')}
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            {t('Baseline index = 100', 'Indice de base = 100')}
+            {t('Each stat relative to its base value (base = 100%)', 'Chaque statistique rapportée à sa valeur de base (base = 100 %)', 'Jeder Wert relativ zu seinem Basiswert (Basis = 100 %)')}
           </Typography>
         </Box>
         <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
           <AppChip
             size="sm"
-            label={t('Base', 'Base')}
+            label={t('Base value', 'Valeur de base', 'Basiswert')}
             variant="outlined"
             sx={{
               height: 22,
@@ -315,7 +316,7 @@ export function StatImpactRadar({
           />
           <AppChip
             size="sm"
-            label={t('Current build', 'Build actuel')}
+            label={t('Current configuration', 'Configuration actuelle', 'Aktuelle Konfiguration')}
             variant="filled"
             sx={{
               height: 22,

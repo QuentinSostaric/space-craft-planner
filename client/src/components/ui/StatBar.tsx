@@ -1,4 +1,4 @@
-import { Box, Typography, useTheme, alpha } from '../../ui/system';
+import { Box, Typography, useTheme, alpha, motion } from '../../ui/system';
 import { FONT_MONO, TEXT_LABEL } from '../../theme';
 
 interface StatBarProps {
@@ -59,7 +59,7 @@ export function StatBar({ label, value, fill, color, ariaLabel }: StatBarProps) 
             height: '100%',
             width: `${clampedFill}%`,
             background: fillBackground,
-            transition: 'width 400ms cubic-bezier(0.4, 0, 0.2, 1)',
+            transition: motion('width', 'enter'),
           }}
         />
       </Box>

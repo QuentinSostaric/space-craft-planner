@@ -22,25 +22,25 @@ export function AppUpdateSnackbar() {
       severity={status === 'error' ? 'error' : 'info'}
       action={(
         <AppButton variant="ghost" size="sm" onClick={triggerUpdate} disabled={isDownloading} sx={{ minHeight: 44 }}>
-          {mode === 'web' ? t('Refresh', 'Rafraichir', 'Neu laden') : t('Update', 'Mettre a jour', 'Aktualisieren')}
+          {mode === 'web' ? t('Refresh', 'Rafraîchir', 'Neu laden') : t('Update', 'Mettre a jour', 'Aktualisieren')}
         </AppButton>
       )}
     >
       <Stack spacing={0.75} sx={{ minWidth: { xs: 0, sm: 320 } }}>
         <Typography variant="body2" sx={{ fontWeight: 700 }}>
           {status === 'error'
-            ? t('Update unavailable', 'Mise a jour indisponible', 'Update nicht verfugbar')
+            ? t('Update unavailable', 'Mise à jour indisponible', 'Update nicht verfügbar')
             : t(
                 `Version ${availableVersion ?? ''} is available`,
                 `Version ${availableVersion ?? ''} disponible`,
-                `Version ${availableVersion ?? ''} verfugbar`,
+                `Version ${availableVersion ?? ''} verfügbar`,
               )}
         </Typography>
         <Typography variant="caption" sx={{ opacity: 0.9 }}>
           {error ??
             (mode === 'web'
-              ? t('Reload the app with a fresh cache.', 'Recharge l app avec un cache neuf.', 'Ladt die App mit frischem Cache neu.')
-              : t('Download and install the matching desktop release.', 'Telecharge et installe la release desktop compatible.', 'Ladt das passende Desktop-Release herunter und installiert es.'))}
+              ? t('Reload the app with a fresh cache.', 'Recharge l’app avec un cache neuf.', 'Lädt die App mit frischem Cache neu.')
+              : t('Download and install the matching desktop release.', 'Télécharge et installe la version desktop compatible.', 'Lädt das passende Desktop-Release herunter und installiert es.'))}
         </Typography>
         {isDownloading && (
           <Stack spacing={0.5}>

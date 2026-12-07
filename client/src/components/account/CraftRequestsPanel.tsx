@@ -316,7 +316,7 @@ export function CraftRequestsPanel({
                   value: 'active',
                   label: t(
                     'Active: pending or accepted',
-                    'Actives : en attente ou acceptées',
+                    'Actives : en attente ou acceptées',
                     'Aktiv: ausstehend oder angenommen',
                   ),
                 },
@@ -359,7 +359,7 @@ export function CraftRequestsPanel({
         <Typography variant="body2" role="status" aria-live="polite" sx={{ color: 'text.secondary' }}>
           {t(
             `${filteredEntries.length} of ${entries.length} requests`,
-            `${filteredEntries.length} demande(s) sur ${entries.length}`,
+            `${filteredEntries.length} demande${filteredEntries.length > 1 ? 's' : ''} sur ${entries.length}`,
             `${filteredEntries.length} von ${entries.length} Anfragen`,
           )}
         </Typography>
@@ -762,7 +762,7 @@ export function CraftRequestsPanel({
         }}
         title={t(
           'Delete this craft request?',
-          'Supprimer cette demande de craft ?',
+          'Supprimer cette demande de craft ?',
           'Diese Craft-Anfrage löschen?',
         )}
         closeLabel={t('Close', 'Fermer', 'Schließen')}

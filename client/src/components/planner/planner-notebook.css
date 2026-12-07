@@ -1,5 +1,5 @@
 .planner-notebook { display: grid; grid-template-columns: minmax(190px, 235px) minmax(0, 1fr); gap: 12px; align-items: start; }
-.planner-saved-work { border: 1px solid var(--sc-border); border-radius: 5px; background: var(--sc-surface-1); }
+.planner-saved-work { border: 1px solid var(--sc-border); border-radius: var(--sc-radius-panel); background: var(--sc-surface-1); }
 .planner-saved-work > summary { display: flex; align-items: center; gap: 14px; padding: 13px 15px; cursor: pointer; list-style: none; }
 .planner-saved-work > summary::-webkit-details-marker { display: none; }
 .planner-saved-work > summary > span { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 600; }
@@ -12,7 +12,7 @@
 .planner-saved-work-body { padding: 12px; }
 .planner-saved-work-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 12px; }
 .planner-saved-work-hint { margin: 0 0 11px; color: var(--sc-text-secondary); font-size: 12px; line-height: 1.5; }
-.planner-note-library, .planner-note-workspace { min-width: 0; border: 1px solid var(--sc-border); border-radius: 5px; background: var(--sc-surface-1); }
+.planner-note-library, .planner-note-workspace { min-width: 0; border: 1px solid var(--sc-border); border-radius: var(--sc-radius-panel); background: var(--sc-surface-1); }
 .planner-note-library { padding: 12px; }
 .planner-note-library-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .planner-note-library-heading h2 { font-size: 12px; font-weight: 600; margin: 0; }
@@ -21,14 +21,14 @@
 .planner-note-library-status .pi { color: var(--sc-primary); }
 .planner-note-library input { font-size: 12px; }
 .planner-note-cards { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; max-height: 66vh; overflow-y: auto; scrollbar-width: thin; }
-.planner-note-cards h3 { margin: 9px 2px 3px; font-size: 9px; font-weight: 550; letter-spacing: .08em; text-transform: uppercase; color: var(--sc-text-secondary); }
+.planner-note-cards h3 { margin: 9px 2px 3px; font-size: 11px; font-weight: 550; letter-spacing: .08em; text-transform: uppercase; color: var(--sc-text-secondary); }
 .planner-note-card { appearance: none; display: flex; flex-direction: column; gap: 7px; width: 100%; padding: 11px; border: 1px solid transparent; border-radius: 4px; font: inherit; text-align: left; cursor: pointer; background: transparent; color: var(--sc-text); transition: background 130ms ease, border-color 130ms ease; }
 .planner-note-card:hover { background: var(--sc-surface-2); }
 .planner-note-card[aria-pressed='true'] { background: var(--sc-primary-soft); border-color: var(--sc-border-accent); }
 .planner-note-card-title { font-size: 12px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
 .planner-note-card-title .pi { color: var(--sc-primary); font-size: 9px; margin-right: 6px; }
 .planner-note-card-preview { font-size: 11px; color: var(--sc-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; }
-.planner-note-card-meta { display: flex; justify-content: space-between; gap: 6px; font-size: 9px; color: var(--sc-text-secondary); font-variant-numeric: tabular-nums; }
+.planner-note-card-meta { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--sc-text-secondary); font-variant-numeric: tabular-nums; }
 .planner-note-card-progress { display: block; height: 2px; border-radius: 2px; background: var(--sc-border); }
 .planner-note-card-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--sc-primary); transition: width 160ms ease; }
 .planner-note-muted { font-size: 12px; line-height: 1.5; color: var(--sc-text-secondary); padding: 8px 2px; }
@@ -36,7 +36,7 @@
 .planner-note-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 20px; border-bottom: 1px solid var(--sc-border); }
 .planner-note-heading > div { flex: 1; min-width: 0; }
 .planner-note-heading h2 { font-size: 17px; font-weight: 600; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
-.planner-note-heading > div > span { display: block; color: var(--sc-text-secondary); font-size: 10px; margin-top: 4px; }
+.planner-note-heading > div > span { display: block; color: var(--sc-text-secondary); font-size: 11px; margin-top: 4px; }
 .planner-note-heading > button { flex-shrink: 0; }
 .planner-next-action { display: flex; align-items: start; gap: 18px; padding: 25px 22px; background: linear-gradient(100deg, var(--sc-primary-soft), transparent 65%); }
 .planner-task-ring { position: relative; width: 48px; height: 48px; flex-shrink: 0; }
@@ -44,16 +44,16 @@
 .planner-task-ring circle:first-child { stroke: var(--sc-border); }
 .planner-task-ring circle:last-child { stroke: var(--sc-primary); stroke-linecap: round; transition: stroke-dasharray 240ms ease; }
 .planner-task-ring > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.planner-task-ring small { font-size: 9px; color: var(--sc-text-secondary); margin-left: 1px; }
+.planner-task-ring small { font-size: 11px; color: var(--sc-text-secondary); margin-left: 1px; }
 .planner-next-action-body { min-width: 0; flex: 1; }
-.planner-kicker { font-size: 9px; text-transform: uppercase; letter-spacing: .09em; color: var(--sc-primary); font-weight: 600; }
+.planner-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--sc-primary); font-weight: 600; }
 .planner-next-action h3 { font-size: clamp(17px, 1.8vw, 22px); font-weight: 600; line-height: 1.4; margin: 7px 0 14px; overflow-wrap: anywhere; max-width: 52ch; }
 .planner-next-action p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--sc-text-secondary); }
 .planner-note-full { border-top: 1px solid var(--sc-border); }
 .planner-note-full > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; font-size: 12px; cursor: pointer; list-style: none; }
 .planner-note-full > summary::-webkit-details-marker { display: none; }
 .planner-note-full > summary > span { display: flex; gap: 9px; align-items: center; }
-.planner-note-full > summary small { margin-left: auto; color: var(--sc-text-secondary); font-size: 10px; }
+.planner-note-full > summary small { margin-left: auto; color: var(--sc-text-secondary); font-size: 11px; }
 .planner-note-full > summary::after { content: ''; width: 6px; height: 6px; border-right: 1px solid var(--sc-text-secondary); border-bottom: 1px solid var(--sc-text-secondary); transform: rotate(45deg); transition: transform 130ms ease; margin-left: 5px; }
 .planner-note-full[open] > summary::after { transform: rotate(225deg); }
 .planner-note-full[open] > summary { background: var(--sc-surface-2); }
@@ -69,7 +69,7 @@
 .planner-writing-help { border-top: 1px solid var(--sc-border); margin-top: 15px; padding-top: 7px; }
 .planner-writing-help summary { font-size: 11px; color: var(--sc-text-secondary); cursor: pointer; padding: 6px 0; }
 .planner-writing-help p { font-size: 11px; line-height: 1.7; color: var(--sc-text-secondary); }
-.planner-note-feedback { display: flex; align-items: center; gap: 10px; min-height: 37px; padding: 4px 20px; font-size: 10px; color: var(--sc-text-secondary); }
+.planner-note-feedback { display: flex; align-items: center; gap: 10px; min-height: 37px; padding: 4px 20px; font-size: 11px; color: var(--sc-text-secondary); }
 .planner-note-feedback > span { flex: 1; }
 .planner-note-tools { border-top: 1px solid var(--sc-border); }
 .planner-note-tools > summary { display: flex; gap: 8px; align-items: center; padding: 12px 20px; font-size: 11px; color: var(--sc-text-secondary); cursor: pointer; list-style: none; }
@@ -78,7 +78,7 @@
 .planner-note-tools[open] > summary::after { content: '−'; }
 .planner-note-tools-body { padding: 4px 20px 15px; display: grid; grid-template-columns: minmax(130px, 180px) minmax(0, 1fr); gap: 12px; align-items: end; }
 .planner-note-tools-actions { display: flex; gap: 5px; flex-wrap: wrap; }
-.planner-note-tools-body > p { grid-column: 1 / -1; font-size: 10px; color: var(--sc-text-secondary); margin: 0; }
+.planner-note-tools-body > p { grid-column: 1 / -1; font-size: 11px; color: var(--sc-text-secondary); margin: 0; }
 .planner-note-empty-body, .planner-notebook-empty { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 26px 12px; gap: 14px; max-width: 540px; margin: auto; }
 .planner-note-empty-body > .pi, .planner-notebook-empty > .pi { font-size: 27px; color: var(--sc-primary); }
 .planner-notebook-empty { min-height: 320px; padding: 32px; }

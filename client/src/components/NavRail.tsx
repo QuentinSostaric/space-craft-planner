@@ -1,4 +1,4 @@
-import { Box, Typography, ButtonBase, useMediaQuery, alpha, useTheme } from '../ui/system';
+import { Box, Typography, ButtonBase, useMediaQuery, alpha, useTheme, motion } from '../ui/system';
 import { Avatar, Badge } from './ui/primitives';
 import { AppMenu } from './ui/overlays';
 import { PersonOutlineOutlinedIcon, DescriptionOutlinedIcon, FlagIcon, AssignmentIcon, GroupsOutlinedIcon, MoreHorizIcon, ScienceOutlinedIcon, DifferenceOutlinedIcon, TravelExploreOutlinedIcon } from '../ui/icons';
@@ -60,15 +60,15 @@ function NavItem({ active, label, icon, href, onNavigate }: NavItemProps) {
         gap: 1.25,
         width: 'calc(100% - 16px)',
         mx: 1,
-        border: '1px solid',
-        borderColor: active ? 'brand.accentBorder' : 'transparent',
-        borderRadius: '4px',
+        // One cue for the current page: the sliding bar and a tint, no extra border.
+        border: '1px solid transparent',
+        borderRadius: 'var(--sc-radius-control)',
         minHeight: 36,
         px: 1.5,
         py: 0.75,
         position: 'relative',
         textAlign: 'left',
-        transition: 'background-color 160ms ease, color 160ms ease',
+        transition: motion(['background-color', 'color']),
         color: active ? 'primary.main' : 'text.secondary',
         '&::before': {
           content: '""',
@@ -81,7 +81,7 @@ function NavItem({ active, label, icon, href, onNavigate }: NavItemProps) {
           borderRadius: '0 3px 3px 0',
           transform: active ? 'scaleX(1)' : 'scaleX(0)',
           transformOrigin: 'left',
-          transition: 'transform 200ms ease',
+          transition: motion('transform', 'state'),
         },
         backgroundColor: active ? (theme) => alpha(theme.palette.primary.main, 0.08) : 'transparent',
         '&:hover': {
@@ -131,7 +131,7 @@ function NavSectionLabel({ children }: { children: React.ReactNode }) {
       component="div"
       sx={{
         fontFamily: FONT_MONO,
-        fontSize: '0.625rem',
+        fontSize: '0.6875rem',
         fontWeight: 600,
         letterSpacing: '0.14em',
         textTransform: 'uppercase',
@@ -190,11 +190,24 @@ function MobileNavItem({
           backgroundColor: 'primary.main',
           opacity: active ? 1 : 0,
           transform: active ? 'scaleX(1)' : 'scaleX(0.6)',
-          transition: 'opacity 160ms ease, transform 160ms ease',
+          transition: motion(['opacity', 'transform']),
         },
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 20 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: 24,
+          minWidth: 44,
+          px: 1,
+          borderRadius: 999,
+          // Pill behind the active icon: a clearer cue than the 2 px line alone.
+          backgroundColor: active ? (theme) => alpha(theme.palette.primary.main, 0.16) : 'transparent',
+          transition: motion('background-color', 'state'),
+        }}
+      >
         {icon}
       </Box>
       <Typography
@@ -276,13 +289,13 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
       ),
     [pendingIncomingCraftRequestCount, user],
   );
-  // Bottom bar keeps the 4 core destinations + account; secondary views live in
-  // the "More" overflow menu so each tab keeps a comfortable touch target.
+  // Bottom bar keeps four core destinations + "More"; the planner and the
+  // secondary views live in the overflow menu so labels are never truncated.
   const mobileItems = [
     {
       key: 'fabricator',
       active: mainView === 'fabricator',
-      label: t('Fabricator', 'Fabricator'),
+      label: t('Workbench', 'Atelier', 'Werkbank'),
       icon: <TravelExploreOutlinedIcon sx={{ fontSize: MOBILE_ICON_SIZE }} />,
       href: '/',
       onNavigate: goToFabricator,
@@ -290,7 +303,7 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
     {
       key: 'blueprints',
       active: mainView === 'blueprints',
-      label: t('Blueprints', 'Blueprints'),
+      label: t('Blueprints', 'Blueprints', 'Blueprints'),
       icon: <DescriptionOutlinedIcon sx={{ fontSize: MOBILE_ICON_SIZE }} />,
       href: '/blueprints',
       onNavigate: goToBlueprints,
@@ -298,7 +311,7 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
     {
       key: 'missions',
       active: mainView === 'missions',
-      label: t('Missions', 'Missions'),
+      label: t('Missions', 'Missions', 'Missionen'),
       icon: <FlagIcon sx={{ fontSize: MOBILE_ICON_SIZE }} />,
       href: '/missions',
       onNavigate: goToMissions,
@@ -306,15 +319,18 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
     {
       key: 'resources',
       active: mainView === 'resources',
-      label: t('Resources', 'Ressources'),
+      label: t('Resources', 'Ressources', 'Ressourcen'),
       icon: <ScienceOutlinedIcon sx={{ fontSize: MOBILE_ICON_SIZE }} />,
       href: '/resources',
       onNavigate: goToResources,
     },
+  ];
+
+  const moreItems = [
     {
       key: 'planner',
       active: mainView === 'planner',
-      label: t('Planner', 'Planificateur'),
+      label: t('Planner', 'Planificateur', 'Planer'),
       icon: (
         <Badge
           badgeContent={plannerBadgeCount}
@@ -324,12 +340,8 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
           <AssignmentIcon sx={{ fontSize: MOBILE_ICON_SIZE }} />
         </Badge>
       ),
-      href: '/planner',
       onNavigate: goToPlanner,
     },
-  ];
-
-  const moreItems = [
     { key: 'marketplace', active: mainView === 'marketplace', label: t('Marketplace', 'Marketplace', 'Marktplatz'), icon: <TravelExploreOutlinedIcon sx={{ fontSize: MOBILE_ICON_SIZE }} />, onNavigate: goToMarketplace },
     {
       key: 'account',
@@ -341,7 +353,7 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
     {
       key: 'changelog',
       active: mainView === 'changelog',
-      label: t('Changelog', 'Changelog'),
+      label: t('Changelog', 'Changements', 'Änderungen'),
       icon: <DifferenceOutlinedIcon sx={{ fontSize: MOBILE_ICON_SIZE }} />,
       onNavigate: goToChangelog,
     },
@@ -361,7 +373,7 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
     return (
       <Box
         component="nav"
-        aria-label={t('Main navigation', 'Navigation principale')}
+        aria-label={t('Main navigation', 'Navigation principale', 'Hauptnavigation')}
         sx={{
           width: '100%',
           backgroundColor: 'background.paper',
@@ -421,14 +433,14 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
                   borderRadius: '0 0 2px 2px',
                   backgroundColor: 'primary.main',
                   opacity: moreActive ? 1 : 0,
-                  transition: 'opacity 160ms ease',
+                  transition: motion('opacity'),
                 },
               }}
             >
               <Badge
                 variant="dot"
-                color="error"
-                invisible={pendingIncomingCraftRequestCount === 0}
+                color={pendingIncomingCraftRequestCount > 0 ? 'error' : 'primary'}
+                invisible={pendingIncomingCraftRequestCount === 0 && plannerBadgeCount === 0}
               >
                 <MoreHorizIcon sx={{ fontSize: MOBILE_ICON_SIZE }} />
               </Badge>
@@ -453,7 +465,7 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
   return (
     <Box
       component="nav"
-      aria-label={t('Main navigation', 'Navigation principale')}
+      aria-label={t('Main navigation', 'Navigation principale', 'Hauptnavigation')}
       sx={{
         width: DESKTOP_WIDTH,
         minWidth: DESKTOP_WIDTH,
@@ -485,21 +497,21 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
         <NavSectionLabel>{t('Craft', 'Fabrication', 'Fertigung')}</NavSectionLabel>
         <NavItem
           active={mainView === 'fabricator'}
-          label={t('Fabricator', 'Fabricator')}
+          label={t('Workbench', 'Atelier', 'Werkbank')}
           icon={<TravelExploreOutlinedIcon sx={{ fontSize: DESKTOP_ICON_SIZE }} />}
           href="/"
           onNavigate={goToFabricator}
         />
         <NavItem
           active={mainView === 'blueprints'}
-          label={t('Blueprints', 'Blueprints')}
+          label={t('Blueprints', 'Blueprints', 'Blueprints')}
           icon={<DescriptionOutlinedIcon sx={{ fontSize: DESKTOP_ICON_SIZE }} />}
           href="/blueprints"
           onNavigate={goToBlueprints}
         />
         <NavItem
           active={mainView === 'planner'}
-          label={t('Planner', 'Planificateur')}
+          label={t('Planner', 'Planificateur', 'Planer')}
           icon={
             <Badge
               badgeContent={plannerBadgeCount}
@@ -516,14 +528,14 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
         <NavSectionLabel>{t('Universe', 'Univers', 'Universum')}</NavSectionLabel>
         <NavItem
           active={mainView === 'missions'}
-          label={t('Missions', 'Missions')}
+          label={t('Missions', 'Missions', 'Missionen')}
           icon={<FlagIcon sx={{ fontSize: DESKTOP_ICON_SIZE }} />}
           href="/missions"
           onNavigate={goToMissions}
         />
         <NavItem
           active={mainView === 'resources'}
-          label={t('Resources', 'Ressources')}
+          label={t('Resources', 'Ressources', 'Ressourcen')}
           icon={<ScienceOutlinedIcon sx={{ fontSize: DESKTOP_ICON_SIZE }} />}
           href="/resources"
           onNavigate={goToResources}
@@ -546,7 +558,7 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
         <NavSectionLabel>{t('Reference', 'Référence', 'Referenz')}</NavSectionLabel>
         <NavItem
           active={mainView === 'changelog'}
-          label={t('Changelog', 'Changelog')}
+          label={t('Changelog', 'Changements', 'Änderungen')}
           icon={<DifferenceOutlinedIcon sx={{ fontSize: DESKTOP_ICON_SIZE }} />}
           href="/changelog"
           onNavigate={goToChangelog}
@@ -579,7 +591,7 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
             px: 2,
             py: 1.25,
             textAlign: 'left',
-            transition: 'background-color 160ms ease',
+            transition: motion('background-color'),
             backgroundColor: mainView === 'account'
               ? (theme) => alpha(theme.palette.primary.main, 0.08)
               : 'transparent',
@@ -607,7 +619,7 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
             <Typography
               sx={{
                 fontFamily: FONT_MONO,
-                fontSize: '0.625rem',
+                fontSize: '0.6875rem',
                 letterSpacing: '0.06em',
                 textTransform: 'uppercase',
                 color: 'text.disabled',

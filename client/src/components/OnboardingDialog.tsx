@@ -59,15 +59,15 @@ export function OnboardingDialog() {
 
   const title =
     step === 'rsi'
-      ? t('Link your RSI account', 'Lier ton compte RSI', 'RSI-Konto verknuepfen')
+      ? t('Link your RSI account', 'Lier votre compte RSI', 'RSI-Konto verknüpfen')
       : step === 'desktop'
-        ? t('Install the desktop app', 'Installer l app desktop', 'Desktop-App installieren')
-        : t('Setup complete', 'Configuration terminee', 'Einrichtung abgeschlossen');
+        ? t('Install the desktop app', 'Installer l’app desktop', 'Desktop-App installieren')
+        : t('Setup complete', 'Configuration terminée', 'Einrichtung abgeschlossen');
 
   const footer = (
     <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, flexWrap: 'wrap' }}>
       <AppButton variant="ghost" onClick={() => { void markDismissed(); }} disabled={busy} sx={{ minHeight: 44 }}>
-        {t('Later', 'Plus tard', 'Spaeter')}
+        {t('Later', 'Plus tard', 'Später')}
       </AppButton>
       {step === 'rsi' && (
         <CitizenIdSignInButton
@@ -81,10 +81,10 @@ export function OnboardingDialog() {
           <Box
             component="a"
             href={getDesktopInstallerUrl()}
-            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, minHeight: 44, px: 2, borderRadius: 0.75, textDecoration: 'none', backgroundColor: 'primary.main', color: 'primary.contrastText', fontWeight: 700 }}
+            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, minHeight: 44, px: 2, borderRadius: 'var(--sc-radius-control)', textDecoration: 'none', backgroundColor: 'primary.main', color: 'primary.contrastText', fontWeight: 700 }}
           >
             <DownloadOutlinedIcon />
-            {t('Download app', 'Telecharger l app', 'App herunterladen')}
+            {t('Download app', 'Télécharger l’app', 'App herunterladen')}
           </Box>
           <AppButton variant="secondary" onClick={() => { void markCompleted(); }} disabled={busy} sx={{ minHeight: 44 }}>
             {t('Done', 'Terminer', 'Fertig')}
@@ -93,7 +93,7 @@ export function OnboardingDialog() {
       )}
       {step === 'complete' && (
         <AppButton variant="primary" onClick={() => { void markCompleted(); }} disabled={busy} sx={{ minHeight: 44 }}>
-          {t('Finish', 'Terminer', 'Abschliessen')}
+          {t('Finish', 'Terminer', 'Abschließen')}
         </AppButton>
       )}
     </Box>
@@ -115,8 +115,8 @@ export function OnboardingDialog() {
               <Typography sx={{ color: 'text.secondary' }}>
                 {t(
                   'Citizen iD links your RSI handle and synchronizes your public RSI organizations automatically.',
-                  'Citizen iD lie ton handle RSI et synchronise automatiquement tes organisations RSI publiques.',
-                  'Citizen iD verknuepft deinen RSI-Handle und synchronisiert deine oeffentlichen RSI-Organisationen automatisch.',
+                  'Citizen iD lie votre handle RSI et synchronise automatiquement vos organisations RSI publiques.',
+                  'Citizen iD verknüpft deinen RSI-Handle und synchronisiert deine öffentlichen RSI-Organisationen automatisch.',
                 )}
               </Typography>
               <Box
@@ -131,9 +131,9 @@ export function OnboardingDialog() {
                   <CitizenIdIcon environment={citizenIdBrandEnvironment} />
                   <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t(
-                      'This lets ItemFab add your organizations without manual SID entry.',
-                      'Cela permet a ItemFab d ajouter tes organisations sans saisie manuelle de SID.',
-                      'So kann ItemFab deine Organisationen ohne manuelle SID-Eingabe hinzufuegen.',
+                      'This lets Item Fabricator add your organizations without manual SID entry.',
+                      'Cela permet à Item Fabricator d’ajouter vos organisations sans saisie manuelle de SID.',
+                      'So kann Item Fabricator deine Organisationen ohne manuelle SID-Eingabe hinzufügen.',
                     )}
                   </Typography>
                 </Stack>
@@ -146,7 +146,7 @@ export function OnboardingDialog() {
               <Typography sx={{ color: 'text.secondary' }}>
                 {t(
                   'The desktop app reads Star Citizen logs locally so your blueprints can update automatically in real time.',
-                  'L app desktop lit localement les logs Star Citizen afin de mettre a jour tes blueprints automatiquement en temps reel.',
+                  'L’app desktop lit localement les logs Star Citizen afin de mettre à jour vos blueprints automatiquement, en temps réel.',
                   'Die Desktop-App liest Star-Citizen-Logs lokal, damit deine Blueprints automatisch in Echtzeit aktualisiert werden.',
                 )}
               </Typography>
@@ -161,8 +161,8 @@ export function OnboardingDialog() {
                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {t(
                     'You can keep using the web app, but real-time blueprint capture is available from the desktop app.',
-                    'Tu peux continuer avec l app web, mais la capture temps reel des blueprints passe par l app desktop.',
-                    'Du kannst die Web-App weiter nutzen, die Echtzeit-Erfassung der Blueprints laeuft aber ueber die Desktop-App.',
+                    'Vous pouvez continuer avec l’app web, mais la capture des blueprints en temps réel passe par l’app desktop.',
+                    'Du kannst die Web-App weiter nutzen, die Echtzeit-Erfassung der Blueprints läuft aber über die Desktop-App.',
                   )}
                 </Typography>
               </Box>
@@ -173,8 +173,8 @@ export function OnboardingDialog() {
             <Typography sx={{ color: 'text.secondary' }}>
               {t(
                 'Your RSI account is linked and you are already using the desktop app.',
-                'Ton compte RSI est lie et tu utilises deja l app desktop.',
-                'Dein RSI-Konto ist verknuepft und du nutzt bereits die Desktop-App.',
+                'Votre compte RSI est lié et vous utilisez déjà l’app desktop.',
+                'Dein RSI-Konto ist verknüpft und du nutzt bereits die Desktop-App.',
               )}
             </Typography>
           )}

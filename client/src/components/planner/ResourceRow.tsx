@@ -1,4 +1,4 @@
-import { Box, Paper, Typography, alpha, useTheme } from '../../ui/system';
+import { Box, Paper, Typography, alpha, useTheme, motion } from '../../ui/system';
 import { Accordion, AccordionDetails, AccordionSummary } from '../ui/primitives';
 import { AppChip } from '../ui/data-display';
 import { DragIndicatorIcon } from '../../ui/icons';
@@ -125,7 +125,7 @@ export const ResourceRow = memo(function ResourceRow({
         borderColor,
         opacity: isDone ? 0.6 : 1,
         overflow: 'hidden',
-        transition: 'border-color 200ms ease, opacity 200ms ease',
+        transition: motion(['border-color', 'opacity'], 'state'),
         boxShadow: isDropTarget ? `0 0 0 1px ${theme.palette.primary.main}` : undefined,
         transform: isDragging ? 'scale(0.995)' : 'none',
       }}

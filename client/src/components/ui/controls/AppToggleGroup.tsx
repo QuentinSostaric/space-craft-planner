@@ -6,6 +6,7 @@ import {
   compilePrimeRootClass,
   type PrimePartStyles,
 } from '../../../ui/prime/passThrough';
+import { useSlidingIndicator } from './useSlidingIndicator';
 
 type AppToggleGroupPart = 'root' | 'button' | 'label';
 
@@ -40,29 +41,44 @@ export function AppToggleGroup<T extends string>({
   partSx,
 }: AppToggleGroupProps<T>) {
   const theme = useTheme();
+  const { hostRef, style, animated } = useSlidingIndicator('.p-button.p-highlight', [value, options.length]);
+  const hostClass = [
+    'sc-indicator-host',
+    'sc-segmented',
+    style ? 'is-measured' : '',
+    compilePrimeRootClass(theme, sx, className),
+  ].filter(Boolean).join(' ');
 
   return (
-    <SelectButton
-      value={value}
-      options={options.map((option) => ({
-        label: option.label,
-        value: option.value,
-        disabled: option.disabled,
-      }))}
-      optionLabel="label"
-      optionValue="value"
-      optionDisabled="disabled"
-      onChange={(event) => {
-        const next = event.value as T | null;
-        if (next != null) onValueChange(next);
-        else if (allowEmpty) onValueChange(value);
-      }}
-      allowEmpty={allowEmpty}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      itemTemplate={(option: { label: ReactNode }) => option.label}
-      className={compilePrimeRootClass(theme, sx, className)}
-      pt={compilePrimePartClasses(theme, partSx)}
-    />
+    <span ref={hostRef} className={hostClass}>
+      {style && (
+        <span
+          aria-hidden="true"
+          className="sc-indicator sc-segmented-indicator"
+          style={{ ...style, transition: animated ? undefined : 'none' }}
+        />
+      )}
+      <SelectButton
+        value={value}
+        options={options.map((option) => ({
+          label: option.label,
+          value: option.value,
+          disabled: option.disabled,
+        }))}
+        optionLabel="label"
+        optionValue="value"
+        optionDisabled="disabled"
+        onChange={(event) => {
+          const next = event.value as T | null;
+          if (next != null) onValueChange(next);
+          else if (allowEmpty) onValueChange(value);
+        }}
+        allowEmpty={allowEmpty}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        itemTemplate={(option: { label: ReactNode }) => option.label}
+        pt={compilePrimePartClasses(theme, partSx)}
+      />
+    </span>
   );
 }

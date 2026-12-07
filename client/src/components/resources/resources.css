@@ -68,7 +68,7 @@
 .resource-catalog-summary > div { display: grid; gap: 6px; position: absolute; right: 0; top: 100%; z-index: 5; padding: 10px; min-width: 200px; border: 1px solid var(--sc-border); border-radius: 6px; background: var(--sc-surface-1); }
 .resource-filter-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; padding-bottom: 4px; }
 .resource-filter-options { position: relative; }
-.resource-filter-options > summary { min-height: 36px; cursor: pointer; border: 1px solid var(--sc-border); border-radius: 5px; padding: 9px 12px; font-size: 12px; color: var(--sc-text-secondary); }
+.resource-filter-options > summary { min-height: 36px; cursor: pointer; border: 1px solid var(--sc-border); border-radius: var(--sc-radius-panel); padding: 9px 12px; font-size: 12px; color: var(--sc-text-secondary); }
 .resource-filter-options > div { display: grid; gap: 12px; width: 240px; position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; padding: 14px; border: 1px solid var(--sc-border); border-radius: 6px; background: var(--sc-surface-1); box-shadow: 0 8px 28px #0003; }
 @media (max-width: 1199px) { .resource-register-location { max-width: 32%; } .resource-detail-layout { grid-template-columns: 240px minmax(0, 1fr); gap: 18px; } }
 @media (max-width: 899px) { .resource-register-desktop { display: none; } .resource-detail-layout { grid-template-columns: 1fr; gap: 20px; } .resource-detail-identity { flex-direction: row; align-items: center; } .resource-detail-title h1 { font-size: 25px; } .resource-detail-actions { grid-template-columns: 1fr 1fr; } .resource-register-row { min-height: 72px; } .resource-catalog-summary > div { left: 0; right: auto; } }
@@ -81,3 +81,7 @@
   .resource-detail-nav > button .p-button-icon { display: none; }
   .resource-detail-nav .resource-nav-count { display: block; margin: 4px 0 0; font-size: 11px; }
 }
+.resource-catalog-line { margin: 0; color: var(--sc-text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.resource-inspector { border-radius: var(--sc-radius-overlay); }
+@keyframes resource-crossfade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.resource-inspector-body { animation: resource-crossfade var(--motion-state) var(--motion-ease); }
