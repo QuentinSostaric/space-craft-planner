@@ -43,8 +43,24 @@ Les indications de qualité et de comparaison sont explicites, les petites
 étiquettes de l’atelier agrandies et les commandes se replient sur mobile.
 
 `Ctrl/Cmd + K` place le focus dans la recherche globale hors dialogue.
-Le choix Dense/Confort persiste localement sous `sc-craft-workspace-density`.
-Il ajuste les espacements et les aperçus sans réduire les cibles tactiles.
+La densité est fixée à « compacte » (`WorkspaceToolbar.tsx`) : le choix
+Dense/Confort n’est plus proposé. La densité se règle par l’espacement, jamais
+par la taille du texte (11 px minimum).
+
+## Mise à jour de décembre 2026 (revue UX complète)
+
+- Mouvement : `motion()` et `MOTION` dans `ui/system.tsx` remplacent les
+  transitions écrites en dur ; une seule règle `prefers-reduced-motion`
+  (workspace.css). Contrôles segmentés et onglets de l’atelier avec
+  indicateur glissant (`useSlidingIndicator`).
+- Rayons : uniquement `--sc-radius-control` (4), `-panel` (6), `-overlay` (8).
+- Retours d’action : `ActionToastProvider` (favori, inventaire,
+  planificateur, comparaison), avec « Annuler » quand l’action retire.
+- Comparaison : bouton « Comparer » dans le résultat projeté et barre de
+  comparaison en bas d’écran.
+- Langues : vouvoiement en français, tutoiement en allemand (sauf la politique
+  de confidentialité), « Blueprint » en allemand, marque unique
+  « Item Fabricator ». Toute chaîne modifiée porte ses trois langues.
 Sur téléphone, les outils d’en-tête et la recherche occupent deux lignes ; la
 navigation principale reste au bas de l’écran.
 

@@ -111,7 +111,9 @@ export function WorkbenchHome({ onSelect, suggestions }: {
                   ? t('No favourites yet. Star a blueprint to find it here.', 'Aucun favori pour l’instant. Ajoutez une étoile à un blueprint pour le retrouver ici.', 'Noch keine Favoriten. Markiere einen Blueprint mit einem Stern, um ihn hier zu finden.')
                   : scope === 'inventory' && !query
                     ? t('No owned blueprints yet.', 'Aucun blueprint possédé pour l’instant.', 'Noch keine eigenen Blueprints.')
-                    : t('No blueprints match this search.', 'Aucun blueprint ne correspond à cette recherche.', 'Keine Blueprints passen zu dieser Suche.')}
+                    : query
+                      ? t('No blueprints match this search.', 'Aucun blueprint ne correspond à cette recherche.', 'Keine Blueprints passen zu dieser Suche.')
+                      : t('No blueprints are available in this dataset.', 'Aucun blueprint n’est disponible dans ce dataset.', 'In diesem Datensatz sind keine Blueprints verfügbar.')}
               </span>
               <span className="workbench-empty-actions">
                 {query && (

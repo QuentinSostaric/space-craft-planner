@@ -231,7 +231,7 @@ function FabricatorSectionTabs({ sections, ariaLabel }: {
     >
       {visible.map((section, index) => (
         <a key={section.id} href={`#${section.id}`} aria-current={activeId === section.id ? 'location' : undefined}>
-          <span className="fabricator-section-index">{String(index + 1).padStart(2, '0')}</span>
+          <span className="fabricator-section-index">{String(index + 1).padStart(2, '0')} /</span>{' '}
           {section.label}
         </a>
       ))}
