@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react';
-import { loc, useI18n } from '../../i18n/I18nContext';
+import { useI18n } from '../../i18n/I18nContext';
 import { useMissionSnapshot } from '../../hooks/useMissionSnapshot';
 import type { MissionIntelligenceData, MissionIntelligenceMission, MissionIntelligenceTrack, MissionRouteInput } from '../../types/missionIntelligence';
 import type { MissionOperation, OperationText } from '../../types/missionOperations';
@@ -8,14 +8,10 @@ import { planOperationUnlockRoute } from '../../utils/operationUnlockPlanner';
 import { navigateToPath } from '../../utils/slug';
 import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
 import { AppButton, AppCheckbox, AppSelect, AppTextField } from '../ui/controls';
+import { useOperationText } from './operationText';
 import './operation-unlock.css';
 
 type AccessGoal = NonNullable<MissionOperation['accessGoals']>[number];
-
-function useOperationText() {
-  const { lang } = useI18n();
-  return (value: OperationText) => typeof value === 'string' ? value : loc(value, lang);
-}
 
 function readCurrent(key: string, track: MissionIntelligenceTrack) {
   try {

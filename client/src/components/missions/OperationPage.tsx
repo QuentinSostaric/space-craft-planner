@@ -1,0 +1,248 @@
+import { useEffect, useState, type MouseEvent } from 'react';
+import { loc, useI18n } from '../../i18n/I18nContext';
+import type { MissionOperation, OperationContract, OperationEvidence } from '../../types/missionOperations';
+import { navigateToPath } from '../../utils/slug';
+import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
+import { AppButton } from '../ui/controls';
+import { OperationBlueprintRewards } from './OperationBlueprintRewards';
+import { OperationJourney } from './OperationJourney';
+import { OperationShot } from './OperationScene';
+import { OperationUnlockPanel } from './OperationUnlockPanel';
+import { editorialFor, loadOperationFont } from './operationEditorial';
+import { gameplayDescription, gameplayTeam } from './operationGameplay';
+import { operationImages } from './operationImages';
+import { operationStepImages } from './operationStepImages';
+import { resolveMissionTokens, useOperationText } from './operationText';
+import { useOperationProgress } from './useOperationProgress';
+import './operation-page.css';
+
+function KindBadge({ kind }: { kind: MissionOperation['kind'] }) {
+  const { t } = useI18n();
+  const label = {
+    operation: t('Operation', 'Opération', 'Operation'),
+    campaign: t('Campaign', 'Campagne', 'Kampagne'),
+    sandbox: t('Free activity', 'Activité libre', 'Freie Aktivität'),
+    event: t('Event', 'Événement', 'Event'),
+  }[kind];
+  return <span className="op-badge op-badge--kind">{label}</span>;
+}
+
+function Header({ operation }: { operation: MissionOperation }) {
+  const { t, lang } = useI18n();
+  const text = useOperationText();
+  const editorial = editorialFor(operation);
+  const hero = operationImages[operation.id];
+  const noContract = operation.contracts.length === 0;
+  return <header className="op-header">
+    <div className="op-header-copy">
+      <div className="op-badges">
+        <KindBadge kind={operation.kind} />
+        <span className="op-badge"><i aria-hidden="true" className="op-dot" />{noContract ? t('No contract in this build', 'Aucun contrat dans ce build', 'Kein Auftrag in diesem Build') : t('Server availability not verified', 'Disponibilité serveur non vérifiée', 'Serververfügbarkeit nicht geprüft')}</span>
+        {editorial && <span className="op-badge">{t(`Since Alpha ${editorial.since.version}`, `Depuis Alpha ${editorial.since.version}`, `Seit Alpha ${editorial.since.version}`)} · {loc(editorial.since.date, lang)}</span>}
+        <span className="op-badge op-badge--system">{operation.systems.join(' / ')}</span>
+      </div>
+      <h1 className="op-title">{operation.title}</h1>
+      <p className="op-subtitle">{text(operation.subtitle)}</p>
+    </div>
+    {hero && <OperationShot reference={hero} variant="hero" />}
+  </header>;
+}
+
+function Notices({ operation }: { operation: MissionOperation }) {
+  const { t } = useI18n();
+  const text = useOperationText();
+  if (!operation.caveats.length) return null;
+  return <section className="op-notices" aria-labelledby="op-notices-title">
+    <h2 id="op-notices-title"><i className="pi pi-exclamation-triangle" aria-hidden="true" />{t('Know before you go', 'À savoir avant de partir', 'Vor dem Aufbruch beachten')}</h2>
+    <ul>{operation.caveats.map((caveat, index) => <li key={index}>{text(caveat)}</li>)}</ul>
+  </section>;
+}
+
+function Prep({ operation, buildNumber }: { operation: MissionOperation; buildNumber: string }) {
+  const { t } = useI18n();
+  const text = useOperationText();
+  const key = `itemfab:operation-prep:${buildNumber}:${operation.id}`;
+  const [ready, setReady] = useState<number[]>(() => {
+    try { const stored: unknown = JSON.parse(localStorage.getItem(key) ?? '[]'); return Array.isArray(stored) ? stored.filter((value): value is number => typeof value === 'number') : []; } catch { return []; }
+  });
+  const toggle = (index: number) => {
+    const next = ready.includes(index) ? ready.filter((value) => value !== index) : [...ready, index];
+    setReady(next);
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Usable without storage. */ }
+  };
+  const total = operation.requirements.length;
+  return <section className="op-side-card" aria-labelledby="op-prep-title">
+    <div className="op-side-heading"><h2 id="op-prep-title">{t('Prepare the run', 'Préparer la sortie', 'Einsatz vorbereiten')}</h2>{total > 0 && <span>{t(`${ready.length} / ${total} ready`, `${ready.length} / ${total} prêt${ready.length > 1 ? 's' : ''}`, `${ready.length} / ${total} bereit`)}</span>}</div>
+    {total > 0 && <ul className="op-prep">{operation.requirements.map((requirement, index) => <li key={index}>
+      <label><input type="checkbox" checked={ready.includes(index)} onChange={() => toggle(index)} /><span>{text(requirement.text)}</span></label>
+    </li>)}</ul>}
+    <p className="op-team"><i className="pi pi-users" aria-hidden="true" /><span><strong>{t('Group advice', 'Conseils de groupe', 'Gruppentipps')}</strong>{text(gameplayTeam(operation))}</span></p>
+  </section>;
+}
+
+function ContractRow({ contract }: { contract: OperationContract }) {
+  const { t, lang } = useI18n();
+  const number = (value: number) => new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : lang === 'de' ? 'de-DE' : 'en-US').format(value);
+  const pools = contract.blueprintRewards.filter((pool) => pool.blueprints.length);
+  return <li className="op-contract">
+    <strong>{resolveMissionTokens(contract.title, lang)}</strong>
+    <span>
+      {contract.buyInAmount ? t(`Buy-in ${number(contract.buyInAmount)} aUEC`, `Frais d’accès ${number(contract.buyInAmount)} aUEC`, `Zugangsgebühr ${number(contract.buyInAmount)} aUEC`) : t('Payout calculated in game', 'Paiement calculé en jeu', 'Auszahlung wird im Spiel berechnet')}
+      {pools.length > 0 && ` · ${pools.length === 1 ? t('1 blueprint list', '1 liste de blueprints', '1 Blueprint-Liste') : t(`${pools.length} blueprint lists`, `${pools.length} listes de blueprints`, `${pools.length} Blueprint-Listen`)}`}
+    </span>
+  </li>;
+}
+
+function Contracts({ operation }: { operation: MissionOperation }) {
+  const { t } = useI18n();
+  const hidden = operation.unavailableContracts ?? [];
+  if (!operation.contracts.length && !hidden.length) return null;
+  return <section className="op-section" aria-labelledby="op-contracts-title">
+    <div className="op-section-heading"><h2 id="op-contracts-title">{t('Related contracts', 'Contrats liés', 'Zugehörige Aufträge')}</h2><span>{operation.contracts.length}</span></div>
+    <ul className="op-contracts">{operation.contracts.map((contract) => <ContractRow key={contract.id} contract={contract} />)}</ul>
+    {hidden.length > 0 && <details className="workspace-disclosure op-hidden-contracts">
+      <summary><strong>{t('In the files, not released', 'Présents dans les fichiers, non publiés', 'In den Dateien, nicht veröffentlicht')}</strong><span className="op-disclosure-count">{hidden.length}</span></summary>
+      <ul className="op-contracts">{hidden.map((contract) => <ContractRow key={contract.id} contract={contract} />)}</ul>
+    </details>}
+  </section>;
+}
+
+function Sources({ operation }: { operation: MissionOperation }) {
+  const { t, lang } = useI18n();
+  const hero = operationImages[operation.id];
+  const links = operation.sources.filter((source): source is OperationEvidence & { url: string } => Boolean(source.url));
+  const records = operation.sources.filter((source) => !source.url && source.title);
+  return <section className="op-sources" aria-labelledby="op-sources-title">
+    <h2 id="op-sources-title">{t('Sources', 'Sources', 'Quellen')}</h2>
+    <p>
+      {records.length > 0 && <>{t('Game files', 'Fichiers du jeu', 'Spieldateien')}{lang === 'fr' ? ' : ' : ': '}{records.map((source) => source.title).join(' · ')}. </>}
+      {links.map((source, index) => <span key={source.url}>{index > 0 && ' · '}<a href={source.url} target="_blank" rel="noopener noreferrer">{source.title ?? source.url}</a></span>)}
+      {hero && <> {t('Images: Star Citizen Wiki (starcitizen.tools), credited on each picture.', 'Visuels : Star Citizen Wiki (starcitizen.tools), crédités sur chaque image.', 'Bilder: Star Citizen Wiki (starcitizen.tools), auf jedem Bild genannt.')}</>}
+    </p>
+  </section>;
+}
+
+function Pager({ operation, operations }: { operation: MissionOperation; operations: MissionOperation[] }) {
+  const { t } = useI18n();
+  const index = operations.findIndex((candidate) => candidate.id === operation.id);
+  if (index < 0 || operations.length < 2) return null;
+  const previous = operations[(index - 1 + operations.length) % operations.length];
+  const next = operations[(index + 1) % operations.length];
+  const go = (target: MissionOperation) => (event: MouseEvent<HTMLElement>) => {
+    if (!shouldHandleInternalLinkClick(event)) return;
+    event.preventDefault();
+    navigateToPath(`/missions?operation=${target.id}`, { mainView: 'missions' });
+    window.scrollTo({ top: 0 });
+  };
+  return <nav className="op-pager" aria-label={t('Other operations', 'Autres opérations', 'Weitere Operationen')}>
+    <a href={`/missions?operation=${previous.id}`} onClick={go(previous)}><span>{t('Previous operation', 'Opération précédente', 'Vorherige Operation')}</span><strong><i className="pi pi-arrow-left" aria-hidden="true" />{previous.title}</strong></a>
+    <a href={`/missions?operation=${next.id}`} onClick={go(next)} className="op-pager-next"><span>{t('Next operation', 'Opération suivante', 'Nächste Operation')}</span><strong>{next.title}<i className="pi pi-arrow-right" aria-hidden="true" /></strong></a>
+  </nav>;
+}
+
+export function OperationPage({ operation, operations, buildNumber }: { operation: MissionOperation; operations: MissionOperation[]; buildNumber: string }) {
+  const { t } = useI18n();
+  const text = useOperationText();
+  const editorial = editorialFor(operation);
+  const progress = useOperationProgress(operation, buildNumber);
+  const [inspecting, setInspecting] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [path, setPath] = useState<'law' | 'ruto' | null>(null);
+  useEffect(() => { loadOperationFont(editorial); }, [editorial]);
+
+  const current = progress.states[progress.activeStep];
+  const nextOpen = progress.states.find((state) => state.index !== progress.activeStep && !state.done && !state.step.optional);
+  const shot = (current && operationStepImages[operation.id]?.[current.step.id]) ?? operationImages[operation.id];
+  const showFinished = progress.complete && !inspecting;
+
+  const complete = () => {
+    if (!current) return;
+    progress.completeStep(current.step.id);
+    setInspecting(false);
+    setNotice(t(`${text(current.step.title)} — completed`, `${text(current.step.title)} — terminée`, `${text(current.step.title)} — erledigt`));
+  };
+
+  const style = editorial ? {
+    ['--op-accent' as string]: editorial.accent,
+    ['--op-accent-light' as string]: editorial.accentOnLight,
+    ['--op-display' as string]: `${editorial.font.family}, 'Manrope', sans-serif`,
+  } : undefined;
+
+  return <article className="op-page" data-operation={operation.id} data-path={path ?? undefined} style={style}>
+    <Header operation={operation} />
+    <Notices operation={operation} />
+
+    <div className="op-main">
+      <div className="op-main-column">
+        <section className="op-focus" aria-label={t('Current objective', 'Objectif en cours', 'Aktuelles Ziel')}>
+          {showFinished ? <div className="op-finished">
+            <i className="pi pi-check-circle" aria-hidden="true" />
+            <span className="op-eyebrow">{t('All steps completed', 'Toutes les étapes terminées', 'Alle Schritte erledigt')}</span>
+            <h2>{t('Operation complete', 'Opération terminée', 'Operation abgeschlossen')}</h2>
+            <p>{t('Your progress is saved. You can move on to the next operation.', 'Votre progression est enregistrée. Vous pouvez passer à l’opération suivante.', 'Dein Fortschritt ist gespeichert. Du kannst zur nächsten Operation weitergehen.')}</p>
+          </div> : current ? <div className="op-objective" key={current.step.id}>
+            {shot && <OperationShot reference={shot} variant="objective" />}
+            <div className="op-objective-body">
+              <span className="op-eyebrow">
+                {t('NOW', 'MAINTENANT', 'JETZT')} · {String(current.index + 1).padStart(2, '0')} / {String(operation.steps.length).padStart(2, '0')}
+                {current.step.optional && ` · ${t('Optional', 'Facultative', 'Optional')}`}
+              </span>
+              <h2>{text(current.step.title)}</h2>
+              <p>{text(gameplayDescription(operation.id, current.step))}</p>
+              {!current.done && !current.available && <p className="op-objective-wait"><i className="pi pi-lock" aria-hidden="true" />{t(
+                `Usually after: ${current.waitingFor.map((step) => text(step.title)).join(', ')}`,
+                `En principe après : ${current.waitingFor.map((step) => text(step.title)).join(', ')}`,
+                `Normalerweise nach: ${current.waitingFor.map((step) => text(step.title)).join(', ')}`,
+              )}</p>}
+              <div className="op-objective-actions">
+                {current.done
+                  ? <AppButton variant="secondary" onClick={() => { progress.reopen(current.step.id); setNotice(t('Step reopened.', 'Étape rouverte.', 'Schritt wieder geöffnet.')); }}>{t('Reopen step', 'Rouvrir l’étape', 'Schritt wieder öffnen')}</AppButton>
+                  : <AppButton variant="primary" className="op-complete" onClick={complete} endIcon={<i className="pi pi-check" aria-hidden="true" />}>{t('Complete step', 'Terminer l’étape', 'Schritt abschließen')}</AppButton>}
+              </div>
+              {nextOpen && <p className="op-up-next"><span>{t('Then', 'Ensuite', 'Danach')}</span>{text(nextOpen.step.title)}</p>}
+            </div>
+          </div> : <p>{t('No objectives available.', 'Aucun objectif disponible.', 'Keine Ziele verfügbar.')}</p>}
+        </section>
+
+        <section className="op-run" aria-labelledby="op-run-title">
+          <div className="op-section-heading">
+            <h2 id="op-run-title">{t('Route', 'Parcours', 'Ablauf')}</h2>
+            <span aria-live="polite">{t(
+              `${progress.requiredDone} of ${progress.requiredTotal} required steps completed`,
+              `${progress.requiredDone} étape${progress.requiredDone > 1 ? 's' : ''} requise${progress.requiredDone > 1 ? 's' : ''} sur ${progress.requiredTotal} terminée${progress.requiredDone > 1 ? 's' : ''}`,
+              `${progress.requiredDone} von ${progress.requiredTotal} erforderlichen Schritten abgeschlossen`,
+            )}</span>
+          </div>
+          <div className="op-progress" role="progressbar" aria-label={t('Operation progress', 'Progression de l’opération', 'Fortschritt der Operation')} aria-valuemin={0} aria-valuemax={progress.requiredTotal || 1} aria-valuenow={progress.requiredDone}>
+            <span style={{ transform: `scaleX(${progress.requiredTotal ? progress.requiredDone / progress.requiredTotal : 0})` }} />
+          </div>
+          <OperationJourney
+            operation={operation}
+            editorial={editorial}
+            states={progress.states}
+            activeStep={progress.activeStep}
+            onSelect={(index) => { progress.setActiveStep(index); setInspecting(true); }}
+            path={path}
+            onPathChange={setPath}
+          />
+          <div className="op-run-tools">
+            <span role="status">{notice || t('Progress saved on this device', 'Progression enregistrée sur cet appareil', 'Fortschritt auf diesem Gerät gespeichert')}</span>
+            {progress.canUndo && <AppButton size="sm" variant="ghost" onClick={() => { if (progress.restore()) { setInspecting(false); setNotice(t('Last action undone.', 'Dernière action annulée.', 'Letzte Aktion rückgängig gemacht.')); } }}>{t('Undo', 'Annuler', 'Rückgängig')}</AppButton>}
+            <AppButton size="sm" variant="ghost" disabled={!progress.checked.length} onClick={() => { progress.reset(); setInspecting(false); setNotice(t('Progress reset.', 'Progression réinitialisée.', 'Fortschritt zurückgesetzt.')); }}>{t('Reset', 'Réinitialiser', 'Zurücksetzen')}</AppButton>
+          </div>
+        </section>
+
+        <OperationBlueprintRewards operation={operation} buildNumber={buildNumber} />
+        <Contracts operation={operation} />
+      </div>
+
+      <aside className="op-side" aria-label={t('Access and preparation', 'Accès et préparation', 'Zugang und Vorbereitung')}>
+        <OperationUnlockPanel operation={operation} buildNumber={buildNumber} />
+        <Prep operation={operation} buildNumber={buildNumber} />
+      </aside>
+    </div>
+
+    <Sources operation={operation} />
+    <Pager operation={operation} operations={operations} />
+  </article>;
+}

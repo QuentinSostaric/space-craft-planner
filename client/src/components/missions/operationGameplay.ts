@@ -1,4 +1,5 @@
 import type { MissionOperation, OperationStep, OperationText } from '../../types/missionOperations';
+// Hand-written guidance where the game text is too terse. German comes from operationTextDe.ts.
 const descriptions: Record<string, OperationText> = {
   'qv-breaker:prepare-laser': { fr: 'Extraire du Sadaryx avec le Multi-Tool pour fabriquer les lentilles. Installer les éléments optiques, préparer le catalyseur et aligner les réfracteurs avant le tir.', en: 'Mine Sadaryx with a Multi-Tool to manufacture lenses. Install the optics, prepare the catalyst and align the refractors before firing.' },
   'asd-onyx:repeat': { fr: 'Reprendre le contrat répétable et varier les réactifs et catalyseurs de l’expérience.', en: 'Accept the repeatable contract and vary the experiment’s reagents and catalysts.' },
