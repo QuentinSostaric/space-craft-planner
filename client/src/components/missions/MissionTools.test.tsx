@@ -319,37 +319,71 @@ describe('operation guidance', () => {
 
 
 describe('unified mission navigation', () => {
-  it('shows operations above the catalogue, opens a detail and returns to the same mission home', () => {
+  it('opens on reputation with operations above it, opens an operation and returns to the same home', () => {
     renderWithProviders(<MissionWorkspace catalog={<div>Quest catalogue</div>} />);
-    expect(screen.getByText('Quest catalogue')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Operations & events' })).toBeInTheDocument();
-    expect(screen.queryByRole('navigation', { name: 'Mission tools' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('link', { name: 'Open operation : Operation One' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Reputation' })).toBeInTheDocument();
     expect(screen.queryByText('Quest catalogue')).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Operations & events' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: 'Open operation : Operation One' }));
     expect(screen.getByRole('heading', { name: 'Operation One' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Unlock this operation' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('link', { name: 'Back to missions' }));
-    expect(screen.getByText('Quest catalogue')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: 'Back to reputation' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Reputation' })).toBeInTheDocument();
     expect(window.location.pathname + window.location.search).toBe('/missions');
   });
 
-  it('keeps a contract detail separate from the operation shelf', () => {
+  it('keeps every contract one link away, and a contract detail separate from the operation shelf', () => {
+    renderWithProviders(<MissionWorkspace catalog={<div>Quest catalogue</div>} />);
+    fireEvent.click(screen.getByRole('link', { name: /All contracts/ }));
+    expect(screen.getByText('Quest catalogue')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'All contracts' })).toBeInTheDocument();
     window.history.replaceState({}, '', '/missions/test-contract');
     renderWithProviders(<MissionWorkspace catalog={<div>Contract detail</div>} />);
     expect(screen.getByText('Contract detail')).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Operations & events' })).not.toBeInTheDocument();
   });
 
-  it('maps the old operations tab URL to mission home and reports unknown operation links', () => {
+  it('maps the old operations tab URL to the home and reports unknown operation links', () => {
     window.history.replaceState({}, '', '/missions?view=operations');
     const view = renderWithProviders(<MissionWorkspace catalog={<div>Quest catalogue</div>} />);
-    expect(screen.getByText('Quest catalogue')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Reputation' })).toBeInTheDocument();
     view.unmount();
     renderWithProviders(<MissionOperationsPanel operationId="missing" />);
     expect(screen.getByText('Operation not found')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Operation One' })).not.toBeInTheDocument();
   });
 });
+
+describe('reputation pages', () => {
+  it('lists organisations without inventing a rank, then saves the rank the player enters', () => {
+    renderWithProviders(<MissionWorkspace catalog={<div>Quest catalogue</div>} />);
+    const card = screen.getByRole('link', { name: /Test Faction/ });
+    expect(card).toHaveTextContent('Not entered');
+    fireEvent.click(screen.getByRole('button', { name: 'Enter my ranks' }));
+    fireEvent.change(screen.getByRole('combobox', { name: /^Standing/ }), { target: { value: '1' } });
+    expect(screen.getByRole('link', { name: /Test Faction/ })).toHaveTextContent('Contractor');
+    expect(screen.getByRole('link', { name: /Test Faction/ })).toHaveTextContent('Entered');
+    expect(JSON.parse(localStorage.getItem('itemfab:mission-route:12519617:test-faction:test-scope') ?? '{}')).toMatchObject({ current: 10 });
+  });
+
+  it('estimates a rank from contracts read in Game.log and browses missions rank by rank', () => {
+    localStorage.setItem('itemfab:reputation:v1', JSON.stringify({ saved: {}, scannedAt: '2026-12-05T12:00:00Z', events: [
+      { at: '2026-12-05T10:00:00Z', kind: 'complete', title: 'Quick patrol' },
+      { at: '2026-12-05T11:00:00Z', kind: 'complete', title: 'Quick patrol' },
+    ] }));
+    window.history.replaceState({}, '', '/missions?organization=test-faction');
+    renderWithProviders(<MissionWorkspace catalog={<div>Quest catalogue</div>} />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Test Faction' })).toBeInTheDocument();
+    expect(screen.getByText('Detected')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Contractor/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Your current rank. The missions below are offered to you.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Previous rank' }));
+    expect(screen.getByRole('button', { name: /^Neutral/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Neutral: already passed.')).toBeInTheDocument();
+    expect(screen.getAllByText('Quick patrol').length).toBeGreaterThan(0);
+    expect(window.location.search).toContain('rank=0');
+  });
+});
+
 
 
 it('shares confirmed employer introduction history between operations without adding its reward again', () => {

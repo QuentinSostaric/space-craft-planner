@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { isTauriRuntime } from '../services/apiBaseUrl';
 import { rememberScLogBlueprintNames } from '../services/scLogBlueprintCache';
+import { rememberContractEvents } from '../services/reputationStore';
+import type { ContractLogEvent } from '../utils/reputationEstimate';
 import { useCraft } from '../store/CraftContext';
 import { fetchPublishedDataset } from '../services/gameDataService';
 import { fetchCurrentAccount, saveCurrentAccountState } from '../services/authService';
@@ -81,6 +83,17 @@ export function useScLogWatcher(): ScLogWatcherState {
       setError(event.payload);
       setRunning(false);
     }).then(fn => { if (disposed) fn(); else cleanup = fn; }).catch(e => setError(String(e)));
+    return () => { disposed = true; cleanup?.(); };
+  }, [available]);
+
+  // Contract notifications feed the reputation estimate (no account write involved).
+  useEffect(() => {
+    if (!available) return;
+    let disposed = false;
+    let cleanup: UnlistenFn | undefined;
+    listen<ContractLogEvent[]>('sc-log-contract-events', (event) => {
+      if (Array.isArray(event.payload) && event.payload.length) rememberContractEvents(event.payload);
+    }).then((fn) => { if (disposed) fn(); else cleanup = fn; }).catch(() => {});
     return () => { disposed = true; cleanup?.(); };
   }, [available]);
 
