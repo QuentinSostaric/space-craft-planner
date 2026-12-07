@@ -4,32 +4,80 @@ import { useCraft } from '../../store/CraftContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { AppButton } from '../ui/controls';
 import { toSlug } from '../../utils/slug';
+import { resolveMissionTokens } from './operationText';
 
 function RewardArtwork({ url }: { url?: string | null }) {
   const [failed, setFailed] = useState(false);
   return <div className="operation-blueprint-art">{url && !failed ? <img src={url} alt="" loading="lazy" onError={() => setFailed(true)} /> : <i className="pi pi-box" aria-hidden="true" />}</div>;
 }
 
+interface PoolGroup {
+  poolId: string;
+  chance: number | null;
+  contracts: string[];
+  blueprints: { id: string; name: string | null }[];
+}
+
+/**
+ * Blueprints grouped by the list each contract draws from, with that list's
+ * chance: Hathor mixes 25 % and 100 % lists, which a flat grid used to hide.
+ */
 export function OperationBlueprintRewards({ operation, buildNumber }: { operation: MissionOperation; buildNumber: string }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { activeDataset, blueprints = [] } = useCraft();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState<string[]>([]);
   const sameBuild = String(activeDataset.buildNumber) === String(buildNumber) && activeDataset.channel === 'live';
-  const items = [...new Map(operation.contracts.flatMap((contract) => contract.blueprintRewards.flatMap((pool) => pool.blueprints)).map((blueprint) => [blueprint.id, blueprint])).values()];
-  return <section className="operation-blueprints" aria-label={t('Blueprint rewards', 'Récompenses blueprints')}>
-    <div className="mission-section-heading"><h2>{t('Blueprint rewards', 'Récompenses blueprints')}</h2>{items.length > 0 && <span>{items.length} {t('possible', 'possibles', 'möglich')}</span>}</div>
-    {items.length === 0 ? <p>{t('No blueprint reward confirmed for this operation.', 'Aucune récompense blueprint confirmée pour cette opération.', 'Für diese Operation ist keine Blueprint-Belohnung bestätigt.')}</p> : <>
-      <p>{t('Possible drops depend on the contract. Each blueprint is not guaranteed.', 'Les récompenses possibles dépendent du contrat. Aucun blueprint n’est garanti.', 'Mögliche Belohnungen hängen vom Auftrag ab. Kein Blueprint ist garantiert.')}</p>
-      <div className="operation-blueprint-grid">{items.slice(0, expanded ? undefined : 6).map((item) => {
-        const name = item.name && !item.name.startsWith('BP_') ? item.name : t('Unidentified blueprint', 'Blueprint non identifié', 'Nicht identifizierter Blueprint');
-        const blueprint = sameBuild ? blueprints.find((candidate) => candidate.id === item.id || candidate.name === item.name) : undefined;
-        const media = blueprint?.media;
-        const url = media?.image?.imageUrl ?? (media?.primaryVisual?.imageUrl !== media?.manufacturerLogo?.imageUrl ? media?.primaryVisual?.imageUrl : null);
-        const content = <><RewardArtwork url={url} /><span>{name}</span></>;
-        return item.name && !item.name.startsWith('BP_') && sameBuild ? <a className="operation-blueprint" key={item.id} href={`/item/${toSlug(blueprint?.name ?? item.name)}`}>{content}</a> : <div className="operation-blueprint" key={item.id}>{content}</div>;
-      })}</div>
-      {items.length > 6 && <AppButton size="sm" variant="ghost" onClick={() => setExpanded(!expanded)}>{expanded ? t('Show less', 'Réduire', 'Weniger anzeigen') : `${t('Show all blueprints', 'Voir tous les blueprints', 'Alle Blueprints anzeigen')} (${items.length})`}</AppButton>}
-      {!sameBuild && <p>{t('Blueprint links are unavailable for the selected game version.', 'Les liens vers les blueprints sont indisponibles pour la version du jeu sélectionnée.', 'Blueprint-Links sind für die gewählte Spielversion nicht verfügbar.')}</p>}
+  const groups = new Map<string, PoolGroup>();
+  for (const contract of operation.contracts) {
+    for (const pool of contract.blueprintRewards) {
+      if (!pool.blueprints.length) continue;
+      const key = `${pool.poolId}:${pool.chance ?? 'unknown'}`;
+      const group = groups.get(key) ?? { poolId: pool.poolId, chance: pool.chance, contracts: [], blueprints: pool.blueprints };
+      const title = resolveMissionTokens(contract.title, lang);
+      if (!group.contracts.includes(title)) group.contracts.push(title);
+      groups.set(key, group);
+    }
+  }
+  const pools = [...groups.values()].sort((a, b) => (b.chance ?? 0) - (a.chance ?? 0));
+  const unique = new Set(pools.flatMap((pool) => pool.blueprints.map((blueprint) => blueprint.id))).size;
+  const percent = (chance: number) => new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : lang === 'de' ? 'de-DE' : 'en-US', { style: 'percent', maximumFractionDigits: 0 }).format(chance);
+
+  return <section className="operation-blueprints op-section" aria-labelledby="op-rewards-title">
+    <div className="op-section-heading">
+      <h2 id="op-rewards-title">{t('Blueprints to earn', 'Blueprints à obtenir', 'Erhältliche Blueprints')}</h2>
+      {unique > 0 && <span>{unique === 1 ? t('1 possible blueprint', '1 blueprint possible', '1 möglicher Blueprint') : t(`${unique} possible blueprints`, `${unique} blueprints possibles`, `${unique} mögliche Blueprints`)}</span>}
+    </div>
+    {pools.length === 0 ? <p>{t('No blueprint reward confirmed for this operation.', 'Aucune récompense blueprint confirmée pour cette opération.', 'Für diese Operation ist keine Blueprint-Belohnung bestätigt.')}</p> : <>
+      <p>{t('No blueprint is guaranteed: each contract draws from its own list.', 'Aucun blueprint n’est garanti : chaque contrat tire dans sa propre liste.', 'Kein Blueprint ist garantiert: Jeder Auftrag zieht aus seiner eigenen Liste.')}</p>
+      {pools.map((pool) => {
+        const key = `${pool.poolId}:${pool.chance}`;
+        const open = expanded.includes(key);
+        return <div key={key} className="op-pool">
+          <div className="op-pool-heading">
+            <strong title={pool.contracts.length > 2 ? pool.contracts.join(' · ') : undefined}>
+              {pool.contracts.slice(0, 2).join(' · ')}
+              {pool.contracts.length === 3 && ` ${t('+ 1 more contract', '+ 1 autre contrat', '+ 1 weiterer Auftrag')}`}
+              {pool.contracts.length > 3 && ` ${t(`+ ${pool.contracts.length - 2} more contracts`, `+ ${pool.contracts.length - 2} autres contrats`, `+ ${pool.contracts.length - 2} weitere Aufträge`)}`}
+            </strong>
+            <span>{pool.chance == null
+              ? t('List chance: [not established]', 'Chance de la liste : [non établie]', 'Chance der Liste: [nicht ermittelt]')
+              : t(`List chance: ${percent(pool.chance)}`, `Chance de la liste : ${percent(pool.chance)}`, `Chance der Liste: ${percent(pool.chance)}`)}</span>
+          </div>
+          <div className="operation-blueprint-grid">{pool.blueprints.slice(0, open ? undefined : 6).map((item) => {
+            const known = item.name && !item.name.startsWith('BP_');
+            const name = known ? item.name! : t('Unidentified blueprint', 'Blueprint non identifié', 'Nicht identifizierter Blueprint');
+            const blueprint = sameBuild ? blueprints.find((candidate) => candidate.id === item.id || candidate.name === item.name) : undefined;
+            const media = blueprint?.media;
+            const url = media?.image?.imageUrl ?? (media?.primaryVisual?.imageUrl !== media?.manufacturerLogo?.imageUrl ? media?.primaryVisual?.imageUrl : null);
+            const content = <><RewardArtwork url={url} /><span>{name}</span></>;
+            return known && sameBuild ? <a className="operation-blueprint" key={item.id} href={`/item/${toSlug(blueprint?.name ?? item.name!)}`}>{content}</a> : <div className="operation-blueprint" key={item.id}>{content}</div>;
+          })}</div>
+          {pool.blueprints.length > 6 && <AppButton size="sm" variant="ghost" onClick={() => setExpanded(open ? expanded.filter((value) => value !== key) : [...expanded, key])}>
+            {open ? t('Show less', 'Réduire', 'Weniger anzeigen') : `${t('Show all blueprints', 'Voir tous les blueprints', 'Alle Blueprints anzeigen')} (${pool.blueprints.length})`}
+          </AppButton>}
+        </div>;
+      })}
+      {!sameBuild && <p className="op-muted">{t('Blueprint links are unavailable for the selected game version.', 'Les liens vers les blueprints sont indisponibles pour la version du jeu sélectionnée.', 'Blueprint-Links sind für die gewählte Spielversion nicht verfügbar.')}</p>}
     </>}
   </section>;
 }

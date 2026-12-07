@@ -244,7 +244,7 @@ describe('operation guidance', () => {
     }];
     snapshots.operations = data;
     renderWithProviders(<MissionOperationsPanel />);
-    expect(screen.getByRole('heading', { name: 'Blueprint rewards' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Blueprints to earn' })).toBeInTheDocument();
 
     const unidentified = screen.getByText('Unidentified blueprint');
     expect(unidentified).toBeVisible();
@@ -258,9 +258,9 @@ describe('operation guidance', () => {
     data.operations[0] = operation('qv-breaker', 'QV Breaker Stations');
     snapshots.operations = data;
     renderWithProviders(<MissionOperationsPanel />);
-    fireEvent.error(screen.getByRole('img'));
+    screen.getAllByRole('img').forEach((image) => fireEvent.error(image));
 
-    expect(screen.getByText('Image unavailable')).toBeInTheDocument();
+    expect(screen.getAllByText('Image unavailable').length).toBeGreaterThan(0);
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Activate switches' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Complete step' }));
@@ -277,6 +277,43 @@ describe('operation guidance', () => {
     renderWithProviders(<MissionOperationsPanel />);
     expect(screen.getByRole('heading', { name: 'Activate switches' })).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'Operation progress' })).toHaveAttribute('aria-valuenow', '0');
+  });
+
+  it('groups blueprint rewards by contract list and shows each list chance', () => {
+    const data = operations();
+    const contract = (id: string, title: string, chance: number, blueprint: string): MissionOperation['contracts'][number] => ({
+      id, debugName: id, title, description: '', notForRelease: false, workInProgress: false, recordPath: 'test.xml', templateId: null,
+      blueprintRewards: [{ chance, poolId: `${id}-pool`, poolName: `${id} pool`, blueprints: [{ id: `${id}-bp`, name: blueprint }] }],
+      prerequisites: [],
+    });
+    data.operations[0].contracts = [contract('lab-a', 'Lab A', 0.25, 'Rare Rifle'), contract('lab-b', 'Lab B', 1, 'Vault Armor')];
+    snapshots.operations = data;
+    renderWithProviders(<MissionOperationsPanel />);
+    expect(screen.getByText('List chance: 25%')).toBeInTheDocument();
+    expect(screen.getByText('List chance: 100%')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Related contracts' })).toBeInTheDocument();
+  });
+
+  it('keeps the preparation checklist on this device only when the operation lists requirements', () => {
+    const data = operations();
+    data.operations[0].requirements = [{ text: 'Bring a mining laser', evidence: [] }];
+    snapshots.operations = data;
+    renderWithProviders(<MissionOperationsPanel />);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Bring a mining laser' }));
+    expect(screen.getByText('1 / 1 ready')).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('itemfab:operation-prep:12519617:one') ?? '[]')).toEqual([0]);
+  });
+
+  it('shows operation text in German and links to the next operation', () => {
+    localStorage.setItem('sc-craft-lang', JSON.stringify('de'));
+    const data = operations();
+    data.operations[0].subtitle = 'Restore a station and fire its mining laser.';
+    snapshots.operations = data;
+    renderWithProviders(<MissionOperationsPanel />);
+    expect(screen.getByText('Eine Station wieder in Betrieb nehmen und ihren Bergbaulaser abfeuern.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Schritt abschließen' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Nächste Operation/ })).toHaveAttribute('href', '/missions?operation=two');
+    localStorage.removeItem('sc-craft-lang');
   });
 });
 

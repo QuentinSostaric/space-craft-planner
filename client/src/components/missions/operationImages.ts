@@ -44,20 +44,3 @@ export const operationImages: Record<string, OperationImage> = {
     description: { en: 'Jumptown drug lab on Daymar', fr: 'Laboratoire de drogue Jumptown sur Daymar', de: 'Jumptown-Drogenlabor auf Daymar' },
   },
 };
-export const qvLaserImage: OperationImage = {
-  url: 'https://media.starcitizen.tools/1/1a/Rockcracker_laser_QV_Breaker_stations.webp',
-  source: 'https://starcitizen.tools/File:Rockcracker_laser_QV_Breaker_stations.webp', credit: 'CIG / RSI', place: 'QV Breaker · Mining laser',
-  description: { en: 'QV Breaker laser firing at an asteroid', fr: 'Le laser de QV Breaker en action sur un astéroïde', de: 'Der QV-Breaker-Laser feuert auf einen Asteroiden' },
-};
-export const orisonStepImages: Record<string, OperationImage> = {
-  hartmoore: {
-    url: 'https://media.starcitizen.tools/thumb/a/a9/Crusader-orison-inspiration-park-hartmoore-aerial.jpg/1280px-Crusader-orison-inspiration-park-hartmoore-aerial.jpg.webp',
-    source: 'https://starcitizen.tools/File:Crusader-orison-inspiration-park-hartmoore-aerial.jpg', credit: 'Jonrellim · CC BY-SA 4.0', place: 'Hartmoore · Inspiration Park',
-    description: { en: 'Aerial view of the Hartmoore platform in Orison', fr: 'Vue aérienne de la plateforme Hartmoore à Orison', de: 'Luftaufnahme der Hartmoore-Plattform in Orison' },
-  },
-  barge: {
-    url: 'https://media.starcitizen.tools/thumb/0/0a/Crusader-orison-inspiration-admin-center-aerial.jpg/1280px-Crusader-orison-inspiration-admin-center-aerial.jpg.webp',
-    source: 'https://starcitizen.tools/File:Crusader-orison-inspiration-admin-center-aerial.jpg', credit: 'Jonrellim · CC BY-SA 4.0', place: 'Admin Center · Inspiration Park',
-    description: { en: 'Aerial view of the Admin Center in Orison', fr: 'Vue aérienne de l’Admin Center à Orison', de: 'Luftaufnahme des Admin Center in Orison' },
-  },
-};
