@@ -30,6 +30,8 @@ const MAX_LOG_LINE_BYTES: usize = 64 * 1024;
 const MAX_LOG_TAIL_CHUNK_BYTES: usize = 1024 * 1024;
 const MAX_BLUEPRINT_NAME_BYTES: usize = 512;
 const MAX_KNOWN_BLUEPRINTS: usize = 10_000;
+const MAX_CONTRACT_TITLE_BYTES: usize = 512;
+const MAX_CONTRACT_EVENTS: usize = 50_000;
 #[cfg(target_os = "windows")]
 const APP_REGISTRY_NAME: &str = "ItemFabricator";
 const KEYRING_SERVICE: &str = "space.itemfab.desktop";
@@ -1174,14 +1176,14 @@ fn collect_log_file_paths(channel_path: &Path) -> Result<Vec<PathBuf>, String> {
 }
 
 // Stream entire files with bounded line memory; never discard history by byte/file count.
-fn scan_log_history(channel_path: &Path) -> Result<Vec<String>, String> {
+fn visit_log_history(
+    channel_path: &Path,
+    mut visit: impl FnMut(&str) -> Result<(), String>,
+) -> Result<(), String> {
     let paths = collect_log_file_paths(channel_path)?;
     if paths.is_empty() {
         return Err("No Game.log or backup .log files found. Launch Star Citizen once and check the installation folder.".into());
     }
-    let re = build_blueprint_regex();
-    let mut seen = HashSet::new();
-    let mut names = Vec::new();
     for path in paths {
         let file = open_regular_file(&path)
             .map_err(|e| format!("Unable to read {}: {e}", path.display()))?;
@@ -1201,14 +1203,82 @@ fn scan_log_history(channel_path: &Path) -> Result<Vec<String>, String> {
                     path.display()
                 ));
             }
-            let text = String::from_utf8_lossy(&bytes);
-            names.extend(extract_blueprints_from_lines(text.lines(), &re, &mut seen));
-            if seen.len() >= MAX_KNOWN_BLUEPRINTS {
-                return Err("Too many blueprint names in logs. Scan incomplete.".into());
-            }
+            visit(&String::from_utf8_lossy(&bytes))?;
         }
     }
+    Ok(())
+}
+
+fn scan_log_history(channel_path: &Path) -> Result<Vec<String>, String> {
+    let re = build_blueprint_regex();
+    let mut seen = HashSet::new();
+    let mut names = Vec::new();
+    visit_log_history(channel_path, |text| {
+        names.extend(extract_blueprints_from_lines(text.lines(), &re, &mut seen));
+        if seen.len() >= MAX_KNOWN_BLUEPRINTS {
+            return Err("Too many blueprint names in logs. Scan incomplete.".into());
+        }
+        Ok(())
+    })?;
     Ok(names)
+}
+
+/// A contract notification read from Game.log. Reputation itself is not logged:
+/// the client estimates it from these titles and the published mission data.
+#[derive(Serialize, Clone, Debug, PartialEq, Eq, Hash)]
+pub struct ContractLogEvent {
+    at: Option<String>,
+    kind: String,
+    title: String,
+}
+
+fn build_contract_regex() -> Regex {
+    // English client: Added notification "Contract Complete: <title>: " [id] to queue.
+    Regex::new(r#"^(?:<(?P<at>[0-9][0-9T:.\-+Z]*)>)?.*?Added notification "Contract (?P<kind>Accepted|Complete): (?P<title>.+?): ""#)
+        .expect("invalid contract regex")
+}
+
+fn extract_contract_events_from_lines<'a>(
+    lines: impl Iterator<Item = &'a str>,
+    re: &Regex,
+    seen: &mut HashSet<ContractLogEvent>,
+) -> Vec<ContractLogEvent> {
+    let mut events = Vec::new();
+    for line in lines {
+        let Some(caps) = re.captures(line) else { continue };
+        let title = caps.name("title").map(|m| m.as_str().trim()).unwrap_or_default();
+        if title.is_empty() || title.len() > MAX_CONTRACT_TITLE_BYTES || seen.len() >= MAX_CONTRACT_EVENTS {
+            continue;
+        }
+        let event = ContractLogEvent {
+            at: caps.name("at").map(|m| m.as_str().to_string()),
+            kind: if caps.name("kind").map(|m| m.as_str()) == Some("Accepted") { "accepted" } else { "complete" }.to_string(),
+            title: title.to_string(),
+        };
+        if seen.insert(event.clone()) {
+            events.push(event);
+        }
+    }
+    events
+}
+
+fn scan_contract_history(channel_path: &Path) -> Result<Vec<ContractLogEvent>, String> {
+    let re = build_contract_regex();
+    let mut seen = HashSet::new();
+    let mut events = Vec::new();
+    visit_log_history(channel_path, |text| {
+        events.extend(extract_contract_events_from_lines(text.lines(), &re, &mut seen));
+        Ok(())
+    })?;
+    Ok(events)
+}
+
+#[tauri::command]
+async fn scan_contracts_from_logs(channel_path: String) -> Result<Vec<ContractLogEvent>, String> {
+    let path = validate_sc_channel_path(&channel_path)?;
+    tauri::async_runtime::spawn_blocking(move || scan_contract_history(&path))
+        .await
+        .map_err(|e| format!("Log scan failed: {e}"))?
 }
 
 fn build_blueprint_regex() -> Regex {
@@ -1253,11 +1323,24 @@ async fn scan_blueprints_from_logs(channel_path: String) -> Result<Vec<String>, 
         .map_err(|e| format!("Log scan failed: {e}"))?
 }
 
+#[cfg(test)]
 fn extract_complete_log_lines(
     pending: &mut Vec<u8>,
     re: &Regex,
     known: &mut HashSet<String>,
 ) -> Result<Vec<String>, String> {
+    let contract_re = build_contract_regex();
+    let mut contracts = HashSet::new();
+    extract_complete_log_events(pending, re, known, &contract_re, &mut contracts).map(|(names, _)| names)
+}
+
+fn extract_complete_log_events(
+    pending: &mut Vec<u8>,
+    re: &Regex,
+    known: &mut HashSet<String>,
+    contract_re: &Regex,
+    contracts: &mut HashSet<ContractLogEvent>,
+) -> Result<(Vec<String>, Vec<ContractLogEvent>), String> {
     if pending
         .split(|b| *b == b'\n')
         .any(|line| line.len() > MAX_LOG_LINE_BYTES)
@@ -1267,12 +1350,13 @@ fn extract_complete_log_lines(
         );
     }
     let Some(end) = pending.iter().rposition(|b| *b == b'\n') else {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), Vec::new()));
     };
     let text = String::from_utf8_lossy(&pending[..=end]);
     let names = extract_blueprints_from_lines(text.lines(), re, known);
+    let events = extract_contract_events_from_lines(text.lines(), contract_re, contracts);
     pending.drain(..=end);
-    Ok(names)
+    Ok((names, events))
 }
 
 // ─── Real-time watcher ────────────────────────────────────────────────────────
@@ -1293,6 +1377,8 @@ async fn run_log_watcher(
         std::fs::metadata(&log_path).and_then(|m| m.modified()).ok();
 
     let mut pending = Vec::new();
+    let contract_re = build_contract_regex();
+    let mut contracts = HashSet::new();
     loop {
         tokio::time::sleep(tokio::time::Duration::from_millis(TAIL_POLL_MS)).await;
 
@@ -1362,8 +1448,14 @@ async fn run_log_watcher(
         };
 
         pending.extend_from_slice(&new_bytes);
-        let new_names = match extract_complete_log_lines(&mut pending, &re, &mut known) {
-            Ok(names) => names,
+        let (new_names, new_contracts) = match extract_complete_log_events(
+            &mut pending,
+            &re,
+            &mut known,
+            &contract_re,
+            &mut contracts,
+        ) {
+            Ok(found) => found,
             Err(error) => {
                 let _ = app.emit("sc-log-error", error);
                 break;
@@ -1372,6 +1464,9 @@ async fn run_log_watcher(
 
         if !new_names.is_empty() {
             let _ = app.emit("sc-log-new-blueprints", &new_names);
+        }
+        if !new_contracts.is_empty() {
+            let _ = app.emit("sc-log-contract-events", &new_contracts);
         }
     }
     stop.store(true, Ordering::Relaxed);
@@ -1519,6 +1614,7 @@ pub fn run() {
             clear_desktop_auth_session,
             detect_sc_install_paths,
             scan_blueprints_from_logs,
+            scan_contracts_from_logs,
             start_log_watcher,
             stop_log_watcher,
             get_watcher_status,
@@ -1548,6 +1644,62 @@ mod tests {
         ));
         fs::create_dir_all(&path).unwrap();
         path
+    }
+
+    #[test]
+    fn reads_contract_notifications_with_time_and_titles_containing_colons() {
+        let re = build_contract_regex();
+        let mut seen = HashSet::new();
+        let lines = [
+            "<2026-12-05T20:01:02.345Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Contract Accepted: Neutralize UEE Threat: Kel Varo: \" [12] to queue. [Team_CoreGameplayFeatures][Missions][Comms]",
+            "<2026-12-05T20:31:00.000Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Contract Complete: Patrol Dangerous Sector: \" [13] to queue.",
+            "<2026-12-05T20:31:00.000Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Contract Complete: Patrol Dangerous Sector: \" [13] to queue.",
+            "<2026-12-05T20:32:00.000Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Received Blueprint: Sens: \" [14] to queue.",
+            "Added notification \"Contract Shared: Patrol Dangerous Sector: \" [15] to queue.",
+        ];
+        let events = extract_contract_events_from_lines(lines.iter().copied(), &re, &mut seen);
+        assert_eq!(events.len(), 2);
+        assert_eq!(events[0].kind, "accepted");
+        assert_eq!(events[0].title, "Neutralize UEE Threat: Kel Varo");
+        assert_eq!(events[0].at.as_deref(), Some("2026-12-05T20:01:02.345Z"));
+        assert_eq!(events[1].kind, "complete");
+        assert_eq!(events[1].title, "Patrol Dangerous Sector");
+    }
+
+    #[test]
+    fn scans_contract_history_across_game_log_and_backups() {
+        let channel_dir = create_test_channel_dir("scan_contracts");
+        let backup_dir = channel_dir.join("logbackups");
+        fs::create_dir_all(&backup_dir).unwrap();
+        fs::write(
+            channel_dir.join("Game.log"),
+            "<2026-12-06T10:00:00.000Z> Added notification \"Contract Complete: Protect Vital Asset: \" [1] to queue.\n",
+        )
+        .unwrap();
+        fs::write(
+            backup_dir.join("Game Build(1) 05 Dec 26.log"),
+            "<2026-12-05T10:00:00.000Z> Added notification \"Contract Accepted: Protect Vital Asset: \" [1] to queue.\n",
+        )
+        .unwrap();
+        let events = scan_contract_history(&channel_dir).unwrap();
+        assert_eq!(events.len(), 2);
+        assert!(events.iter().any(|event| event.kind == "accepted" && event.at.as_deref() == Some("2026-12-05T10:00:00.000Z")));
+        assert!(events.iter().any(|event| event.kind == "complete" && event.title == "Protect Vital Asset"));
+        let _ = fs::remove_dir_all(channel_dir);
+    }
+
+    #[test]
+    fn watcher_chunks_report_contract_events_once() {
+        let re = build_blueprint_regex();
+        let contract_re = build_contract_regex();
+        let mut known = HashSet::new();
+        let mut contracts = HashSet::new();
+        let mut pending = b"<2026-12-06T10:00:00.000Z> Added notification \"Contract Complete: Strategic Bombing: \" [1] to queue.\n<2026-12-06T10:00:01.000Z> Added notif".to_vec();
+        let (names, events) = extract_complete_log_events(&mut pending, &re, &mut known, &contract_re, &mut contracts).unwrap();
+        assert!(names.is_empty());
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].title, "Strategic Bombing");
+        assert!(!pending.is_empty());
     }
 
     #[test]

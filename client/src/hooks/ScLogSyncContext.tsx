@@ -34,3 +34,8 @@ export function useScLog(): ScLogContextValue {
   if (!ctx) throw new Error('useScLog must be used within ScLogProvider');
   return ctx;
 }
+
+/** For pages that also render outside the provider (tests, web previews). */
+export function useScLogOptional(): ScLogContextValue | null {
+  return useContext(ScLogContext);
+}
