@@ -23,21 +23,21 @@ beforeEach(() => {
 });
 
 describe('saved planner work', () => {
-  it('shows saved crafts unfolded when the planner opens', () => {
+  it('shows the craft queue first, with counts on each tab', () => {
     window.history.replaceState({}, '', '/planner');
     renderWithProviders(<PlannerSavedWork />);
-    expect(document.getElementById('planner-production')).toHaveAttribute('open');
+    expect(screen.getByRole('tab', { name: 'Queue 1' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('link', { name: 'Craft: Saved Rifle' })).toBeInTheDocument();
   });
 
-  it('opens the saved plans when a same-page navigation targets their fragment', () => {
-    window.history.replaceState({}, '', '/planner');
-    craft.value = { ...craft.value, goals: [], plannerResourceRequirements: {}, plannerTodoItems: [] };
+  it('marks a craft done on this device without removing it from the queue', () => {
+    localStorage.removeItem('itemfab:planner-done');
     renderWithProviders(<PlannerSavedWork />);
-    expect(document.getElementById('planner-production')).not.toHaveAttribute('open');
-    craft.value = { ...craft.value, goals: [{ id: 'goal', blueprintId: 'rifle', blueprintName: 'Saved Rifle', category: 'fps-weapon', quantity: 2, qualityScore: 500, qualityScoreScale: 1000, slotAssignments: {}, projectedStats: {}, createdAt: 1 }] };
-    window.history.pushState({}, '', '/planner#planner-production');
-    fireEvent.popState(window);
-    expect(document.getElementById('planner-production')).toHaveAttribute('open');
+    const done = screen.getByRole('checkbox', { name: 'Done: Saved Rifle' });
+    fireEvent.click(done);
+    expect(done).toBeChecked();
+    expect(JSON.parse(localStorage.getItem('itemfab:planner-done') ?? '[]')).toEqual(['goal']);
+    expect(screen.getByRole('link', { name: 'Craft: Saved Rifle' })).toBeInTheDocument();
   });
 
   it('shows a saved craft and reopens its configuration in the Fabricator', () => {
@@ -50,7 +50,7 @@ describe('saved planner work', () => {
 
   it('combines material requests with the actual requirements of queued crafts', () => {
     renderWithProviders(<PlannerSavedWork />);
-    fireEvent.click(screen.getByRole('button', { name: 'Materials · 1' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Materials 1' }));
     expect(screen.getByText('Iron')).toBeInTheDocument();
     const amount = screen.getByRole('slider', { name: 'Collected amount' });
     expect(amount).toHaveAttribute('aria-valuemax', '7');
@@ -59,7 +59,7 @@ describe('saved planner work', () => {
   it('makes persisted manual and blueprint tasks reachable without showing all boards at once', () => {
     renderWithProviders(<PlannerSavedWork />);
     expect(screen.queryByText('Recover my mission blueprint')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Tasks · 1' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Tasks 1' }));
     expect(screen.getByText('Recover my mission blueprint')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Craft: Saved Rifle' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Mark task completed' }));

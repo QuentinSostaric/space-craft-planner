@@ -30,6 +30,7 @@ import {
 import { itemSlugFromPathname, navigateToPath, toSlug } from '../utils/slug';
 import { shouldHandleInternalLinkClick } from '../utils/spaLinks';
 import { useBreadcrumb } from '../services/breadcrumb';
+import { qualityGrade } from '../utils/qualityGrade';
 import type {
   AcquisitionContract,
   AggregatedResource,
@@ -199,11 +200,13 @@ function resolveMaterialSource(sources: MaterialSources | null, resourceName: st
 // ─── Small presentational pieces ─────────────────────────────────────────────
 
 function gradeOf(score: number, theme: Theme): { label: LocalizedString; color: string } {
-  if (score >= 800) return { label: { en: 'Excellent', fr: 'Excellent', de: 'Exzellent' }, color: theme.palette.success.main };
-  if (score >= 600) return { label: { en: 'High', fr: 'Élevé', de: 'Hoch' }, color: theme.palette.primary.main };
-  if (score >= 400) return { label: { en: 'Standard', fr: 'Standard', de: 'Standard' }, color: theme.palette.text.secondary };
-  if (score >= 200) return { label: { en: 'Poor', fr: 'Médiocre', de: 'Mäßig' }, color: theme.palette.warning.main };
-  return { label: { en: 'Defective', fr: 'Défectueux', de: 'Defekt' }, color: theme.palette.error.main };
+  const grade = qualityGrade(score);
+  const color = grade.tone === 'success' ? theme.palette.success.main
+    : grade.tone === 'primary' ? theme.palette.primary.main
+      : grade.tone === 'warning' ? theme.palette.warning.main
+        : grade.tone === 'error' ? theme.palette.error.main
+          : theme.palette.text.secondary;
+  return { label: grade.label, color };
 }
 
 /** KPI tile of the ribbon — label, big number, and either a meter or a hint. */

@@ -4,7 +4,7 @@ import { LS_KEYS } from '../../types';
 import { PlannerPage, type PlannerNote } from '../PlannerPage';
 
 vi.mock('../../analytics/posthog', () => ({ trackEvent: vi.fn() }));
-vi.mock('./PlannerSavedWork', () => ({ PlannerSavedWork: () => null }));
+vi.mock('./PlannerSavedWork', () => ({ PlannerSavedWork: () => null, PlannerStats: () => null }));
 
 const originalBody = '# Launch plan\n\n- [ ] Collect materials\n- [ ] Deliver cargo\n\nKeep **this note** and @bp:test-blueprint unchanged.\n';
 const note: PlannerNote = { id: 'saved-plan', title: 'Cargo run', body: originalBody, pinned: true, tag: 'route', updatedAt: 1700000000000 };
@@ -52,7 +52,8 @@ describe('planner notebook daily workflow', () => {
   it('starts with an honest empty state instead of a prefilled demonstration note', () => {
     localStorage.removeItem(LS_KEYS.PLANNER_NOTES);
     renderWithProviders(<PlannerPage />);
-    expect(screen.getByRole('heading', { name: 'Prepare your next session' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Session notes' })).toBeInTheDocument();
+    expect(screen.getByText('Keep a route, a collection list or a mission checklist at hand.')).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(LS_KEYS.PLANNER_NOTES)!)).toEqual([]);
   });
 });

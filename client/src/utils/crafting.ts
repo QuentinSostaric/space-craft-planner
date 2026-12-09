@@ -322,8 +322,8 @@ export function formatQualityToken(value: number): string {
 }
 
 export function formatQualityLabel(value: number, lang: Lang): string {
-  if (lang === 'fr') return `Qualite ${Math.round(value)}`;
-  if (lang === 'de') return `Qualitat ${Math.round(value)}`;
+  if (lang === 'fr') return `Qualité ${Math.round(value)}`;
+  if (lang === 'de') return `Qualität ${Math.round(value)}`;
   return `Quality ${Math.round(value)}`;
 }
 
