@@ -1,12 +1,12 @@
 import { Box, Divider, Paper, Stack, Typography, alpha, useTheme } from '../ui/system';
+import { useBreadcrumb } from '../services/breadcrumb';
 import { Card, CardActionArea, CardMedia } from './ui/primitives';
 import { AppChip } from './ui/data-display/AppChip';
 import { AppAlert } from './ui/feedback';
-import { ImageNotSupportedOutlinedIcon, Inventory2OutlinedIcon, PlaylistAddOutlinedIcon, ChevronRightOutlinedIcon, RouteOutlinedIcon, ScienceOutlinedIcon, ViewInArOutlinedIcon } from '../ui/icons';
-import { useEffect, useMemo, useState } from 'react';
+import { ArrowForwardIcon, ImageNotSupportedOutlinedIcon, Inventory2OutlinedIcon, TuneIcon, PlaylistAddOutlinedIcon, ChevronRightOutlinedIcon, RouteOutlinedIcon, ScienceOutlinedIcon, ViewInArOutlinedIcon } from '../ui/icons';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { getMainContentScrollRoot, useInfiniteScroll } from '../hooks/useInfiniteScroll';
 import { BlueprintCard } from './BlueprintGrid';
-import { AppGlyph } from './ui/AppGlyph';
 import { DatasetTooOldNotice } from './ui/DatasetTooOldNotice';
 import { ScaleBadge } from './ui/RarityBadge';
 import { ResourceIcon } from './ui/ResourceIcon';
@@ -61,11 +61,14 @@ import { shouldHandleInternalLinkClick } from '../utils/spaLinks';
 import { FONT_HEADING, TEXT_LABEL } from '../theme';
 import { AppButton } from './ui/controls/AppButton';
 import { AppSelect } from './ui/controls/AppSelect';
+import { AppToggleGroup } from './ui/controls/AppToggleGroup';
 import { AppTextField } from './ui/controls/AppTextField';
 import { SurfaceState } from './ui/feedback/SurfaceState';
 import { AppDialog } from './ui/overlays/AppDialog';
 import { PageHeader } from './ui/page/PageHeader';
 import { PageLayout } from './ui/page/PageLayout';
+import { FilterSheet } from './ui/page/FilterSheet';
+import { HeaderStats } from './ui/page/HeaderStats';
 import './resources/resources.css';
 
 type ResourceSort = 'name-asc' | 'providers-desc' | 'missions-desc' | 'blueprints-desc';
@@ -93,7 +96,6 @@ interface ResourceIdentityPanelProps {
   craftDemandQuantity: number | null;
   craftDemandCoverage: { loaded: number; total: number } | null;
   craftDemandUnit: 'scu' | 'count' | 'mixed';
-  onBack: () => void;
 }
 
 const RESOURCE_SORT_OPTIONS: Array<{
@@ -438,13 +440,17 @@ function ResourceMobileList({ resources, resourceInsightById, onOpen }: {
           aria-label={t(`Open ${resource.name} details`, `Ouvrir les détails de ${resource.name}`, `${resource.name} öffnen`)}>
           <ResourceThumbnail resource={resource} size={48} />
           <span className="resource-register-identity"><strong>{resource.name}</strong>
-            <span>{[resource.visualKind && getResourceFamilyLabel(resource.visualKind as ResourceFamilyFilter, lang), insight?.systems.join(', ') || t('Location unknown', 'Lieu inconnu', 'Ort unbekannt')].filter(Boolean).join(' · ')}</span>
+            <span>{[resource.visualKind && getResourceFamilyLabel(resource.visualKind as ResourceFamilyFilter, lang), (insight?.systems ?? []).map(capitalizeSystem).join(', ') || t('Location unknown', 'Lieu inconnu', 'Ort unbekannt')].filter(Boolean).join(' · ')}</span>
           </span>
           <ChevronRightOutlinedIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
         </button>
       </div>;
     })}
   </div>;
+}
+
+function capitalizeSystem(system: string): string {
+  return system.replace(/(^|[\s-])\p{Ll}/gu, (letter) => letter.toUpperCase());
 }
 
 function ResourcePreviewPanel({ resource, insight, providers, linkedBlueprints, onOpen, onAddToPlanner, onAddToInventory, onOpenBlueprint }: {
@@ -458,57 +464,88 @@ function ResourcePreviewPanel({ resource, insight, providers, linkedBlueprints, 
   onOpenBlueprint: (blueprint: Blueprint) => void;
 }) {
   const { t, lang } = useI18n();
+  const [tab, setTab] = useState<'sources' | 'usages' | 'missions'>('sources');
   if (!resource) return null;
-  const bestProviders = [...providers].sort((left, right) =>
+  const sortedProviders = [...providers].sort((left, right) =>
     (getMaterialProviderProbabilityPct(right) ?? -1) - (getMaterialProviderProbabilityPct(left) ?? -1)
     || String(left.providerDisplayName ?? '').localeCompare(String(right.providerDisplayName ?? '')),
-  ).slice(0, 3);
+  );
+  const missionCount = insight?.missionObjectiveContractCount ?? 0;
+  const usageCount = Math.max(linkedBlueprints.length, insight?.blueprintUsageCount ?? 0);
+  const systems = (insight?.systems ?? []).map(capitalizeSystem);
+  const tabs = [
+    { id: 'sources' as const, label: t('Sources', 'Sources', 'Quellen'), count: providers.length },
+    { id: 'usages' as const, label: t('Uses', 'Usages', 'Verwendung'), count: usageCount },
+    { id: 'missions' as const, label: t('Missions', 'Missions', 'Missionen'), count: missionCount },
+  ];
+  const openGuide = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!shouldHandleInternalLinkClick(event)) return;
+    event.preventDefault();
+    onOpen(resource);
+  };
+
   return <aside className="resource-inspector" aria-label={t(`${resource.name} preview`, `Aperçu de ${resource.name}`, `${resource.name} Vorschau`)}>
     {/* Keyed wrapper: switching resource fades the new content in instead of swapping it. */}
     <div key={resource.id} className="resource-inspector-body">
-    <div className="resource-inspector-identity">
-      <ResourceThumbnail key={resource.id} resource={resource} size={92} />
-      <div><ResourceFamilyChip resource={resource} /><h2>{resource.name}</h2>
-        <ResourceSystemsChips systems={insight?.systems ?? []} />
+      <div className="resource-inspector-identity">
+        <ResourceThumbnail key={resource.id} resource={resource} size={64} />
+        <div>
+          <ResourceFamilyChip resource={resource} />
+          <h2>{resource.name}</h2>
+          <small>{systems.join(', ') || t('Location unknown', 'Lieu inconnu', 'Ort unbekannt')}</small>
+        </div>
+      </div>
+      <div className="resource-inspector-tabs" role="tablist" aria-label={t('Resource preview', 'Aperçu de la ressource', 'Ressourcenvorschau')}>
+        {tabs.map((entry) => (
+          <button key={entry.id} type="button" role="tab" id={`resource-tab-${entry.id}`} aria-controls={`resource-panel-${entry.id}`} aria-selected={tab === entry.id} tabIndex={tab === entry.id ? 0 : -1}
+            onClick={() => setTab(entry.id)}
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+              const index = tabs.findIndex((candidate) => candidate.id === tab);
+              const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+              setTab(next.id);
+              document.getElementById(`resource-tab-${next.id}`)?.focus();
+            }}>
+            {entry.label}{' '}<span className="resource-tab-count">{entry.count}</span>
+          </button>
+        ))}
+      </div>
+      <div className="resource-inspector-panel" role="tabpanel" id={`resource-panel-${tab}`} aria-labelledby={`resource-tab-${tab}`}>
+        {tab === 'sources' && (sortedProviders.length ? <div className="resource-shortlist">{sortedProviders.slice(0, 5).map((provider, index) => {
+          const icon = getMaterialProviderIconName(provider.providerType, provider.providerDisplayName, provider.system);
+          const share = getMaterialProviderProbabilityPct(provider);
+          return <div className="resource-shortlist-row" key={`${provider.providerId ?? provider.providerDisplayName}-${index}`}>
+            <span className="resource-source-icon">{icon ? <StarCitizenLicensedIcon name={icon} size={22} /> : <ScienceOutlinedIcon />}</span>
+            <div><strong>{provider.providerDisplayName}</strong><small>{[provider.system && capitalizeSystem(provider.system), provider.sourceMethod && formatMaterialSourceMethod(provider.sourceMethod, lang)].filter(Boolean).join(' · ')}</small></div>
+            {share != null && <span className="resource-share" title={t('Resource share', 'Part de la ressource', 'Ressourcenanteil')}>
+              {share}{lang === 'en' ? '%' : ' %'}
+              <span className="resource-share-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, Number(share))}%` }} /></span>
+            </span>}
+          </div>;
+        })}{sortedProviders.length > 5 && <small className="resource-more">{t(`+ ${sortedProviders.length - 5} more in the guide`, `+ ${sortedProviders.length - 5} autres dans la fiche`, `+ ${sortedProviders.length - 5} weitere in der Übersicht`)}</small>}</div>
+          : <p className="resource-muted">{t('No known source yet.', 'Aucune source connue pour le moment.', 'Noch keine bekannte Quelle.')}</p>)}
+        {tab === 'usages' && (linkedBlueprints.length ? <div className="resource-linked-items">{linkedBlueprints.slice(0, 6).map((blueprint) => (
+          <button key={blueprint.id} type="button" className="resource-linked-item" onClick={() => onOpenBlueprint(blueprint)}>
+            <span>{blueprint.name}</span><ChevronRightOutlinedIcon aria-hidden="true" sx={{ fontSize: 16 }} />
+          </button>
+        ))}{usageCount > 6 && <small className="resource-more">{t(`+ ${usageCount - 6} more in the guide`, `+ ${usageCount - 6} autres dans la fiche`, `+ ${usageCount - 6} weitere in der Übersicht`)}</small>}</div>
+          : <p className="resource-muted">{usageCount ? t(`${usageCount} blueprints use it: see the guide.`, `${usageCount} blueprints l’utilisent : voir la fiche.`, `${usageCount} Blueprints verwenden es: siehe Übersicht.`) : t('No blueprint uses it.', 'Aucun blueprint ne l’utilise.', 'Kein Blueprint verwendet es.')}</p>)}
+        {tab === 'missions' && <p className="resource-muted">{missionCount
+          ? t(`${missionCount} contracts ask for it as an objective. The guide lists them.`, `${missionCount} contrats la demandent comme objectif. La fiche les détaille.`, `${missionCount} Aufträge verlangen es als Ziel. Die Übersicht listet sie auf.`)
+          : t('No contract asks for it.', 'Aucun contrat ne la demande.', 'Kein Auftrag verlangt es.')}</p>}
+      </div>
+      <div className="resource-inspector-actions">
+        <AppButton variant="primary" startIcon={<PlaylistAddOutlinedIcon />} onClick={() => onAddToPlanner(resource)}>{t('Plan collection', 'Planifier la collecte', 'Sammlung planen')}</AppButton>
+        <AppButton variant="secondary" startIcon={<Inventory2OutlinedIcon />} onClick={() => onAddToInventory(resource)}>{t('Add to inventory', 'Ajouter au stock', 'Zum Bestand hinzufügen')}</AppButton>
+        <a className="resource-guide-link" href={resourcePathFromSlug(resource.id)} onClick={openGuide}>
+          {t('Open resource guide', 'Ouvrir la fiche ressource', 'Ressourcenübersicht öffnen')}<ArrowForwardIcon className="sc-arrow" aria-hidden="true" sx={{ fontSize: 15 }} />
+        </a>
       </div>
     </div>
-    <div className="resource-inspector-section">
-      <div className="resource-section-heading"><h3>{t('Where to find it', 'Où la trouver', 'Fundorte')}</h3>
-        <span>{providers.length} {t('sources', 'sources', 'Quellen')}</span>
-      </div>
-      {bestProviders.length ? <div className="resource-shortlist">{bestProviders.map((provider, index) => {
-        const icon = getMaterialProviderIconName(provider.providerType, provider.providerDisplayName, provider.system);
-        const share = getMaterialProviderProbabilityPct(provider);
-        return <div className="resource-shortlist-row" key={`${provider.providerId ?? provider.providerDisplayName}-${index}`}>
-          <span className="resource-source-icon">{icon ? <StarCitizenLicensedIcon name={icon} size={24} /> : <ScienceOutlinedIcon />}</span>
-          <div><strong>{provider.providerDisplayName}</strong><small>{[provider.system, provider.sourceMethod && formatMaterialSourceMethod(provider.sourceMethod, lang)].filter(Boolean).join(' · ')}</small></div>
-          {share != null && <span className="resource-share" title={t('Resource share', 'Part de la ressource', 'Ressourcenanteil')}>{share}%</span>}
-        </div>;
-      })}</div> : <p className="resource-muted">{t('No known source yet.', 'Aucune source connue pour le moment.', 'Noch keine bekannte Quelle.')}</p>}
-      <AppButton fullWidth variant="primary" href={resourcePathFromSlug(resource.id)} onClick={(event) => {
-        if (!shouldHandleInternalLinkClick(event)) return;
-        event.preventDefault();
-        onOpen(resource);
-      }} endIcon={<ChevronRightOutlinedIcon />}>
-        {t('Open resource guide', 'Ouvrir la fiche ressource', 'Ressourcenübersicht öffnen')}
-      </AppButton>
-    </div>
-    <div className="resource-inspector-actions">
-      <AppButton variant="secondary" size="sm" startIcon={<PlaylistAddOutlinedIcon />} onClick={() => onAddToPlanner(resource)}>{t('Plan collection', 'Planifier la collecte', 'Sammlung planen')}</AppButton>
-      <AppButton variant="ghost" size="sm" startIcon={<Inventory2OutlinedIcon />} onClick={() => onAddToInventory(resource)}>{t('Add to inventory', 'Ajouter au stock', 'Zum Bestand')}</AppButton>
-    </div>
-    <details key={resource.id} className="resource-disclosure">
-      <summary>{t('Uses & properties', 'Usages et propriétés', 'Verwendung & Eigenschaften')}<span>{t(`${insight?.blueprintUsageCount ?? 0} blueprints`, `${insight?.blueprintUsageCount ?? 0} blueprints`, `${insight?.blueprintUsageCount ?? 0} Blueprints`)} · {insight?.missionObjectiveContractCount ?? 0} {t('missions', 'missions', 'Missionen')}</span></summary>
-      <div className="resource-disclosure-content"><p className="resource-muted">{resource.description || t('No description available.', 'Aucune description disponible.', 'Keine Beschreibung verfügbar.')}</p>
-        <div className="resource-fact-line"><span>{t('Systems', 'Systèmes', 'Systeme')}</span><strong>{insight?.systems.length ?? 0}</strong></div>
-        {linkedBlueprints.length > 0 && <div className="resource-linked-items">{linkedBlueprints.map((blueprint) => <AppButton key={blueprint.id} variant="ghost" size="sm" onClick={() => onOpenBlueprint(blueprint)} endIcon={<ChevronRightOutlinedIcon />} sx={{ justifyContent: 'space-between', width: '100%', textAlign: 'left' }}>{blueprint.name}</AppButton>)}</div>}
-      </div>
-    </details>
-  </div>
   </aside>;
 }
 
-function ResourceIdentityPanel({ resource, insight, resourceProgress, craftDemandQuantity, craftDemandCoverage, craftDemandUnit, onBack }: ResourceIdentityPanelProps) {
+function ResourceIdentityPanel({ resource, insight, resourceProgress, craftDemandQuantity, craftDemandCoverage, craftDemandUnit }: ResourceIdentityPanelProps) {
   const { t, lang } = useI18n();
   const amount = craftDemandQuantity == null ? null : new Intl.NumberFormat(lang, { maximumFractionDigits: 4 }).format(craftDemandQuantity);
   const quantityLabel = amount == null ? t('Unknown', 'Inconnu', 'Unbekannt')
@@ -523,9 +560,6 @@ function ResourceIdentityPanel({ resource, insight, resourceProgress, craftDeman
       )}${craftDemandQuantity == null ? '' : ` (${t('partial', 'partiel', 'teilweise')})`}`
     : quantityLabel;
   return <Stack spacing={1.25}>
-    <AppButton variant="ghost" size="sm" startIcon={<AppGlyph name="arrow-left" size={18} />} onClick={onBack} sx={{ alignSelf: 'flex-start' }}>
-      {t('Back to resources', 'Retour aux ressources', 'Zurück zu Ressourcen')}
-    </AppButton>
     <section className="resource-detail-identity">
       <ResourceThumbnail key={resource.id} resource={resource} size={132} />
       <div className="resource-detail-title"><ResourceFamilyChip resource={resource} /><h1>{resource.name}</h1>
@@ -908,6 +942,13 @@ export function ResourcesPage() {
   const [missionFilter] = useState<ResourceMissionFilter>('all');
   const [blueprintCategoryFilter] = useState<ItemCategory | null>(null);
   const [sortBy, setSortBy] = useState<ResourceSort>('name-asc');
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // Only families present in the dataset become segments, in a stable order.
+  const familyOptions = useMemo<ResourceFamilyFilter[]>(() => {
+    const present = new Set<string>(resources.map((resource) => resource.visualKind ?? ''));
+    return ['all', ...(['metal', 'mineral', 'crystal', 'ice', 'crafting-slot'] as ResourceFamilyFilter[]).filter((family) => present.has(family))];
+  }, [resources]);
+  const sheetFilterCount = (sourceTypeFilter !== 'all' ? 1 : 0) + (sortBy !== 'name-asc' ? 1 : 0);
   const [previewResourceId, setPreviewResourceId] = useState<string | null>(null);
   const [inventoryDialog, setInventoryDialog] = useState<ResourceInventoryDialogState | null>(null);
   const [inventoryBusy, setInventoryBusy] = useState(false);
@@ -1088,6 +1129,7 @@ export function ResourcesPage() {
       null
     );
   }, [resources, selectedResourceSlug]);
+  useBreadcrumb(selectedResource ? [{ label: t('Resources', 'Ressources', 'Ressourcen'), href: '/resources' }, { label: selectedResource.name }] : null);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -1427,8 +1469,7 @@ export function ResourcesPage() {
       {(inventoryNotice || inventoryError) && <AppAlert severity={inventoryError ? 'error' : 'success'}>{inventoryError ?? inventoryNotice}</AppAlert>}
       <div className="resource-detail-layout">
         <aside>
-          <ResourceIdentityPanel resource={selectedResource} insight={selectedInsight} resourceProgress={selectedProgress} craftDemandQuantity={selectedCraftDemand.quantity} craftDemandCoverage={selectedCraftDemand.coverage} craftDemandUnit={selectedCraftDemand.quantityUnit}
-            onBack={() => { setSelectedResourceSlug(null); navigateToPath('/resources', { mainView: 'resources' }); }} />
+          <ResourceIdentityPanel resource={selectedResource} insight={selectedInsight} resourceProgress={selectedProgress} craftDemandQuantity={selectedCraftDemand.quantity} craftDemandCoverage={selectedCraftDemand.coverage} craftDemandUnit={selectedCraftDemand.quantityUnit} />
           <div className="resource-detail-actions">
             <AppButton fullWidth variant="primary" startIcon={<PlaylistAddOutlinedIcon />} onClick={() => addResourceToPlanner(selectedResource)}>{t('Plan collection', 'Planifier la collecte', 'Sammlung planen')}</AppButton>
             <AppButton fullWidth variant="secondary" startIcon={<Inventory2OutlinedIcon />} onClick={() => openInventoryDialog(selectedResource)}>{t('Add to inventory', 'Ajouter au stock', 'Zum Bestand hinzufügen')}</AppButton>
@@ -1460,15 +1501,14 @@ export function ResourcesPage() {
       <PageHeader variant="compact" title={t('Resources', 'Ressources', 'Ressourcen')}
         description={t('Find a material. Choose a source. Plan your collection.', 'Trouvez un matériau, choisissez une source, préparez votre collecte.', 'Material finden, Quelle wählen, Sammlung planen.')}
         actions={(
-          // Plain text: a count is not something to open.
-          <p className="resource-catalog-line">
-            {[
-              resourceStats.resourceCount === 1 ? t('1 resource', '1 ressource', '1 Ressource') : t(`${resourceStats.resourceCount} resources`, `${resourceStats.resourceCount} ressources`, `${resourceStats.resourceCount} Ressourcen`),
-              resourceStats.systemCount === 1 ? t('1 system', '1 système', '1 System') : t(`${resourceStats.systemCount} systems`, `${resourceStats.systemCount} systèmes`, `${resourceStats.systemCount} Systeme`),
-              t(`${resourceStats.missionLinkedCount} mission-linked`, `${resourceStats.missionLinkedCount} liées aux missions`, `${resourceStats.missionLinkedCount} mit Missionsbezug`),
-              resourceStats.providerCount === 1 ? t('1 source', '1 source', '1 Quelle') : t(`${resourceStats.providerCount} sources`, `${resourceStats.providerCount} sources`, `${resourceStats.providerCount} Quellen`),
-            ].join(' · ')}
-          </p>
+          <HeaderStats
+            label={t('Resource summary', 'Résumé des ressources', 'Ressourcenübersicht')}
+            items={[
+              { value: resourceStats.resourceCount, label: resourceStats.resourceCount === 1 ? t('resource', 'ressource', 'Ressource') : t('resources', 'ressources', 'Ressourcen') },
+              { value: resourceStats.systemCount, label: resourceStats.systemCount === 1 ? t('system', 'système', 'System') : t('systems', 'systèmes', 'Systeme') },
+              { value: resourceStats.missionLinkedCount, label: t('mission-linked', 'liées aux missions', 'mit Missionsbezug') },
+            ]}
+          />
         )} />
 
       {(inventoryNotice || inventoryError) && (
@@ -1479,20 +1519,44 @@ export function ResourcesPage() {
 
       {plannerNoticeView}
 
-      <div className="resource-filter-bar">
-        <AppTextField type="search" placeholder={t('Search resources…', 'Rechercher une ressource…', 'Ressource suchen…')} value={search} onValueChange={setSearch} ariaLabel={t('Search resources', 'Rechercher des ressources', 'Ressourcen suchen')} fieldSx={{ flex: '1 1 230px', minWidth: 0 }} />
-        <AppSelect<ResourceFamilyFilter> label={t('Family', 'Famille', 'Familie')} value={familyFilter}
-          options={(['all', 'metal', 'mineral', 'crystal', 'ice', 'crafting-slot'] as ResourceFamilyFilter[]).map((family) => ({ value: family, label: getResourceFamilyLabel(family, lang) }))}
-          onValueChange={(value) => value && setFamilyFilter(value)} fieldSx={{ minWidth: 150 }} />
-        <details className="resource-filter-options"><summary>{t('Filters & sort', 'Filtres et tri', 'Filter & Sortierung')}{(sourceTypeFilter !== 'all' ? 1 : 0) + (sortBy !== 'name-asc' ? 1 : 0) > 0 ? ` (${(sourceTypeFilter !== 'all' ? 1 : 0) + (sortBy !== 'name-asc' ? 1 : 0)})` : ''}</summary>
-          <div><AppSelect<ResourceSourceTypeFilter> label={t('Source type', 'Type de source', 'Quellentyp')} value={sourceTypeFilter}
-            options={(['all', 'planetary', 'asteroid'] as ResourceSourceTypeFilter[]).map((type) => ({ value: type, label: getSourceTypeLabel(type, lang) }))}
-            onValueChange={(value) => value && setSourceTypeFilter(value)} />
-          <AppSelect<ResourceSort> label={t('Sort resources', 'Trier les ressources', 'Ressourcen sortieren')} value={sortBy}
-            options={RESOURCE_SORT_OPTIONS.map((option) => ({ value: option.value, label: loc(option.label, lang) }))}
-            onValueChange={(value) => value && setSortBy(value)} /></div>
-        </details>
+      <div className="bp-toolbar resource-filter-bar">
+        <AppTextField type="search" placeholder={t('Name, system, source…', 'Nom, système, source…', 'Name, System, Quelle…')} value={search} onValueChange={setSearch} ariaLabel={t('Search resources', 'Rechercher des ressources', 'Ressourcen suchen')} fieldSx={{ flex: '1 1 260px', minWidth: 0 }} sx={{ minHeight: 38 }} />
+        {familyOptions.length > 2 && <AppToggleGroup<ResourceFamilyFilter>
+          value={familyFilter}
+          options={familyOptions.map((family) => ({ value: family, label: family === 'all' ? t('All', 'Toutes', 'Alle') : getResourceFamilyLabel(family, lang) }))}
+          onValueChange={setFamilyFilter}
+          ariaLabel={t('Family', 'Famille', 'Familie')}
+          partSx={{ button: { minHeight: 38, px: 1.5, fontSize: '0.8125rem' } }}
+        />}
+        <AppButton variant="secondary" startIcon={<TuneIcon sx={{ fontSize: 16 }} />} ariaPressed={sheetOpen} onClick={() => setSheetOpen(true)}
+          ariaLabel={sheetFilterCount ? t(`Filters, ${sheetFilterCount} active`, `Filtres, ${sheetFilterCount} actif${sheetFilterCount > 1 ? 's' : ''}`, `Filter, ${sheetFilterCount} aktiv`) : t('Filters', 'Filtres', 'Filter')}
+          sx={{ minHeight: 38, flexShrink: 0, borderColor: sheetFilterCount ? 'primary.main' : undefined }}>
+          {t('Filters', 'Filtres', 'Filter')}
+          {sheetFilterCount > 0 && <span className="bp-filter-count" aria-hidden="true">{sheetFilterCount}</span>}
+        </AppButton>
       </div>
+      <FilterSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        title={t('Resource filters', 'Filtres des ressources', 'Ressourcenfilter')}
+        closeLabel={t('Close filters', 'Fermer les filtres', 'Filter schließen')}
+        clearLabel={t('Clear all', 'Tout effacer', 'Alle löschen')}
+        showLabel={t('Show resources', 'Afficher les ressources', 'Ressourcen anzeigen')}
+        canClear={sheetFilterCount > 0}
+        onClear={() => { setSourceTypeFilter('all'); setSortBy('name-asc'); }}
+        groups={[
+          { key: 'source', title: t('Sources', 'Sources', 'Quellen'), children: (
+            <AppSelect<ResourceSourceTypeFilter> label={t('Source type', 'Type de source', 'Quellentyp')} value={sourceTypeFilter}
+              options={(['all', 'planetary', 'asteroid'] as ResourceSourceTypeFilter[]).map((type) => ({ value: type, label: getSourceTypeLabel(type, lang) }))}
+              onValueChange={(value) => value && setSourceTypeFilter(value)} />
+          ) },
+          { key: 'order', title: t('Order', 'Ordre', 'Reihenfolge'), children: (
+            <AppSelect<ResourceSort> label={t('Sort resources', 'Trier les ressources', 'Ressourcen sortieren')} value={sortBy}
+              options={RESOURCE_SORT_OPTIONS.map((option) => ({ value: option.value, label: loc(option.label, lang) }))}
+              onValueChange={(value) => value && setSortBy(value)} />
+          ) },
+        ]}
+      />
 
       {/* Resource list */}
       {resourceDataLoading && resources.length === 0 ? (
@@ -1518,7 +1582,7 @@ export function ResourcesPage() {
             }}
           >
             <div className="resource-register-desktop">
-              <div className="resource-section-heading"><h2>{filteredResources.length} {t('resources', 'ressources', 'Ressourcen')}</h2><span>{t('Select to explore', 'Sélectionnez pour explorer', 'Zum Erkunden auswählen')}</span></div>
+              <div className="resource-section-heading"><h2>{filteredResources.length === 1 ? t('1 resource', '1 ressource', '1 Ressource') : t(`${filteredResources.length} resources`, `${filteredResources.length} ressources`, `${filteredResources.length} Ressourcen`)}</h2></div>
               <div className="resource-register" role="list">
                 {renderedResources.map((resource) => {
                   const insight = resourceInsightById.get(resource.id);
@@ -1527,8 +1591,10 @@ export function ResourcesPage() {
                     <button type="button" className="resource-register-row" aria-pressed={selected}
                       aria-label={t(`Explore ${resource.name}`, `Explorer ${resource.name}`, `${resource.name} erkunden`)} onClick={() => setPreviewResourceId(resource.id)}>
                       <ResourceThumbnail resource={resource} size={48} />
-                      <span className="resource-register-identity"><strong>{resource.name}</strong>{resource.visualKind && <span>{getResourceFamilyLabel(resource.visualKind as ResourceFamilyFilter, lang)}</span>}</span>
-                      <span className="resource-register-location"><strong>{insight?.systems.join(', ') || '—'}</strong><small>{insight?.providerCount ?? 0} {t('sources', 'sources', 'Quellen')}</small></span>
+                      <span className="resource-register-identity"><strong>{resource.name}</strong>
+                        <span>{[resource.visualKind && getResourceFamilyLabel(resource.visualKind as ResourceFamilyFilter, lang), (insight?.systems ?? []).map(capitalizeSystem).join(', ') || t('Location unknown', 'Lieu inconnu', 'Ort unbekannt')].filter(Boolean).join(' · ')}</span>
+                      </span>
+                      <span className="resource-register-count">{(insight?.providerCount ?? 0) === 1 ? t('1 source', '1 source', '1 Quelle') : t(`${insight?.providerCount ?? 0} sources`, `${insight?.providerCount ?? 0} sources`, `${insight?.providerCount ?? 0} Quellen`)}</span>
                       <ChevronRightOutlinedIcon sx={{ fontSize: 18, color: selected ? 'primary.main' : 'text.secondary' }} />
                     </button>
                   </div>;

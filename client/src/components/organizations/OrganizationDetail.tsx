@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useBreadcrumb } from '../../services/breadcrumb';
 import { useAuth } from '../../auth/AuthContext';
 import { loc, useI18n } from '../../i18n/I18nContext';
 import { useCraft } from '../../store/CraftContext';
@@ -25,13 +26,14 @@ const TABS: OrganizationTab[] = ['blueprints', 'resources', 'members'];
 const CATALOG_BATCH_SIZE = 24;
 const EMPTY_OWNER = { handle: '', displayName: '' };
 
-export function OrganizationDetail({ organization, activeTab, onTabChange, onBack }: {
+export function OrganizationDetail({ organization, activeTab, onTabChange }: {
   organization: AccountOrganization;
   activeTab: OrganizationTab;
   onTabChange: (tab: OrganizationTab) => void;
   onBack: () => void;
 }) {
   const { t, lang } = useI18n();
+  useBreadcrumb([{ label: t('Organizations', 'Organisations', 'Organisationen'), href: '/organizations' }, { label: organization.name }]);
   const { account, loadOrganizationSharedBlueprints, loadOrganizationSharedResources, requestOrganizationCraft } = useAuth();
   const { blueprints, activeDataset, setActiveBlueprint } = useCraft();
   const catalog = useOrganizationCatalog({ sid: organization.sid, loadBlueprints: loadOrganizationSharedBlueprints, loadResources: loadOrganizationSharedResources });
@@ -110,14 +112,11 @@ export function OrganizationDetail({ organization, activeTab, onTabChange, onBac
     onAction={filtered ? resetFilters : manageSharing} />;
 
   return <Stack spacing={2.5}>
-    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'space-between' }}>
-      <AppButton variant="ghost" size="sm" onClick={onBack}>{t('All organizations', 'Toutes les organisations', 'Alle Organisationen')}</AppButton>
-      <AppButton variant="ghost" size="sm" onClick={() => navigateToPath('/marketplace')}>{t('Community marketplace', 'Marketplace communautaire', 'Community-Marktplatz')}</AppButton>
-    </Box>
-    <PageHeader title={organization.name} eyebrow={`Item Fabricator / ${organization.sid}`} description={t('Find the right blueprint, resources and people for your next craft.', 'Trouvez les blueprints, ressources et personnes pour votre prochain craft.', 'Finde passende Blueprints, Ressourcen und Menschen für deinen nächsten Craft.')}
+    <PageHeader title={organization.name} description={t('Find the right blueprint, resources and people for your next craft.', 'Trouvez les blueprints, ressources et personnes pour votre prochain craft.', 'Finde passende Blueprints, Ressourcen und Menschen für deinen nächsten Craft.')}
       actions={<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
         <AppButton variant="secondary" onClick={viewRequests}>{t('My craft requests', 'Mes demandes de craft', 'Meine Craft-Anfragen')}</AppButton>
         <AppButton variant="ghost" onClick={manageSharing}>{t('Manage my sharing', 'Gérer mes partages', 'Meine Freigaben verwalten')}</AppButton>
+        <AppButton variant="ghost" onClick={() => navigateToPath('/marketplace')}>{t('Community marketplace', 'Marketplace communautaire', 'Community-Marktplatz')}</AppButton>
       </Box>} />
     <Paper sx={{ p: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
       <Avatar src={organization.image ?? organization.logo ?? undefined} alt="" sx={{ width: 52, height: 52 }}>{organization.name.charAt(0)}</Avatar>

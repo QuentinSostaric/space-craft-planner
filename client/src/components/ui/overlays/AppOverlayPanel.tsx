@@ -18,7 +18,8 @@ export interface AppOverlayPanelProps {
     'aria-haspopup'?: 'dialog';
     'aria-expanded'?: boolean;
   }>;
-  children: ReactNode;
+  /** Content, or a function given `close` for choices that should dismiss the panel. */
+  children: ReactNode | ((close: () => void) => ReactNode);
   ariaLabel?: string;
   dismissable?: boolean;
   /**
@@ -71,9 +72,9 @@ export function AppOverlayPanel({
         appendTo={appendTo}
         showCloseIcon={false}
         className={compilePrimeRootClass(theme, sx, className)}
-        pt={compilePrimePartClasses(theme, partSx)}
+        pt={{ ...compilePrimePartClasses(theme, partSx), root: { ...(compilePrimePartClasses(theme, partSx) as { root?: object } | undefined)?.root, role: 'dialog' } }}
       >
-        {children}
+        {typeof children === 'function' ? children(() => panelRef.current?.hide()) : children}
       </OverlayPanel>
     </>
   );

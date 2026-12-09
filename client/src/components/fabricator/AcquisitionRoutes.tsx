@@ -645,7 +645,6 @@ export function AcquisitionRoutes({
      */
     <BentoPanel
       id={id}
-      accent={magenta}
       title={t('Acquisition routes', 'Routes d’acquisition', 'Beschaffungswege')}
       note={`${lanes.length} ${lanes.length === 1 ? t('faction drops this', 'faction peut le donner', 'Fraktion vergibt ihn') : t('factions drop this', 'factions peuvent le donner', 'Fraktionen vergeben ihn')}`}
       span={12}

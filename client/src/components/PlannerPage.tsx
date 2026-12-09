@@ -1,6 +1,6 @@
 import { Box, Typography, alpha, useTheme } from '../ui/system';
 import { AppChip } from './ui/data-display';
-import { AddIcon, CheckIcon, ContentCopyIcon, DeleteOutlineIcon, EditOutlinedIcon, PushPinOutlinedIcon } from '../ui/icons';
+import { AddIcon, CheckIcon, ContentCopyIcon, DeleteOutlineIcon, DescriptionOutlinedIcon, EditOutlinedIcon, PushPinOutlinedIcon } from '../ui/icons';
 import { useMemo, useState } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { useLocalPersist } from '../hooks/useLocalPersist';
@@ -11,7 +11,7 @@ import { PageHeader, PageLayout } from './ui/page';
 import { FONT_DISPLAY, FONT_MONO, TEXT_LABEL } from '../theme';
 import { trackEvent } from '../analytics/posthog';
 import './planner/planner-notebook.css';
-import { PlannerSavedWork } from './planner/PlannerSavedWork';
+import { PlannerSavedWork, PlannerStats } from './planner/PlannerSavedWork';
 
 const NOTE_TAGS = ['note', 'mining', 'craft', 'route', 'missions', 'economy'];
 
@@ -275,9 +275,15 @@ export function PlannerPage() {
 
   return <PageLayout width="wide">
     <PageHeader title={t('Planner', 'Planificateur', 'Planer')} variant="compact"
-      description={t('Your next action, and the notes that keep it on track.', 'Votre prochaine action et les notes pour la mener à bien.', 'Deine nächste Aktion und die passenden Notizen dazu.')}
-      actions={<AppButton variant="primary" size="sm" icon={<AddIcon />} onClick={addNote}>{t('New note', 'Nouvelle note', 'Neue Notiz')}</AppButton>} />
+      description={t('Your next crafts, the materials to gather and your session notes.', 'Vos prochaines fabrications, les matériaux à réunir et vos notes de session.', 'Deine nächsten Fertigungen, die zu sammelnden Materialien und deine Sitzungsnotizen.')}
+      actions={<PlannerStats />} />
     <PlannerSavedWork />
+    <section className="planner-notes" aria-labelledby="planner-notes-title">
+    <div className="planner-notes-head">
+      <h2 id="planner-notes-title">{t('Session notes', 'Notes de session', 'Sitzungsnotizen')}</h2>
+      <AppButton variant="secondary" size="sm" icon={<AddIcon />} onClick={addNote}>{t('New note', 'Nouvelle note', 'Neue Notiz')}</AppButton>
+    </div>
+    {notes.length === 0 ? <div className="planner-notes-empty"><DescriptionOutlinedIcon aria-hidden="true" sx={{ fontSize: 18 }} /><p>{t('Keep a route, a collection list or a mission checklist at hand.', 'Gardez un itinéraire, une liste de collecte ou une checklist de mission à portée de main.', 'Halte eine Route, eine Sammelliste oder eine Missionscheckliste bereit.')}</p></div> : (
     <div className="planner-notebook">
       <aside className="planner-note-library" aria-label={t('Your notes', 'Vos notes', 'Deine Notizen')}>
         <div className="planner-note-library-heading"><h2>{t('Your notes', 'Vos notes', 'Deine Notizen')}</h2><span>{notes.length}</span></div>
@@ -329,6 +335,8 @@ export function PlannerPage() {
         </> : <div className="planner-notebook-empty"><i className="pi pi-book" aria-hidden="true" /><h2>{t('Prepare your next session', 'Préparez votre prochaine session', 'Bereite deine nächste Sitzung vor')}</h2><p>{t('Keep a route, a materials list or a mission checklist ready to use.', 'Gardez un itinéraire, une liste de matériaux ou une checklist de mission à portée de main.', 'Halte eine Route, eine Materialliste oder eine Missionscheckliste bereit.')}</p><AppButton variant="primary" size="sm" icon={<AddIcon />} onClick={addNote}>{t('Create a note', 'Créer une note', 'Notiz erstellen')}</AppButton></div>}
       </article>
     </div>
+    )}
+    </section>
     <AppDialog open={pendingDeleteNote !== null} onOpenChange={(open) => { if (!open) setPendingDeleteNote(null); }} title={t('Delete this note?', 'Supprimer cette note ?', 'Diese Notiz löschen?')}
       description={t('This action permanently removes the note from this device.', 'Cette action supprime définitivement la note de cet appareil.', 'Diese Aktion entfernt die Notiz dauerhaft von diesem Gerät.')}
       closeLabel={t('Close', 'Fermer', 'Schließen')}

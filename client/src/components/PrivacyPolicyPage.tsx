@@ -48,8 +48,11 @@ function AnalyticsPreference() {
     setConsent(next);
   };
   const status = consent === null
-    ? t('Choose whether to enable optional usage analytics.', 'Choisissez si vous souhaitez activer les statistiques d’usage facultatives.', 'Wählen Sie, ob optionale Nutzungsanalysen aktiviert werden sollen.')
+    ? t('Choose whether to enable optional usage analytics.', 'Choisissez si vous souhaitez activer les statistiques d’usage facultatives.', 'Wähle, ob optionale Nutzungsanalysen aktiviert werden sollen.')
     : null;
+  const current = consent === 'granted'
+    ? t('essential + analytics', 'essentiel + statistiques', 'erforderlich + Analysen')
+    : consent === 'denied' ? t('essential only', 'essentiel uniquement', 'nur erforderlich') : null;
 
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
@@ -65,6 +68,11 @@ function AnalyticsPreference() {
         ariaLabel={t('Analytics preference', 'Préférence de statistiques', 'Analyse-Einstellung')}
         partSx={{ button: { minHeight: 34, px: 1.25, fontSize: '0.75rem', whiteSpace: 'nowrap' } }}
       />
+      {current && (
+        <Typography role="status" variant="body2" sx={{ color: 'text.secondary' }}>
+          {t('Current choice', 'Choix actuel', 'Aktuelle Wahl')}{t(': ', '\u00a0: ', ': ')}<Box component="strong" sx={{ color: 'text.primary' }}>{current}</Box>
+        </Typography>
+      )}
     </Box>
   );
 }

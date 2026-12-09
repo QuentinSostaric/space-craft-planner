@@ -97,8 +97,6 @@ html[data-theme='light'] .rep-page { --rep-lawful: #1d5f9a; --rep-unlawful: #b45
 .rep-entry-list label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 12px; color: var(--sc-text-secondary); font-size: 13px; }
 
 /* Organisation page */
-.rep-back { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; color: var(--sc-text-secondary); font-weight: 600; text-decoration: none; }
-.rep-back:hover { color: var(--sc-text); }
 .rep-org-header { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 18px; align-items: center; }
 .rep-org-header h1 { margin: 0; font: 800 clamp(28px, 3.2vw, 40px)/1.05 'Manrope', sans-serif; letter-spacing: -.02em; }
 .rep-legality[data-legality='lawful'] { color: var(--rep-lawful); }

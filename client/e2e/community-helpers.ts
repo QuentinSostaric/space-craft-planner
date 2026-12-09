@@ -6,9 +6,11 @@ export async function chooseCommunityOption(page: Page, control: Locator, name: 
 }
 
 export async function switchCommunityScope(page: Page, channel: 'LIVE' | 'PTU') {
-  const group = page.getByRole('group', { name: 'Dataset channel', exact: true });
-  if (await group.isVisible()) await group.getByRole('button', { name: channel, exact: true }).click();
-  else await chooseCommunityOption(page, page.getByRole('button', { name: 'Dataset channel', exact: true }), channel);
+  // Channel and version share one header chip; its panel lists LIVE and each PTU dataset.
+  await page.getByRole('button', { name: /^Game data:/ }).click();
+  const panel = page.getByRole('dialog', { name: 'Game data' });
+  await panel.getByRole('button', { name: new RegExp(`^${channel}\\b`) }).first().click();
+  await expect(panel).toBeHidden();
 }
 
 export async function captureCommunityPanel(page: Page, panel: Locator, testInfo: TestInfo, name: string) {

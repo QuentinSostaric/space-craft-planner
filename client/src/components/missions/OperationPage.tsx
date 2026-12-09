@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import { loc, useI18n } from '../../i18n/I18nContext';
 import type { MissionOperation, OperationContract, OperationEvidence } from '../../types/missionOperations';
+import { useBreadcrumb } from '../../services/breadcrumb';
 import { navigateToPath } from '../../utils/slug';
 import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
 import { AppButton } from '../ui/controls';
@@ -33,6 +34,10 @@ function Header({ operation }: { operation: MissionOperation }) {
   const editorial = editorialFor(operation);
   const hero = operationImages[operation.id];
   const noContract = operation.contracts.length === 0;
+  // The last word carries the operation's accent, as on the in-game mission board.
+  const words = operation.title.trim().split(/\s+/);
+  const titleTail = words.pop() ?? operation.title;
+  const titleHead = words.join(' ');
   return <header className="op-header">
     <div className="op-header-copy">
       <div className="op-badges">
@@ -41,10 +46,10 @@ function Header({ operation }: { operation: MissionOperation }) {
         {editorial && <span className="op-badge">{t(`Since Alpha ${editorial.since.version}`, `Depuis Alpha ${editorial.since.version}`, `Seit Alpha ${editorial.since.version}`)} · {loc(editorial.since.date, lang)}</span>}
         <span className="op-badge op-badge--system">{operation.systems.join(' / ')}</span>
       </div>
-      <h1 className="op-title">{operation.title}</h1>
+      <h1 className="op-title">{titleHead && <>{titleHead} </>}<span className="op-title-tail">{titleTail}</span></h1>
       <p className="op-subtitle">{text(operation.subtitle)}</p>
     </div>
-    {hero && <OperationShot reference={hero} variant="hero" />}
+    {hero && <OperationShot reference={hero} variant="hero" operationId={operation.id} />}
   </header>;
 }
 
@@ -76,7 +81,19 @@ function Prep({ operation, buildNumber }: { operation: MissionOperation; buildNu
     {total > 0 && <ul className="op-prep">{operation.requirements.map((requirement, index) => <li key={index}>
       <label><input type="checkbox" checked={ready.includes(index)} onChange={() => toggle(index)} /><span>{text(requirement.text)}</span></label>
     </li>)}</ul>}
-    <p className="op-team"><i className="pi pi-users" aria-hidden="true" /><span><strong>{t('Group advice', 'Conseils de groupe', 'Gruppentipps')}</strong>{text(gameplayTeam(operation))}</span></p>
+  </section>;
+}
+
+/** Group advice as numbered roles, split from the briefing's team line. */
+function GroupAdvice({ operation }: { operation: MissionOperation }) {
+  const { t } = useI18n();
+  const text = useOperationText();
+  const roles = text(gameplayTeam(operation)).split(/\s*·\s*|(?<=[.!?])\s+/).map((role) => role.trim()).filter(Boolean);
+  if (!roles.length) return null;
+  return <section className="op-side-card op-advice" aria-labelledby="op-advice-title">
+    <div className="op-side-heading"><h2 id="op-advice-title">{t('Group advice', 'Conseils de groupe', 'Gruppentipps')}</h2></div>
+    <ol className="op-roles">{roles.map((role, index) => <li key={index}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{role.charAt(0).toUpperCase() + role.slice(1)}</li>)}</ol>
+    <p className="op-muted">{t('Suggested from the briefing; check in game.', 'Répartition suggérée à partir du briefing ; à valider en jeu.', 'Aus dem Briefing abgeleitet; im Spiel prüfen.')}</p>
   </section>;
 }
 
@@ -84,12 +101,14 @@ function ContractRow({ contract }: { contract: OperationContract }) {
   const { t, lang } = useI18n();
   const number = (value: number) => new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : lang === 'de' ? 'de-DE' : 'en-US').format(value);
   const pools = contract.blueprintRewards.filter((pool) => pool.blueprints.length);
+  const blueprintCount = new Set(pools.flatMap((pool) => pool.blueprints.map((blueprint) => blueprint.id))).size;
   return <li className="op-contract">
-    <strong>{resolveMissionTokens(contract.title, lang)}</strong>
-    <span>
-      {contract.buyInAmount ? t(`Buy-in ${number(contract.buyInAmount)} aUEC`, `Frais d’accès ${number(contract.buyInAmount)} aUEC`, `Zugangsgebühr ${number(contract.buyInAmount)} aUEC`) : t('Payout calculated in game', 'Paiement calculé en jeu', 'Auszahlung wird im Spiel berechnet')}
-      {pools.length > 0 && ` · ${pools.length === 1 ? t('1 blueprint list', '1 liste de blueprints', '1 Blueprint-Liste') : t(`${pools.length} blueprint lists`, `${pools.length} listes de blueprints`, `${pools.length} Blueprint-Listen`)}`}
+    <span className="op-contract-title">
+      <strong>{resolveMissionTokens(contract.title, lang)}</strong>
+      {pools.length > 0 && <small>{pools.length === 1 ? t('1 blueprint list', '1 liste de blueprints', '1 Blueprint-Liste') : t(`${pools.length} blueprint lists`, `${pools.length} listes de blueprints`, `${pools.length} Blueprint-Listen`)}</small>}
     </span>
+    <span className="op-contract-fee">{contract.buyInAmount ? t(`${number(contract.buyInAmount)} aUEC buy-in`, `${number(contract.buyInAmount)} aUEC d’accès`, `${number(contract.buyInAmount)} aUEC Zugang`) : t('Payout in game', 'Paiement en jeu', 'Auszahlung im Spiel')}</span>
+    <span className="op-contract-count">{blueprintCount === 1 ? '1 blueprint' : `${blueprintCount} blueprints`}</span>
   </li>;
 }
 
@@ -135,12 +154,12 @@ function Pager({ operation, operations }: { operation: MissionOperation; operati
     window.scrollTo({ top: 0 });
   };
   return <nav className="op-pager" aria-label={t('Other operations', 'Autres opérations', 'Weitere Operationen')}>
-    <a href={`/missions?operation=${previous.id}`} onClick={go(previous)}><span>{t('Previous operation', 'Opération précédente', 'Vorherige Operation')}</span><strong><i className="pi pi-arrow-left" aria-hidden="true" />{previous.title}</strong></a>
-    <a href={`/missions?operation=${next.id}`} onClick={go(next)} className="op-pager-next"><span>{t('Next operation', 'Opération suivante', 'Nächste Operation')}</span><strong>{next.title}<i className="pi pi-arrow-right" aria-hidden="true" /></strong></a>
+    <a href={`/missions?operation=${previous.id}`} onClick={go(previous)}><i className="pi pi-arrow-left" aria-hidden="true" /><span>{t('Previous operation', 'Opération précédente', 'Vorherige Operation')} · <strong>{previous.title}</strong></span></a>
+    <a href={`/missions?operation=${next.id}`} onClick={go(next)} className="op-pager-next"><span>{t('Next operation', 'Opération suivante', 'Nächste Operation')} · <strong>{next.title}</strong></span><i className="pi pi-arrow-right" aria-hidden="true" /></a>
   </nav>;
 }
 
-export function OperationPage({ operation, operations, buildNumber }: { operation: MissionOperation; operations: MissionOperation[]; buildNumber: string }) {
+export function OperationPage({ operation, operations, buildNumber, dataLabel }: { operation: MissionOperation; operations: MissionOperation[]; buildNumber: string; dataLabel?: string }) {
   const { t } = useI18n();
   const text = useOperationText();
   const editorial = editorialFor(operation);
@@ -149,7 +168,19 @@ export function OperationPage({ operation, operations, buildNumber }: { operatio
   const [notice, setNotice] = useState('');
   const [path, setPath] = useState<'law' | 'ruto' | null>(null);
   useEffect(() => { loadOperationFont(editorial); }, [editorial]);
+  useBreadcrumb(
+    [{ label: t('Reputation', 'Réputation', 'Ruf'), href: '/missions' }, { label: operation.title }],
+    dataLabel ? t(`Data ${dataLabel}`, `Données ${dataLabel}`, `Daten ${dataLabel}`) : undefined,
+  );
 
+  const stepLabel = (index: number) => {
+    const layout = editorial?.layout;
+    const phase = layout === 'dossier' ? editorial?.phases?.[operation.steps[index]?.id ?? ''] : undefined;
+    if (phase) return t(`Phase ${phase} · step`, `Phase ${phase} · étape`, `Phase ${phase} · Schritt`);
+    if (layout === 'shaft') return t('Level', 'Niveau', 'Ebene');
+    if (layout === 'radar') return t('Zone', 'Zone', 'Zone');
+    return t('Step', 'Étape', 'Schritt');
+  };
   const current = progress.states[progress.activeStep];
   const nextOpen = progress.states.find((state) => state.index !== progress.activeStep && !state.done && !state.step.optional);
   const shot = (current && operationStepImages[operation.id]?.[current.step.id]) ?? operationImages[operation.id];
@@ -172,8 +203,34 @@ export function OperationPage({ operation, operations, buildNumber }: { operatio
     <Header operation={operation} />
     <Notices operation={operation} />
 
-    <div className="op-main">
-      <div className="op-main-column">
+    <div className="op-stage" data-layout={editorial?.layout ?? 'line'}>
+        <section className="op-run" aria-labelledby="op-run-title">
+          <div className="op-section-heading">
+            <h2 id="op-run-title">{t('Route', 'Parcours', 'Ablauf')}</h2>
+            <span aria-live="polite">{t(
+              `${progress.requiredDone} of ${progress.requiredTotal} required steps completed`,
+              `${progress.requiredDone} étape${progress.requiredDone > 1 ? 's' : ''} requise${progress.requiredDone > 1 ? 's' : ''} sur ${progress.requiredTotal} terminée${progress.requiredDone > 1 ? 's' : ''}`,
+              `${progress.requiredDone} von ${progress.requiredTotal} erforderlichen Schritten abgeschlossen`,
+            )}</span>
+          </div>
+          <div className="op-progress" role="progressbar" aria-label={t('Operation progress', 'Progression de l’opération', 'Fortschritt der Operation')} aria-valuemin={0} aria-valuemax={progress.requiredTotal || 1} aria-valuenow={progress.requiredDone}
+            aria-valuetext={t(`${progress.requiredDone} of ${progress.requiredTotal} required steps`, `${progress.requiredDone} étape${progress.requiredDone > 1 ? 's' : ''} requise${progress.requiredDone > 1 ? 's' : ''} sur ${progress.requiredTotal}`, `${progress.requiredDone} von ${progress.requiredTotal} erforderlichen Schritten`)}>
+            <span style={{ transform: `scaleX(${progress.requiredTotal ? progress.requiredDone / progress.requiredTotal : 0})` }} />
+          </div>
+          <OperationJourney
+            operation={operation}
+            editorial={editorial}
+            states={progress.states}
+            activeStep={progress.activeStep}
+            onSelect={(index) => { progress.setActiveStep(index); setInspecting(true); }}
+            path={path}
+            onPathChange={setPath}
+          />
+          <div className="op-run-tools">
+            {progress.canUndo && <AppButton size="sm" variant="ghost" onClick={() => { if (progress.restore()) { setInspecting(false); setNotice(t('Last action undone.', 'Dernière action annulée.', 'Letzte Aktion rückgängig gemacht.')); } }}>{t('Undo', 'Annuler', 'Rückgängig')}</AppButton>}
+          </div>
+        </section>
+
         <section className="op-focus" aria-label={t('Current objective', 'Objectif en cours', 'Aktuelles Ziel')}>
           {showFinished ? <div className="op-finished">
             <i className="pi pi-check-circle" aria-hidden="true" />
@@ -181,10 +238,10 @@ export function OperationPage({ operation, operations, buildNumber }: { operatio
             <h2>{t('Operation complete', 'Opération terminée', 'Operation abgeschlossen')}</h2>
             <p>{t('Your progress is saved. You can move on to the next operation.', 'Votre progression est enregistrée. Vous pouvez passer à l’opération suivante.', 'Dein Fortschritt ist gespeichert. Du kannst zur nächsten Operation weitergehen.')}</p>
           </div> : current ? <div className="op-objective" key={current.step.id}>
-            {shot && <OperationShot reference={shot} variant="objective" />}
+            {shot && <OperationShot reference={shot} variant="objective" operationId={operation.id} />}
             <div className="op-objective-body">
               <span className="op-eyebrow">
-                {t('NOW', 'MAINTENANT', 'JETZT')} · {String(current.index + 1).padStart(2, '0')} / {String(operation.steps.length).padStart(2, '0')}
+                {stepLabel(current.index)} {String(current.index + 1).padStart(2, '0')} / {String(operation.steps.length).padStart(2, '0')}
                 {current.step.optional && ` · ${t('Optional', 'Facultative', 'Optional')}`}
               </span>
               <h2>{text(current.step.title)}</h2>
@@ -198,49 +255,24 @@ export function OperationPage({ operation, operations, buildNumber }: { operatio
                 {current.done
                   ? <AppButton variant="secondary" onClick={() => { progress.reopen(current.step.id); setNotice(t('Step reopened.', 'Étape rouverte.', 'Schritt wieder geöffnet.')); }}>{t('Reopen step', 'Rouvrir l’étape', 'Schritt wieder öffnen')}</AppButton>
                   : <AppButton variant="primary" className="op-complete" onClick={complete} endIcon={<i className="pi pi-check" aria-hidden="true" />}>{t('Complete step', 'Terminer l’étape', 'Schritt abschließen')}</AppButton>}
+                <AppButton variant="secondary" className="op-reset" disabled={!progress.checked.length} onClick={() => { progress.reset(); setInspecting(false); setNotice(t('Progress reset.', 'Progression réinitialisée.', 'Fortschritt zurückgesetzt.')); }}>{t('Reset', 'Réinitialiser', 'Zurücksetzen')}</AppButton>
               </div>
+              <p className="op-objective-status" role="status">{notice || t('Progress saved on this device.', 'Progression enregistrée sur cet appareil.', 'Fortschritt auf diesem Gerät gespeichert.')}</p>
               {nextOpen && <p className="op-up-next"><span>{t('Then', 'Ensuite', 'Danach')}</span>{text(nextOpen.step.title)}</p>}
             </div>
           </div> : <p>{t('No objectives available.', 'Aucun objectif disponible.', 'Keine Ziele verfügbar.')}</p>}
         </section>
 
-        <section className="op-run" aria-labelledby="op-run-title">
-          <div className="op-section-heading">
-            <h2 id="op-run-title">{t('Route', 'Parcours', 'Ablauf')}</h2>
-            <span aria-live="polite">{t(
-              `${progress.requiredDone} of ${progress.requiredTotal} required steps completed`,
-              `${progress.requiredDone} étape${progress.requiredDone > 1 ? 's' : ''} requise${progress.requiredDone > 1 ? 's' : ''} sur ${progress.requiredTotal} terminée${progress.requiredDone > 1 ? 's' : ''}`,
-              `${progress.requiredDone} von ${progress.requiredTotal} erforderlichen Schritten abgeschlossen`,
-            )}</span>
-          </div>
-          <div className="op-progress" role="progressbar" aria-label={t('Operation progress', 'Progression de l’opération', 'Fortschritt der Operation')} aria-valuemin={0} aria-valuemax={progress.requiredTotal || 1} aria-valuenow={progress.requiredDone}>
-            <span style={{ transform: `scaleX(${progress.requiredTotal ? progress.requiredDone / progress.requiredTotal : 0})` }} />
-          </div>
-          <OperationJourney
-            operation={operation}
-            editorial={editorial}
-            states={progress.states}
-            activeStep={progress.activeStep}
-            onSelect={(index) => { progress.setActiveStep(index); setInspecting(true); }}
-            path={path}
-            onPathChange={setPath}
-          />
-          <div className="op-run-tools">
-            <span role="status">{notice || t('Progress saved on this device', 'Progression enregistrée sur cet appareil', 'Fortschritt auf diesem Gerät gespeichert')}</span>
-            {progress.canUndo && <AppButton size="sm" variant="ghost" onClick={() => { if (progress.restore()) { setInspecting(false); setNotice(t('Last action undone.', 'Dernière action annulée.', 'Letzte Aktion rückgängig gemacht.')); } }}>{t('Undo', 'Annuler', 'Rückgängig')}</AppButton>}
-            <AppButton size="sm" variant="ghost" disabled={!progress.checked.length} onClick={() => { progress.reset(); setInspecting(false); setNotice(t('Progress reset.', 'Progression réinitialisée.', 'Fortschritt zurückgesetzt.')); }}>{t('Reset', 'Réinitialiser', 'Zurücksetzen')}</AppButton>
-          </div>
-        </section>
-
-        <OperationBlueprintRewards operation={operation} buildNumber={buildNumber} />
-        <Contracts operation={operation} />
-      </div>
-
-      <aside className="op-side" aria-label={t('Access and preparation', 'Accès et préparation', 'Zugang und Vorbereitung')}>
-        <OperationUnlockPanel operation={operation} buildNumber={buildNumber} />
-        <Prep operation={operation} buildNumber={buildNumber} />
-      </aside>
     </div>
+
+    <div className="op-row">
+      <OperationUnlockPanel operation={operation} buildNumber={buildNumber} />
+      <Prep operation={operation} buildNumber={buildNumber} />
+      <GroupAdvice operation={operation} />
+    </div>
+
+    <OperationBlueprintRewards operation={operation} buildNumber={buildNumber} />
+    <Contracts operation={operation} />
 
     <Sources operation={operation} />
     <Pager operation={operation} operations={operations} />

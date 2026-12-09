@@ -82,9 +82,7 @@ test('Fabricator opens a blueprint workspace and preserves craft navigation', as
   await expect(
     page.getByRole('spinbutton', { name: 'Quality value for Iron', exact: true }),
   ).toHaveValue('1000');
-  if (page.viewportSize()!.width < 1400 || page.viewportSize()!.height < 850) {
-    await page.getByRole('link', { name: '01 / Configure' }).click();
-  }
+  await page.getByRole('navigation', { name: 'Item sections' }).getByRole('link', { name: '01 Configure' }).click();
   await expect(page.locator('#craft-configure')).toBeInViewport();
   const slotPositions = await page
     .getByRole('listitem', { name: 'Iron — Frame' })
@@ -93,7 +91,7 @@ test('Fabricator opens a blueprint workspace and preserves craft navigation', as
       return children.map((child) => getComputedStyle(child).gridRowStart);
     });
   if ((page.viewportSize()?.width ?? 0) < 900) expect(slotPositions).toContain('2');
-  await page.locator('.fabricator-breadcrumb').getByRole('button', { name: 'Blueprints', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Blueprints', exact: true }).click();
   await expect(page).toHaveURL(/\/blueprints$/);
   await expect(page.getByRole('heading', { name: 'Blueprints', exact: true })).toBeVisible();
   await page.goBack();

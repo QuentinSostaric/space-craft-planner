@@ -14,6 +14,21 @@ export interface AppToggleOption<T extends string> {
   label: ReactNode;
   value: T;
   disabled?: boolean;
+  /** Accessible name when the label is not plain text (icons, dots, counts). */
+  text?: string;
+}
+
+/** Plain text of a label made of strings, numbers and elements, for the button's accessible name. */
+function textOf(node: ReactNode): string {
+  if (node == null || typeof node === 'boolean') return '';
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join('');
+  if (typeof node === 'object' && 'props' in node) {
+    const props = (node as { props: { children?: ReactNode; 'aria-hidden'?: unknown } }).props;
+    if (props['aria-hidden'] === true || props['aria-hidden'] === 'true') return '';
+    return textOf(props.children);
+  }
+  return '';
 }
 
 export interface AppToggleGroupProps<T extends string> {
@@ -61,11 +76,12 @@ export function AppToggleGroup<T extends string>({
       <SelectButton
         value={value}
         options={options.map((option) => ({
-          label: option.label,
+          text: option.text ?? textOf(option.label).replace(/\s+/g, ' ').trim(),
+          node: option.label,
           value: option.value,
           disabled: option.disabled,
         }))}
-        optionLabel="label"
+        optionLabel="text"
         optionValue="value"
         optionDisabled="disabled"
         onChange={(event) => {
@@ -76,7 +92,7 @@ export function AppToggleGroup<T extends string>({
         allowEmpty={allowEmpty}
         disabled={disabled}
         aria-label={ariaLabel}
-        itemTemplate={(option: { label: ReactNode }) => option.label}
+        itemTemplate={(option: { node: ReactNode }) => option.node}
         pt={compilePrimePartClasses(theme, partSx)}
       />
     </span>

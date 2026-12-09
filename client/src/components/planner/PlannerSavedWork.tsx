@@ -1,59 +1,89 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { useCraft } from '../../store/CraftContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { aggregatePlannedResources } from '../../utils/crafting';
-import { AppButton } from '../ui/controls';
+import { navigateToPath } from '../../utils/slug';
+import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
+import { ArrowForwardIcon } from '../../ui/icons';
+import { HeaderStats } from '../ui/page/HeaderStats';
 import { GoalsList } from './GoalsList';
 import { ResourcesList } from './ResourcesList';
 import { PlannerTodoBoard } from './PlannerTodoBoard';
 
 type WorkView = 'goals' | 'resources' | 'tasks';
-const isSavedWorkHash = () => ['#planner-production', '#planner-saved-work'].includes(window.location.hash);
 
-/** Restores the saved plans created elsewhere in the app without mixing them into free-form notes. */
+/** The craft queue, its materials and the tasks, as tabs of one panel at the top of the planner. */
 export function PlannerSavedWork() {
   const { t } = useI18n();
   const { goals, blueprints, plannerResourceRequirements, plannerTodoItems, ensureBlueprintDetailLoaded } = useCraft();
-  // Saved crafts are the reason most people open the planner: show them first, unfolded.
-  const [open, setOpen] = useState(() => isSavedWorkHash() || goals.length > 0 || Object.keys(plannerResourceRequirements).length > 0 || plannerTodoItems.length > 0);
-  const [view, setView] = useState<WorkView>(() => goals.length ? 'goals' : Object.keys(plannerResourceRequirements).length ? 'resources' : 'tasks');
+  const [view, setView] = useState<WorkView>(() => goals.length ? 'goals' : Object.keys(plannerResourceRequirements).length ? 'resources' : plannerTodoItems.length ? 'tasks' : 'goals');
   const aggregated = useMemo(() => aggregatePlannedResources(goals, blueprints, plannerResourceRequirements), [goals, blueprints, plannerResourceRequirements]);
-  const openTasks = plannerTodoItems.filter((item) => !item.completed).length;
   const goalBlueprintIds = useMemo(() => [...new Set(goals.map((goal) => goal.blueprintId))], [goals]);
   useEffect(() => {
-    const revealLinkedWork = () => { if (isSavedWorkHash()) setOpen(true); };
-    window.addEventListener('hashchange', revealLinkedWork);
-    window.addEventListener('popstate', revealLinkedWork);
-    return () => {
-      window.removeEventListener('hashchange', revealLinkedWork);
-      window.removeEventListener('popstate', revealLinkedWork);
-    };
-  }, []);
-  useEffect(() => {
-    if (!open) return;
     for (const id of goalBlueprintIds) {
       const blueprint = blueprints.find((candidate) => candidate.id === id);
       if (blueprint && !blueprint.detailsLoaded) void ensureBlueprintDetailLoaded(id);
     }
-  }, [open, goalBlueprintIds, blueprints, ensureBlueprintDetailLoaded]);
+  }, [goalBlueprintIds, blueprints, ensureBlueprintDetailLoaded]);
 
-  const summary = [
-    goals.length > 0 ? (goals.length === 1 ? t('1 craft', '1 fabrication', '1 Fertigung') : t(`${goals.length} crafts`, `${goals.length} fabrications`, `${goals.length} Fertigungen`)) : null,
-    aggregated.length > 0 ? (aggregated.length === 1 ? t('1 material', '1 matériau', '1 Material') : t(`${aggregated.length} materials`, `${aggregated.length} matériaux`, `${aggregated.length} Materialien`)) : null,
-    plannerTodoItems.length > 0 ? `${openTasks}/${plannerTodoItems.length} ${t('tasks open', 'tâches ouvertes', 'offene Aufgaben')}` : null,
-  ].filter(Boolean).join(' · ');
+  const tabs: Array<{ id: WorkView; label: string; count: number }> = [
+    { id: 'goals', label: t('Queue', 'File', 'Warteschlange'), count: goals.length },
+    { id: 'resources', label: t('Materials', 'Matériaux', 'Materialien'), count: aggregated.length },
+    { id: 'tasks', label: t('Tasks', 'Tâches', 'Aufgaben'), count: plannerTodoItems.length },
+  ];
+  const openWorkbench = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!shouldHandleInternalLinkClick(event)) return;
+    event.preventDefault();
+    navigateToPath('/blueprints', { mainView: 'blueprints' });
+  };
 
-  return <details className="planner-saved-work" id="planner-production" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
-    <summary><span><i className="pi pi-box" aria-hidden="true" />{t('Crafts & collection', 'Fabrications et collecte', 'Fertigungen & Sammlung')}</span><small>{summary || t('Saved crafts, materials and tasks', 'Fabrications, matériaux et tâches enregistrés', 'Gespeicherte Fertigungen, Materialien und Aufgaben')}</small></summary>
-    {open && <div className="planner-saved-work-body">
-      <div className="planner-saved-work-navigation" role="group" aria-label={t('Saved work to display', 'Travail enregistré à afficher', 'Gespeicherte Arbeit anzeigen')}>
-        <AppButton variant={view === 'goals' ? 'secondary' : 'ghost'} size="sm" ariaPressed={view === 'goals'} onClick={() => setView('goals')}>{t('Craft queue', 'File de fabrication', 'Fertigungswarteschlange')} · {goals.length}</AppButton>
-        <AppButton variant={view === 'resources' ? 'secondary' : 'ghost'} size="sm" ariaPressed={view === 'resources'} onClick={() => setView('resources')}>{t('Materials', 'Matériaux', 'Materialien')} · {aggregated.length}</AppButton>
-        <AppButton variant={view === 'tasks' ? 'secondary' : 'ghost'} size="sm" ariaPressed={view === 'tasks'} onClick={() => setView('tasks')}>{t('Tasks', 'Tâches', 'Aufgaben')} · {plannerTodoItems.length}</AppButton>
+  return <section className="planner-saved-work" id="planner-production" aria-label={t('Crafts & collection', 'Fabrications et collecte', 'Fertigungen & Sammlung')}>
+    <div className="planner-work-tabs">
+      <div role="tablist" aria-label={t('Saved work to display', 'Travail enregistré à afficher', 'Gespeicherte Arbeit anzeigen')}>
+        {tabs.map((tab) => (
+          <button key={tab.id} type="button" role="tab" id={`planner-tab-${tab.id}`} aria-controls={`planner-panel-${tab.id}`} aria-selected={view === tab.id} tabIndex={view === tab.id ? 0 : -1}
+            onClick={() => setView(tab.id)}
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+              const index = tabs.findIndex((candidate) => candidate.id === view);
+              const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+              setView(next.id);
+              document.getElementById(`planner-tab-${next.id}`)?.focus();
+            }}>
+            {tab.label}{' '}<span className="planner-tab-count">{tab.count}</span>
+          </button>
+        ))}
       </div>
-      {view === 'goals' ? <><p className="planner-saved-work-hint">{t('Your saved crafts. Select one to reopen its configuration in the workbench.', 'Vos fabrications enregistrées. Sélectionnez-en une pour retrouver sa configuration dans l’atelier.', 'Deine gespeicherten Fertigungen. Wähle eine aus, um ihre Konfiguration in der Werkbank zu öffnen.')}</p><GoalsList /></>
-        : view === 'resources' ? <><p className="planner-saved-work-hint">{t('Materials from your craft queue and collection requests, combined in one checklist.', 'Les matériaux de votre file de fabrication et vos demandes de collecte, réunis dans une liste à cocher.', 'Materialien aus deiner Fertigungswarteschlange und deinen Sammelanfragen in einer Checkliste.')}</p><ResourcesList aggregated={aggregated} /></>
+      <a className="planner-work-add" href="/blueprints" onClick={openWorkbench}>
+        {t('Add from the workbench', 'Ajouter depuis l’atelier', 'Aus der Werkbank hinzufügen')}<ArrowForwardIcon className="sc-arrow" aria-hidden="true" sx={{ fontSize: 14 }} />
+      </a>
+    </div>
+    <div className="planner-work-panel" role="tabpanel" id={`planner-panel-${view}`} aria-labelledby={`planner-tab-${view}`}>
+      {view === 'goals' ? <GoalsList />
+        : view === 'resources' ? <>
+          <p className="planner-saved-work-hint">{t('Materials from your craft queue and collection requests, combined in one checklist.', 'Les matériaux de votre file de fabrication et vos demandes de collecte, réunis dans une liste à cocher.', 'Materialien aus deiner Fertigungswarteschlange und deinen Sammelanfragen in einer Checkliste.')}</p>
+          <ResourcesList aggregated={aggregated} />
+        </>
           : <PlannerTodoBoard />}
-    </div>}
-  </details>;
+    </div>
+  </section>;
+}
+
+/** Header numbers of the planner: crafts queued, materials to gather, total craft time. */
+export function PlannerStats() {
+  const { t } = useI18n();
+  const { goals, blueprints, plannerResourceRequirements } = useCraft();
+  const materials = useMemo(() => aggregatePlannedResources(goals, blueprints, plannerResourceRequirements).length, [goals, blueprints, plannerResourceRequirements]);
+  const minutes = useMemo(() => Math.round(goals.reduce((sum, goal) => {
+    const blueprint = blueprints.find((candidate) => candidate.id === goal.blueprintId);
+    return sum + (blueprint?.craftTimeSecs ?? 0) * goal.quantity;
+  }, 0) / 60), [goals, blueprints]);
+  return <HeaderStats
+    label={t('Planner summary', 'Résumé du planificateur', 'Planerübersicht')}
+    items={[
+      { value: goals.length, label: goals.length === 1 ? t('craft', 'fabrication', 'Fertigung') : t('crafts', 'fabrications', 'Fertigungen') },
+      { value: materials, label: materials === 1 ? t('material', 'matériau', 'Material') : t('materials', 'matériaux', 'Materialien') },
+      { value: minutes, label: t('min of crafting', 'min de fabrication', 'Min. Fertigung') },
+    ]}
+  />;
 }

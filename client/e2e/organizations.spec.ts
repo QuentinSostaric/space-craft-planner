@@ -43,7 +43,7 @@ test('Organization catalogs support direct links, keyboard navigation, history a
   await membersTab.focus();
   await membersTab.press('Home');
   await expect(blueprintTab).toBeFocused();
-  await page.getByRole('button', { name: 'All organizations', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Organizations', exact: true }).click();
   await expect(page).toHaveURL(/\/organizations$/);
   const directorySearch = page.getByRole('searchbox', { name: 'Search organizations', exact: true });
   await directorySearch.fill('unknown-organization');

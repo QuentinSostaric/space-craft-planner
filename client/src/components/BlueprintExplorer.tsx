@@ -1,8 +1,7 @@
-import { Box, Collapse, IconButton, Stack, Typography, useTheme, motion } from '../ui/system';
+import { Box, Typography } from '../ui/system';
 import { AppButton, AppSelect, AppTextField, AppToggleGroup } from './ui/controls';
-import { CloseIcon, FilterListOffOutlinedIcon, TuneIcon, StarIcon, FlagIcon, Inventory2Icon, ExpandMoreIcon } from '../ui/icons';
-import { type ElementType, useCallback, useEffect, useMemo, useState } from 'react';
-import { Panel } from './ui/Panel';
+import { FilterListOffOutlinedIcon, TuneIcon, StarIcon, FlagIcon, Inventory2Icon } from '../ui/icons';
+import { type ElementType, useEffect, useMemo, useState } from 'react';
 import { useCraft } from '../store/CraftContext';
 import { useFilters } from '../store/FilterContext';
 import { loc, useI18n } from '../i18n/I18nContext';
@@ -15,10 +14,8 @@ import {
   isDisplayableShipComponent,
 } from '../utils/shipComponents';
 import { isResourceSlot, ls, STANDING_OPTIONS } from '../utils/crafting';
-import { CategoryBadge } from './ui/Badge';
 import { DatasetTooOldNotice } from './ui/DatasetTooOldNotice';
 import type {
-  BlueprintSort,
   CategoryFilter,
   CraftTimeBucket,
   Lang,
@@ -28,8 +25,8 @@ import type {
   SlotCountFilter,
   StandingBucket,
 } from '../types';
-import { TEXT_LABEL, TEXT_LABEL_SM } from '../theme';
-import { ResponsiveFilters } from './ui/page';
+import { TEXT_LABEL } from '../theme';
+import { FilterSheet } from './ui/page';
 import { AppChip } from './ui/data-display/AppChip';
 
 type LocalizedOption = { label: LocalizedString };
@@ -60,28 +57,11 @@ const CATEGORY_FILTERS: Array<{ value: CategoryFilter } & LocalizedOption> = [
 
 const SEGMENTS: Array<{ value: LibrarySegment; icon: ElementType | null } & LocalizedOption> = [
   { value: 'all', label: ls('All', 'Tous', 'Alle'), icon: null },
-  { value: 'inventory', label: ls('Inventory', 'Inventaire', 'Inventar'), icon: Inventory2Icon },
+  { value: 'inventory', label: ls('Owned', 'Possédés', 'Im Besitz'), icon: Inventory2Icon },
   { value: 'favorites', label: ls('Favourites', 'Favoris', 'Favoriten'), icon: StarIcon },
   { value: 'obtainable', label: ls('Obtainable', 'Obtenables', 'Erhältlich'), icon: FlagIcon },
 ];
 
-const SORT_OPTIONS: Array<{ value: BlueprintSort } & LocalizedOption> = [
-  { value: 'newest-desc', label: ls('Newest first', 'Plus récents', 'Neueste zuerst') },
-  { value: 'name-asc', label: ls('Name', 'Nom', 'Name') },
-  { value: 'manufacturer-asc', label: ls('Manufacturer', 'Fabricant', 'Hersteller') },
-  { value: 'craft-time-asc', label: ls('Craft time: fast', 'Craft: rapide', 'Fertigungszeit: schnell') },
-  { value: 'craft-time-desc', label: ls('Craft time: long', 'Craft: long', 'Fertigungszeit: lang') },
-  { value: 'slot-count-desc', label: ls('Slot count', 'Nombre de slots', 'Slot-Anzahl') },
-  { value: 'rarity-desc', label: ls('Rarity', 'Rareté', 'Seltenheit') },
-  { value: 'acquisition-desc', label: ls('Acquisition ease', "Facilité d'obtention", 'Erwerbsleichtigkeit') },
-  { value: 'damage-desc', label: ls('Damage', 'Dégâts', 'Schaden') },
-  { value: 'range-desc', label: ls('Range', 'Portée', 'Reichweite') },
-  { value: 'rate-of-fire-desc', label: ls('Rate of fire', 'Cadence', 'Feuerrate') },
-  { value: 'magazine-desc', label: ls('Magazine', 'Chargeur', 'Magazin') },
-  { value: 'kinetic-desc', label: ls('Kinetic resist.', 'Résist. cinétique', 'Kinet. Resist.') },
-  { value: 'energy-desc', label: ls('Energy resist.', 'Résist. énergie', 'Energie-Resist.') },
-  { value: 'temp-max-desc', label: ls('Temp max', 'Temp max', 'Temp. Max') },
-];
 
 const RARITY_OPTIONS: Array<{ value: RarityFilter } & LocalizedOption> = [
   { value: 'all', label: ls('Any rarity', 'Toute rareté', 'Beliebige Seltenheit') },
@@ -111,9 +91,6 @@ function getStandingLabel(value: StandingBucket, lang: Lang): string {
   return option ? getOptionText(option, lang) : value;
 }
 
-function getActiveCount(flags: boolean[]): number {
-  return flags.filter(Boolean).length;
-}
 
 const SHIP_COMPONENT_FAMILY_OPTIONS: Record<string, LocalizedOption> = {
   scanner: { label: ls('Scanners', 'Scanners', 'Scanner') },
@@ -162,9 +139,7 @@ function getShipComponentFamilyLabel(value: string, lang: Lang): string {
 export function BlueprintExplorer() {
   const shipComponentBlueprintsEnabled = useFlag('ship-component-blueprints');
   const {
-    activeBlueprint,
     activeDataset,
-    setActiveBlueprint,
     inventoryIds,
     blueprints,
     missionRewards,
@@ -218,14 +193,12 @@ export function BlueprintExplorer() {
     acquisitionStandingFilter,
     setAcquisitionStandingFilter,
     blueprintSort,
-    setBlueprintSort,
   } = useFilters();
   const { lang, t } = useI18n();
-  const theme = useTheme();
   const { user } = useAuth();
   const isDesktop = isTauriRuntime();
 
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const showSyncButton = isDesktop && Boolean(user);
 
@@ -398,100 +371,9 @@ export function BlueprintExplorer() {
     return [...set].sort();
   }, [missionRewards]);
 
-  const blueprintStats = useMemo(
-    () => ({
-      blueprintCount: blueprints.length,
-      manufacturerCount: manufacturers.length,
-      missionLinkedCount: missionRewards?.blueprintAcquisitionGraph.length ?? 0,
-      materialCount: materials.length,
-    }),
-    [blueprints.length, manufacturers.length, materials.length, missionRewards?.blueprintAcquisitionGraph.length ?? 0],
-  );
 
-  const hasActiveFilters =
-    categoryFilter !== 'all' ||
-    manufacturerFilter !== null ||
-    legalityFilter !== 'all' ||
-    locationFilter !== null ||
-    materialFilter !== null ||
-    rarityFilter !== 'all' ||
-    slotCountFilter !== 'all' ||
-    craftTimeFilter !== 'all' ||
-    weaponTypeFilter !== null ||
-    ammoTypeFilter !== null ||
-    ammoFlavorFilter !== null ||
-    armorTypeFilter !== null ||
-    armorSlotFilter !== null ||
-    acquisitionEmployerFilter !== null ||
-    acquisitionScaleFilter !== null ||
-    acquisitionStandingFilter !== 'all' ||
-    (shipComponentFiltersEnabled &&
-      (shipComponentFamilyFilter !== null ||
-        shipComponentProfileFilter !== null ||
-        shipComponentSizeFilter !== null ||
-        shipComponentGradeFilter !== null));
 
-  const advancedFilterCount = getActiveCount([
-    weaponTypeFilter !== null,
-    ammoTypeFilter !== null,
-    ammoFlavorFilter !== null,
-    armorTypeFilter !== null,
-    armorSlotFilter !== null,
-    rarityFilter !== 'all',
-    slotCountFilter !== 'all',
-    craftTimeFilter !== 'all',
-    acquisitionEmployerFilter !== null,
-    acquisitionScaleFilter !== null,
-    acquisitionStandingFilter !== 'all',
-    shipComponentFiltersEnabled && shipComponentFamilyFilter !== null,
-    shipComponentFiltersEnabled && shipComponentProfileFilter !== null,
-    shipComponentFiltersEnabled && shipComponentSizeFilter !== null,
-    shipComponentFiltersEnabled && shipComponentGradeFilter !== null,
-  ]);
 
-  const clearAllFilters = useCallback(() => {
-    setCategoryFilter('all');
-    setManufacturerFilter(null);
-    setLegalityFilter('all');
-    setLocationFilter(null);
-    setMaterialFilter(null);
-    setRarityFilter('all');
-    setSlotCountFilter('all');
-    setCraftTimeFilter('all');
-    setWeaponTypeFilter(null);
-    setAmmoTypeFilter(null);
-    setAmmoFlavorFilter(null);
-    setArmorTypeFilter(null);
-    setArmorSlotFilter(null);
-    setAcquisitionEmployerFilter(null);
-    setAcquisitionScaleFilter(null);
-    setAcquisitionStandingFilter('all');
-    setShipComponentFamilyFilter(null);
-    setShipComponentProfileFilter(null);
-    setShipComponentSizeFilter(null);
-    setShipComponentGradeFilter(null);
-  }, [
-    setAcquisitionEmployerFilter,
-    setAcquisitionScaleFilter,
-    setAcquisitionStandingFilter,
-    setAmmoFlavorFilter,
-    setAmmoTypeFilter,
-    setArmorSlotFilter,
-    setArmorTypeFilter,
-    setCategoryFilter,
-    setCraftTimeFilter,
-    setLegalityFilter,
-    setLocationFilter,
-    setManufacturerFilter,
-    setMaterialFilter,
-    setRarityFilter,
-    setShipComponentFamilyFilter,
-    setShipComponentGradeFilter,
-    setShipComponentProfileFilter,
-    setShipComponentSizeFilter,
-    setSlotCountFilter,
-    setWeaponTypeFilter,
-  ]);
 
   const requiresMissionRewards =
     librarySegment === 'obtainable' ||
@@ -514,34 +396,38 @@ export function BlueprintExplorer() {
     }
   }, [activeDataset.hasShipComponents, ensureShipComponentsLoaded, shipComponentBlueprintsEnabled]);
 
+  const option = (list: Array<{ value: string } & LocalizedOption>, value: string) => getOptionText(list.find((entry) => entry.value === value) ?? list[0], lang);
+  const activeChips = [
+    manufacturerFilter && { key: 'manufacturer', label: `${t('Manufacturer', 'Fabricant', 'Hersteller')} : ${manufacturerFilter}`, clear: () => setManufacturerFilter(null) },
+    rarityFilter !== 'all' && { key: 'rarity', label: option(RARITY_OPTIONS, rarityFilter), clear: () => setRarityFilter('all') },
+    slotCountFilter !== 'all' && { key: 'slots', label: option(SLOT_COUNT_OPTIONS, slotCountFilter), clear: () => setSlotCountFilter('all') },
+    craftTimeFilter !== 'all' && { key: 'time', label: `${t('Craft time', 'Temps de fabrication', 'Fertigungszeit')} : ${option(CRAFT_TIME_OPTIONS, craftTimeFilter)}`, clear: () => setCraftTimeFilter('all') },
+    weaponTypeFilter && { key: 'weapon', label: `${t('Weapon', 'Arme', 'Waffe')} : ${weaponTypeFilter}`, clear: () => setWeaponTypeFilter(null) },
+    ammoTypeFilter && { key: 'ammo', label: `${t('Ammo', 'Munition', 'Munition')} : ${ammoTypeFilter}`, clear: () => setAmmoTypeFilter(null) },
+    ammoFlavorFilter && { key: 'flavor', label: `${t('Ammo family', 'Famille de munition', 'Munitionsfamilie')} : ${ammoFlavorFilter}`, clear: () => setAmmoFlavorFilter(null) },
+    armorTypeFilter && { key: 'armor', label: `${t('Armor', 'Armure', 'Rüstung')} : ${armorTypeFilter}`, clear: () => setArmorTypeFilter(null) },
+    armorSlotFilter && { key: 'armor-slot', label: `${t('Armor slot', 'Emplacement d’armure', 'Rüstungsplatz')} : ${armorSlotFilter}`, clear: () => setArmorSlotFilter(null) },
+    shipComponentFiltersEnabled && shipComponentFamilyFilter && { key: 'family', label: getShipComponentFamilyLabel(shipComponentFamilyFilter, lang), clear: () => setShipComponentFamilyFilter(null) },
+    shipComponentFiltersEnabled && shipComponentProfileFilter && { key: 'profile', label: shipComponentProfiles.find((entry) => entry.value === shipComponentProfileFilter)?.label ?? humanizeToken(shipComponentProfileFilter), clear: () => setShipComponentProfileFilter(null) },
+    shipComponentFiltersEnabled && shipComponentSizeFilter && { key: 'size', label: `S${shipComponentSizeFilter}`, clear: () => setShipComponentSizeFilter(null) },
+    shipComponentFiltersEnabled && shipComponentGradeFilter && { key: 'grade', label: `Grade ${shipComponentGradeFilter}`, clear: () => setShipComponentGradeFilter(null) },
+    materialFilter && { key: 'material', label: `${t('Material', 'Matériau', 'Material')} : ${materialFilter}`, clear: () => setMaterialFilter(null) },
+    legalityFilter !== 'all' && { key: 'legality', label: legalityFilter === 'lawful' ? t('Lawful', 'Légal', 'Legal') : t('Unlawful', 'Illégal', 'Illegal'), clear: () => setLegalityFilter('all') },
+    locationFilter && { key: 'location', label: `${t('Location', 'Lieu', 'Ort')} : ${locationFilter}`, clear: () => setLocationFilter(null) },
+    acquisitionEmployerFilter && { key: 'employer', label: `${t('Employer', 'Employeur', 'Auftraggeber')} : ${acquisitionEmployerFilter}`, clear: () => setAcquisitionEmployerFilter(null) },
+    acquisitionScaleFilter && { key: 'scale', label: `${t('Scale', 'Portée', 'Reichweite')} : ${acquisitionScaleFilter}`, clear: () => setAcquisitionScaleFilter(null) },
+    acquisitionStandingFilter !== 'all' && { key: 'standing', label: `${t('Reputation', 'Réputation', 'Ruf')} : ${getStandingLabel(acquisitionStandingFilter, lang)}`, clear: () => setAcquisitionStandingFilter('all') },
+  ].filter((chip): chip is { key: string; label: string; clear: () => void } => Boolean(chip));
+  const filterCount = activeChips.length;
+  const clearPanelFilters = () => { for (const chip of activeChips) chip.clear(); };
+
   /* ─────────────────────────────────────────────────────────── render ── */
   return (
     <Box
       component="section"
       aria-label={t('Blueprint library', 'Bibliothèque de blueprints', 'Blueprint-Bibliothek')}
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 1,
-        py: 1.5,
-      }}
+      sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, pt: 0.5 }}
     >
-      {/* ── Library summary: one line instead of four coloured tiles ── */}
-      <Typography variant="body2" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
-        {[
-          blueprintStats.blueprintCount === 1
-            ? t('1 blueprint', '1 blueprint', '1 Blueprint')
-            : t(`${blueprintStats.blueprintCount} blueprints`, `${blueprintStats.blueprintCount} blueprints`, `${blueprintStats.blueprintCount} Blueprints`),
-          blueprintStats.manufacturerCount === 1
-            ? t('1 manufacturer', '1 fabricant', '1 Hersteller')
-            : t(`${blueprintStats.manufacturerCount} manufacturers`, `${blueprintStats.manufacturerCount} fabricants`, `${blueprintStats.manufacturerCount} Hersteller`),
-          t(`${blueprintStats.missionLinkedCount} mission-linked`, `${blueprintStats.missionLinkedCount} liés aux missions`, `${blueprintStats.missionLinkedCount} mit Missionsbezug`),
-          blueprintStats.materialCount === 1
-            ? t('1 required material', '1 matériau requis', '1 benötigtes Material')
-            : t(`${blueprintStats.materialCount} required materials`, `${blueprintStats.materialCount} matériaux requis`, `${blueprintStats.materialCount} benötigte Materialien`),
-        ].join(' · ')}
-      </Typography>
-
       {requiresMissionRewards && !missionRewardsLoading && !missionRewards && !activeDataset.hasMissionRewards && (
         <DatasetTooOldNotice
           variant="caption"
@@ -551,483 +437,143 @@ export function BlueprintExplorer() {
         />
       )}
 
-      <ResponsiveFilters
-        title={t('Blueprint filters and sorting', 'Filtres et tri des blueprints', 'Blueprint-Filter und Sortierung')}
-        triggerLabel={t('Filters and sort', 'Filtres et tri', 'Filter und Sortierung')}
-        closeLabel={t('Show results', 'Afficher les résultats', 'Ergebnisse anzeigen')}
-        dismissLabel={t('Close filters', 'Fermer les filtres', 'Filter schließen')}
-        summary={
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            {librarySegment === 'all' ? t('All blueprints', 'Tous les blueprints', 'Alle Blueprints') : getOptionText(SEGMENTS.find((segment) => segment.value === librarySegment)!, lang)}
-            {hasActiveFilters ? ` · ${t('Filters active', 'Filtres actifs', 'Filter aktiv')}` : ''}
-          </Typography>
-        }
-        actions={hasActiveFilters ? (
-          <AppButton variant="secondary" size="sm" onClick={clearAllFilters}>
-            {t('Reset', 'Réinitialiser', 'Zurücksetzen')}
-          </AppButton>
-        ) : undefined}
-      >
-      {/* ── Primary toolbar ── */}
-      <Box
-        sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 1,
-          alignItems: 'center',
-          px: 1.5,
-          py: 1,
-          bgcolor: 'ui.surface',
-          border: `1px solid ${theme.palette.ui.border}`,
-          borderRadius: 1,
-        }}
-      >
-        {/* Search */}
+      <div className="bp-toolbar">
         <AppTextField
           type="search"
-          placeholder={t('Search blueprints...', 'Rechercher des blueprints...', 'Blueprints suchen...')}
+          placeholder={t('Name, manufacturer, material…', 'Nom, fabricant, matériau…', 'Name, Hersteller, Material…')}
           value={searchQuery}
           onValueChange={setSearchQuery}
           ariaLabel={t('Search blueprints', 'Rechercher des blueprints', 'Blueprints durchsuchen')}
-          fieldSx={{
-            flex: '1 1 auto',
-            maxWidth: 360,
-            minWidth: 140,
-          }}
-          sx={{ fontSize: '.8rem' }}
+          fieldSx={{ flex: '1 1 280px', minWidth: 0 }}
+          sx={{ minHeight: 38 }}
         />
-
-        {/* Library segment toggle */}
         <AppToggleGroup
           value={librarySegment}
           options={SEGMENTS.map((segment) => ({
             value: segment.value,
             label: (
-              <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 0.5 }}>
-                {segment.icon && <segment.icon sx={{ fontSize: '.75rem', flexShrink: 0 }} />}
-                <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {getOptionText(segment, lang)}
-                </Box>
+              <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+                {getOptionText(segment, lang)}
                 {segment.value === 'inventory' && inventoryIds.length > 0 && (
-                  <Box component="span" sx={{ fontSize: '.75rem', opacity: 0.7, flexShrink: 0 }}>
-                    {inventoryIds.length}
-                  </Box>
+                  <Box component="span" sx={{ opacity: 0.7, fontVariantNumeric: 'tabular-nums' }}>{inventoryIds.length}</Box>
                 )}
               </Box>
             ),
           }))}
           onValueChange={(value) => setLibrarySegment(value)}
-          ariaLabel={t('Library filter', 'Filtre bibliothèque')}
+          ariaLabel={t('Library filter', 'Filtre de bibliothèque', 'Bibliotheksfilter')}
           sx={{ flexShrink: 0 }}
-          partSx={{ button: { fontSize: '.75rem', px: { xs: 0.75, sm: 1.25 }, minHeight: 32, lineHeight: 1.1 } }}
+          partSx={{ button: { fontSize: '0.8125rem', px: { xs: 1, sm: 1.5 }, minHeight: 38 } }}
         />
-
-        {/* Sync button — desktop + logged in */}
-        {showSyncButton && (
-          <SyncBlueprintsButton
-            onSuccess={() => setLibrarySegment('inventory')}
-          />
-        )}
-
-        {/* Spacer */}
-        <Box sx={{ flex: '1 1 auto' }} />
-
-        {/* Sort select */}
-        <AppSelect
-          value={blueprintSort}
-          options={SORT_OPTIONS.map((option) => ({ value: option.value, label: getOptionText(option, lang) }))}
-          onValueChange={(value) => { if (value) setBlueprintSort(value); }}
-          ariaLabel={t('Sort blueprints', 'Trier les blueprints')}
-          fieldSx={{ minWidth: 160, flexShrink: 0 }}
-        />
-
-        {/* Filtres avancés toggle */}
+        {showSyncButton && <SyncBlueprintsButton onSuccess={() => setLibrarySegment('inventory')} />}
         <AppButton
-          size="sm"
           variant="secondary"
-          ariaPressed={advancedOpen}
-          onClick={() => setAdvancedOpen((o) => !o)}
-          sx={{
-            flexShrink: 0,
-            minHeight: 32,
-            fontSize: '.75rem',
-            px: 1.25,
-            gap: 0.6,
-            borderColor: advancedFilterCount > 0 ? 'primary.main' : 'divider',
-            color: advancedFilterCount > 0 ? 'primary.main' : 'text.secondary',
-          }}
+          ariaPressed={sheetOpen}
+          ariaLabel={filterCount
+            ? t(`Filters, ${filterCount} active`, `Filtres, ${filterCount} actif${filterCount > 1 ? 's' : ''}`, `Filter, ${filterCount} aktiv`)
+            : t('Filters', 'Filtres', 'Filter')}
+          startIcon={<TuneIcon sx={{ fontSize: 16 }} />}
+          onClick={() => setSheetOpen(true)}
+          sx={{ minHeight: 38, flexShrink: 0, borderColor: filterCount ? 'primary.main' : undefined }}
         >
-          <TuneIcon sx={{ fontSize: '0.9rem !important' }} />
-          {t('Advanced filters', 'Filtres avancés')}
-          {advancedFilterCount > 0 && (
-            <Box
-              component="span"
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: 18,
-                height: 18,
-                borderRadius: '50%',
-                bgcolor: 'primary.main',
-                color: 'primary.contrastText',
-                fontSize: TEXT_LABEL_SM,
-                fontWeight: 700,
-                lineHeight: 1,
-              }}
-            >
-              {advancedFilterCount}
-            </Box>
-          )}
-          <ExpandMoreIcon
-            sx={{
-              fontSize: '0.9rem !important',
-              transition: motion('transform', 'state'),
-              transform: advancedOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-            }}
-          />
+          {t('Filters', 'Filtres', 'Filter')}
+          {filterCount > 0 && <span className="bp-filter-count" aria-hidden="true">{filterCount}</span>}
         </AppButton>
+      </div>
 
-        {/* Reset all filters */}
-        {hasActiveFilters && (
-          <AppButton
-            variant="secondary"
-            startIcon={<FilterListOffOutlinedIcon />}
-            onClick={clearAllFilters}
-            size="sm"
-            sx={{
-              minHeight: 32,
-              whiteSpace: 'nowrap',
-              px: 1.25,
-              fontSize: '.75rem',
-              flexShrink: 0,
-            }}
-          >
-            {t('Reset', 'Réinitialiser', 'Zurücksetzen')}
-          </AppButton>
-        )}
-
-        {/* Active blueprint pill */}
-        {activeBlueprint && (
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1,
-              px: 1,
-              height: 32,
-              backgroundColor: 'background.paper',
-              border: (theme) => `1px solid ${theme.palette.primary.main}`,
-              borderRadius: 1,
-              minWidth: 0,
-              flexShrink: 1,
-            }}
-          >
-            <CategoryBadge category={activeBlueprint.category} iconOnly />
-            <Typography
-              variant="body2"
-              sx={{
-                maxWidth: 180,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-                fontSize: '.75rem',
-              }}
-            >
-              {activeBlueprint.name}
-            </Typography>
-            <IconButton
-              onClick={() => setActiveBlueprint(null)}
-              aria-label={t('Back to library', 'Retour à la bibliothèque')}
-              size="small"
-              sx={{ p: 0.25 }}
-            >
-              <CloseIcon sx={{ fontSize: '.9rem' }} />
-            </IconButton>
-          </Box>
-        )}
-      </Box>
-
-      {/* ── Category chip strip ── */}
-      <Box
-        component="nav"
-        aria-label={t('Category filter', 'Filtre catégorie')}
-        sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}
-      >
-        {CATEGORY_FILTERS.map(({ value, ...option }) => (
-          <AppChip
-            key={value}
-            label={getOptionText(option, lang)}
-            size="sm"
-            tone="primary"
-            outlined={categoryFilter !== value}
-            selected={categoryFilter === value}
-            ariaLabel={`${t('Filter by', 'Filtrer par', 'Filtern nach')} ${getOptionText(option, lang)}`}
-            onClick={() => setCategoryFilter(value)}
-            sx={{ maxWidth: 180 }}
-          />
+      <nav className="bp-categories" aria-label={t('Category filter', 'Filtre de catégorie', 'Kategoriefilter')}>
+        {CATEGORY_FILTERS.map(({ value, ...entry }) => (
+          <button key={value} type="button" aria-pressed={categoryFilter === value} onClick={() => setCategoryFilter(value)}>
+            {value === 'all' ? t('All categories', 'Toutes les catégories', 'Alle Kategorien') : getOptionText(entry, lang)}
+          </button>
         ))}
-      </Box>
+      </nav>
 
-      {/* ── Advanced filters panel (collapsible) ── */}
-      <Collapse in={advancedOpen} unmountOnExit>
-        <Panel
-          eyebrow={t('Advanced filters', 'Filtres avancés')}
-          title={t(
-            'Refine by manufacturer, material, rarity, legality…',
-            'Affiner par fabricant, matériau, rareté, légalité…',
-          )}
-          noPad={false}
-          dense
-        >
-          {/* Basic filters row: manufacturer + material + legality + location */}
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: {
-                xs: '1fr',
-                sm: 'repeat(2, minmax(0, 1fr))',
-                md: 'repeat(4, minmax(0, 1fr))',
-              },
-              gap: 1,
-              mb: 1.5,
-            }}
-          >
-            <AppSelect
-              label={t('Manufacturer', 'Fabricant')}
-              value={manufacturerFilter}
-              options={manufacturers.map((option) => ({ label: option, value: option }))}
-              onValueChange={setManufacturerFilter}
-              clearable
-              filterable
-              placeholder={t('Manufacturer', 'Fabricant')}
+      {filterCount > 0 && (
+        <div className="bp-active-filters" aria-label={t('Active filters', 'Filtres actifs', 'Aktive Filter')} role="group">
+          {activeChips.map((chip) => (
+            <AppChip
+              key={chip.key}
+              label={chip.label}
+              size="sm"
+              tone="primary"
+              onRemove={chip.clear}
+              removeLabel={t(`Remove filter ${chip.label}`, `Retirer le filtre ${chip.label}`, `Filter ${chip.label} entfernen`)}
             />
-            <AppSelect
-              label={t('Required material', 'Matériau requis')}
-              value={materialFilter}
-              options={materials.map((option) => ({ label: option, value: option }))}
-              onValueChange={setMaterialFilter}
-              clearable
-              filterable
-              placeholder={t('Required material', 'Matériau requis')}
-            />
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: TEXT_LABEL, ml: 0.25 }}>
-                {t('Legality', 'Légalité')}
-              </Typography>
-              <AppToggleGroup
-                value={legalityFilter}
-                options={[
-                  { value: 'all', label: t('All', 'Tous') },
-                  { value: 'lawful', label: t('Lawful', 'Légal') },
-                  { value: 'unlawful', label: t('Unlawful', 'Illégal') },
-                ]}
-                onValueChange={(value) => setLegalityFilter(value)}
-                ariaLabel={t('Legality filter', 'Filtre légalité')}
-                sx={{ width: '100%' }}
-                partSx={{ root: { width: '100%' }, button: { flex: 1, fontSize: '.75rem', px: 0.5, minHeight: 36, lineHeight: 1.1 } }}
-              />
-            </Box>
-            <AppSelect
-              label={t('Mission location', 'Lieu de mission')}
-              value={locationFilter}
-              options={locations.map((option) => ({ label: option, value: option }))}
-              onValueChange={setLocationFilter}
-              clearable
-              filterable
-              placeholder={t('Mission location', 'Lieu de mission')}
-            />
-          </Box>
+          ))}
+          <AppButton variant="ghost" size="sm" startIcon={<FilterListOffOutlinedIcon sx={{ fontSize: 14 }} />} onClick={clearPanelFilters}>
+            {t('Clear all', 'Tout effacer', 'Alle löschen')}
+          </AppButton>
+        </div>
+      )}
 
-          {/* Advanced stat filters grid */}
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: {
-                xs: '1fr',
-                sm: 'repeat(2, minmax(0, 1fr))',
-                md: 'repeat(3, minmax(0, 1fr))',
-                xl: 'repeat(4, minmax(0, 1fr))',
-              },
-              gap: 1,
-            }}
-          >
-            <AppSelect
-              label={t('Weapon type', "Type d'arme")}
-              value={weaponTypeFilter}
-              options={weaponTypes.map((option) => ({ label: option, value: option }))}
-              onValueChange={setWeaponTypeFilter}
-              clearable
-              filterable
-              placeholder={t('Weapon type', "Type d'arme")}
-            />
-            <AppSelect
-              label={t('Ammo type', 'Type de munition')}
-              value={ammoTypeFilter}
-              options={ammoTypes.map((option) => ({ label: option, value: option }))}
-              onValueChange={setAmmoTypeFilter}
-              clearable
-              filterable
-              placeholder={t('Ammo type', 'Type de munition')}
-            />
-            <AppSelect
-              label={t('Ammo flavor', 'Famille de munition')}
-              value={ammoFlavorFilter}
-              options={ammoFlavors.map((option) => ({ label: option, value: option }))}
-              onValueChange={setAmmoFlavorFilter}
-              clearable
-              filterable
-              placeholder={t('Ammo flavor', 'Famille de munition')}
-            />
-            <AppSelect
-              label={t('Armor type', "Type d'armure")}
-              value={armorTypeFilter}
-              options={armorTypes.map((option) => ({ label: option, value: option }))}
-              onValueChange={setArmorTypeFilter}
-              clearable
-              filterable
-              placeholder={t('Armor type', "Type d'armure")}
-            />
-            <AppSelect
-              label={t('Armor slot', "Emplacement d'armure")}
-              value={armorSlotFilter}
-              options={armorSlots.map((option) => ({ label: option, value: option }))}
-              onValueChange={setArmorSlotFilter}
-              clearable
-              filterable
-              placeholder={t('Armor slot', "Emplacement d'armure")}
-            />
-            {shipComponentFiltersEnabled && (
-              <AppSelect
-                label={t('Ship component family', 'Famille de composant')}
-                value={shipComponentFamilyFilter}
-                options={shipComponentFamilies.map((value) => ({ label: getShipComponentFamilyLabel(value, lang), value }))}
-                onValueChange={setShipComponentFamilyFilter}
-                clearable
-                filterable
-                placeholder={t('Ship component family', 'Famille de composant')}
-              />
-            )}
-            {shipComponentFiltersEnabled && (
-              <AppSelect
-                label={t('Ship component profile', 'Profil de composant')}
-                value={shipComponentProfileFilter}
-                options={shipComponentProfiles.map((option) => ({ label: option.label, value: option.value }))}
-                onValueChange={(value) => setShipComponentProfileFilter(value ?? null)}
-                clearable
-                filterable
-                placeholder={t('Ship component profile', 'Profil de composant')}
-              />
-            )}
-            {shipComponentFiltersEnabled && (
-              <AppSelect
-                label={t('Ship component size', 'Taille composant')}
-                value={shipComponentSizeFilter}
-                options={shipComponentSizes.map((value) => ({ label: `S${value}`, value }))}
-                onValueChange={setShipComponentSizeFilter}
-                clearable
-                filterable
-                placeholder={t('Ship component size', 'Taille composant')}
-              />
-            )}
-            {shipComponentFiltersEnabled && (
-              <AppSelect
-                label={t('Ship component grade', 'Grade composant')}
-                value={shipComponentGradeFilter}
-                options={shipComponentGrades.map((value) => ({ label: `Grade ${value}`, value }))}
-                onValueChange={setShipComponentGradeFilter}
-                clearable
-                filterable
-                placeholder={t('Ship component grade', 'Grade composant')}
-              />
-            )}
-            <AppSelect
-              value={rarityFilter}
-              options={RARITY_OPTIONS.map((option) => ({ value: option.value, label: getOptionText(option, lang) }))}
-              onValueChange={(value) => { if (value) setRarityFilter(value); }}
-              ariaLabel={t('Rarity filter', 'Filtre rareté', 'Seltenheitsfilter')}
-            />
-            <AppSelect
-              value={slotCountFilter}
-              options={SLOT_COUNT_OPTIONS.map((option) => ({ value: option.value, label: getOptionText(option, lang) }))}
-              onValueChange={(value) => { if (value) setSlotCountFilter(value); }}
-              ariaLabel={t('Slot count filter', 'Filtre nombre de slots')}
-            />
-            <AppSelect
-              value={craftTimeFilter}
-              options={CRAFT_TIME_OPTIONS.map((option) => ({ value: option.value, label: getOptionText(option, lang) }))}
-              onValueChange={(value) => { if (value) setCraftTimeFilter(value); }}
-              ariaLabel={t('Craft time filter', 'Filtre temps de fabrication', 'Filter Fertigungszeit')}
-            />
-            <AppSelect
-              label={t('Mission employer', 'Employeur de mission')}
-              value={acquisitionEmployerFilter}
-              options={acquisitionEmployers.map((option) => ({ label: option, value: option }))}
-              onValueChange={setAcquisitionEmployerFilter}
-              clearable
-              filterable
-              placeholder={t('Mission employer', 'Employeur de mission')}
-            />
-            <AppSelect
-              label={t('Acquisition scale', "Portée d'acquisition")}
-              value={acquisitionScaleFilter}
-              options={acquisitionScales.map((option) => ({ label: option, value: option }))}
-              onValueChange={setAcquisitionScaleFilter}
-              clearable
-              filterable
-              placeholder={t('Acquisition scale', "Portée d'acquisition")}
-            />
-            <AppSelect
-              value={acquisitionStandingFilter}
-              options={STANDING_OPTIONS.map((option) => ({ value: option.value, label: getOptionText(option, lang) }))}
-              onValueChange={(value) => { if (value) setAcquisitionStandingFilter(value); }}
-              ariaLabel={t('Acquisition standing filter', 'Filtre réputation acquisition')}
-            />
-          </Box>
-
-          {/* Active advanced filter chips */}
-          {(advancedFilterCount > 0 || rarityFilter !== 'all') && (
-            <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ mt: 1.25 }}>
-              {weaponTypeFilter && <AppChip label={`${t('Weapon', 'Arme')}: ${weaponTypeFilter}`} size="small" />}
-              {ammoTypeFilter && <AppChip label={`${t('Ammo', 'Munitions')}: ${ammoTypeFilter}`} size="small" />}
-              {ammoFlavorFilter && <AppChip label={`${t('Flavor', 'Famille')}: ${ammoFlavorFilter}`} size="small" />}
-              {armorTypeFilter && <AppChip label={`${t('Armor', 'Armure')}: ${armorTypeFilter}`} size="small" />}
-              {armorSlotFilter && <AppChip label={`${t('Slot', 'Slot')}: ${armorSlotFilter}`} size="small" />}
-              {shipComponentFiltersEnabled && shipComponentFamilyFilter && (
-                <AppChip
-                  label={`${t('Component family', 'Famille composant')}: ${getShipComponentFamilyLabel(shipComponentFamilyFilter, lang)}`}
-                  size="small"
-                />
-              )}
-              {shipComponentFiltersEnabled && shipComponentProfileFilter && (
-                <AppChip
-                  label={`${t('Component profile', 'Profil composant')}: ${shipComponentProfiles.find((option) => option.value === shipComponentProfileFilter)?.label ?? humanizeToken(shipComponentProfileFilter)}`}
-                  size="small"
-                />
-              )}
-              {shipComponentFiltersEnabled && shipComponentSizeFilter && (
-                <AppChip
-                  label={`${t('Component size', 'Taille composant')}: S${shipComponentSizeFilter}`}
-                  size="small"
-                />
-              )}
-              {shipComponentFiltersEnabled && shipComponentGradeFilter && (
-                <AppChip
-                  label={`${t('Component grade', 'Grade composant')}: ${shipComponentGradeFilter}`}
-                  size="small"
-                />
-              )}
-              {rarityFilter !== 'all' && <AppChip label={`${t('Rarity', 'Rareté')}: ${getOptionText(RARITY_OPTIONS.find((option) => option.value === rarityFilter) ?? RARITY_OPTIONS[0], lang)}`} size="small" />}
-              {slotCountFilter !== 'all' && <AppChip label={`${t('Slots', 'Slots')}: ${slotCountFilter}`} size="small" />}
-              {craftTimeFilter !== 'all' && <AppChip label={`${t('Craft time', 'Temps de fabrication')}: ${craftTimeFilter}`} size="small" />}
-              {acquisitionEmployerFilter && <AppChip label={`${t('Employer', 'Employeur')}: ${acquisitionEmployerFilter}`} size="small" />}
-              {acquisitionScaleFilter && <AppChip label={`${t('Scale', 'Portée')}: ${acquisitionScaleFilter}`} size="small" />}
-              {acquisitionStandingFilter !== 'all' && <AppChip label={`${t('Standing', 'Réputation')}: ${getStandingLabel(acquisitionStandingFilter, lang)}`} size="small" />}
-            </Stack>
-          )}
-        </Panel>
-      </Collapse>
-      </ResponsiveFilters>
+      <FilterSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        title={t('Filters', 'Filtres', 'Filter')}
+        closeLabel={t('Close filters', 'Fermer les filtres', 'Filter schließen')}
+        clearLabel={t('Clear all', 'Tout effacer', 'Alle löschen')}
+        showLabel={t('Show results', 'Afficher les résultats', 'Ergebnisse anzeigen')}
+        canClear={filterCount > 0}
+        onClear={clearPanelFilters}
+        groups={[
+          {
+            key: 'item',
+            title: t('Item', 'Objet', 'Objekt'),
+            children: (
+              <>
+                <AppSelect label={t('Manufacturer', 'Fabricant', 'Hersteller')} value={manufacturerFilter} options={manufacturers.map((value) => ({ label: value, value }))} onValueChange={setManufacturerFilter} clearable filterable placeholder={t('Any manufacturer', 'Tous les fabricants', 'Alle Hersteller')} />
+                <AppSelect label={t('Rarity', 'Rareté', 'Seltenheit')} value={rarityFilter} options={RARITY_OPTIONS.map((entry) => ({ value: entry.value, label: getOptionText(entry, lang) }))} onValueChange={(value) => { if (value) setRarityFilter(value); }} />
+                <AppSelect label={t('Slots', 'Emplacements', 'Slots')} value={slotCountFilter} options={SLOT_COUNT_OPTIONS.map((entry) => ({ value: entry.value, label: getOptionText(entry, lang) }))} onValueChange={(value) => { if (value) setSlotCountFilter(value); }} />
+                <AppSelect label={t('Craft time', 'Temps de fabrication', 'Fertigungszeit')} value={craftTimeFilter} options={CRAFT_TIME_OPTIONS.map((entry) => ({ value: entry.value, label: getOptionText(entry, lang) }))} onValueChange={(value) => { if (value) setCraftTimeFilter(value); }} />
+                {weaponTypes.length > 0 && <AppSelect label={t('Weapon type', 'Type d’arme', 'Waffentyp')} value={weaponTypeFilter} options={weaponTypes.map((value) => ({ label: value, value }))} onValueChange={setWeaponTypeFilter} clearable filterable placeholder={t('Any type', 'Tous les types', 'Alle Typen')} />}
+                {ammoTypes.length > 0 && <AppSelect label={t('Ammo type', 'Type de munition', 'Munitionstyp')} value={ammoTypeFilter} options={ammoTypes.map((value) => ({ label: value, value }))} onValueChange={setAmmoTypeFilter} clearable filterable placeholder={t('Any type', 'Tous les types', 'Alle Typen')} />}
+                {ammoFlavors.length > 0 && <AppSelect label={t('Ammo family', 'Famille de munition', 'Munitionsfamilie')} value={ammoFlavorFilter} options={ammoFlavors.map((value) => ({ label: value, value }))} onValueChange={setAmmoFlavorFilter} clearable filterable placeholder={t('Any family', 'Toutes les familles', 'Alle Familien')} />}
+                {armorTypes.length > 0 && <AppSelect label={t('Armor type', 'Type d’armure', 'Rüstungstyp')} value={armorTypeFilter} options={armorTypes.map((value) => ({ label: value, value }))} onValueChange={setArmorTypeFilter} clearable filterable placeholder={t('Any type', 'Tous les types', 'Alle Typen')} />}
+                {armorSlots.length > 0 && <AppSelect label={t('Armor slot', 'Emplacement d’armure', 'Rüstungsplatz')} value={armorSlotFilter} options={armorSlots.map((value) => ({ label: value, value }))} onValueChange={setArmorSlotFilter} clearable filterable placeholder={t('Any slot', 'Tous les emplacements', 'Alle Plätze')} />}
+                {shipComponentFiltersEnabled && <AppSelect label={t('Component family', 'Famille de composant', 'Komponentenfamilie')} value={shipComponentFamilyFilter} options={shipComponentFamilies.map((value) => ({ label: getShipComponentFamilyLabel(value, lang), value }))} onValueChange={setShipComponentFamilyFilter} clearable filterable />}
+                {shipComponentFiltersEnabled && <AppSelect label={t('Component profile', 'Profil de composant', 'Komponentenprofil')} value={shipComponentProfileFilter} options={shipComponentProfiles.map((entry) => ({ label: entry.label, value: entry.value }))} onValueChange={(value) => setShipComponentProfileFilter(value ?? null)} clearable filterable />}
+                {shipComponentFiltersEnabled && <AppSelect label={t('Component size', 'Taille de composant', 'Komponentengröße')} value={shipComponentSizeFilter} options={shipComponentSizes.map((value) => ({ label: `S${value}`, value }))} onValueChange={setShipComponentSizeFilter} clearable filterable />}
+                {shipComponentFiltersEnabled && <AppSelect label={t('Component grade', 'Grade de composant', 'Komponentengrad')} value={shipComponentGradeFilter} options={shipComponentGrades.map((value) => ({ label: `Grade ${value}`, value }))} onValueChange={setShipComponentGradeFilter} clearable filterable />}
+              </>
+            ),
+          },
+          {
+            key: 'materials',
+            title: t('Materials', 'Matériaux', 'Materialien'),
+            children: (
+              <AppSelect label={t('Required material', 'Matériau requis', 'Benötigtes Material')} value={materialFilter} options={materials.map((value) => ({ label: value, value }))} onValueChange={setMaterialFilter} clearable filterable placeholder={t('Any material', 'Tous les matériaux', 'Alle Materialien')} />
+            ),
+          },
+          {
+            key: 'missions',
+            title: t('Missions', 'Missions', 'Missionen'),
+            children: (
+              <>
+                <Box sx={{ display: 'grid', gap: 0.5 }}>
+                  <Typography component="span" sx={{ color: 'text.secondary', fontSize: TEXT_LABEL }}>{t('Legality', 'Légalité', 'Legalität')}</Typography>
+                  <AppToggleGroup
+                    value={legalityFilter}
+                    options={[
+                      { value: 'all', label: t('All', 'Toutes', 'Alle') },
+                      { value: 'lawful', label: t('Lawful', 'Légal', 'Legal') },
+                      { value: 'unlawful', label: t('Unlawful', 'Illégal', 'Illegal') },
+                    ]}
+                    onValueChange={(value) => setLegalityFilter(value)}
+                    ariaLabel={t('Legality filter', 'Filtre de légalité', 'Legalitätsfilter')}
+                    sx={{ width: '100%' }}
+                    partSx={{ root: { width: '100%' }, button: { flex: 1, minHeight: 36 } }}
+                  />
+                </Box>
+                <AppSelect label={t('Mission location', 'Lieu de mission', 'Missionsort')} value={locationFilter} options={locations.map((value) => ({ label: value, value }))} onValueChange={setLocationFilter} clearable filterable placeholder={t('Any location', 'Tous les lieux', 'Alle Orte')} />
+                <AppSelect label={t('Mission employer', 'Employeur de mission', 'Missionsauftraggeber')} value={acquisitionEmployerFilter} options={acquisitionEmployers.map((value) => ({ label: value, value }))} onValueChange={setAcquisitionEmployerFilter} clearable filterable placeholder={t('Any employer', 'Tous les employeurs', 'Alle Auftraggeber')} />
+                <AppSelect label={t('Acquisition scale', 'Portée d’obtention', 'Erwerbsreichweite')} value={acquisitionScaleFilter} options={acquisitionScales.map((value) => ({ label: value, value }))} onValueChange={setAcquisitionScaleFilter} clearable filterable placeholder={t('Any scale', 'Toutes les portées', 'Alle Reichweiten')} />
+                <AppSelect label={t('Required reputation', 'Réputation requise', 'Benötigter Ruf')} value={acquisitionStandingFilter} options={STANDING_OPTIONS.map((entry) => ({ value: entry.value, label: getOptionText(entry, lang) }))} onValueChange={(value) => { if (value) setAcquisitionStandingFilter(value); }} />
+              </>
+            ),
+          },
+        ]}
+      />
     </Box>
   );
 }

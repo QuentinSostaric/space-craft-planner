@@ -234,3 +234,65 @@ html[data-theme='light'] .op-page { --op-ink: var(--op-accent-light); }
 .op-side .operation-unlock-rank strong { color: var(--op-ink); }
 .op-side .operation-unlock-choice { max-width: none; }
 .op-side .operation-unlock > h2 > .pi { color: var(--op-ink); }
+
+/* ── Board alignment: motif band, two-tone title, stage, row of three ── */
+.op-page { position: relative; padding-top: 14px; }
+.op-page::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; border-radius: 3px; opacity: .85; background: linear-gradient(90deg, var(--op-accent), transparent); }
+.op-page[data-operation='qv-breaker']::before { background: repeating-linear-gradient(-45deg, var(--op-accent) 0 10px, #11151d 10px 20px); }
+.op-page[data-operation='jumptown']::before { background: repeating-linear-gradient(-45deg, var(--op-accent) 0 12px, #0e1622 12px 24px); }
+.op-page[data-operation='siege-of-orison']::before { background: linear-gradient(90deg, #f7a6b4, #f6c89f 45%, #8fb3e8); }
+.op-page[data-operation='tactical-strike-groups']::before { background: repeating-linear-gradient(90deg, var(--op-accent) 0 2px, transparent 2px 18px), linear-gradient(90deg, color-mix(in srgb, var(--op-accent) 30%, transparent), transparent); }
+.op-page[data-operation='asd-onyx']::before { background: repeating-linear-gradient(90deg, var(--op-accent) 0 40px, transparent 40px 46px); height: 4px; }
+.op-page[data-operation='storm-breaker']::before { background: radial-gradient(circle at 20% 50%, var(--op-accent) 0 2px, transparent 3px) 0 0 / 16px 6px, linear-gradient(90deg, var(--op-accent), #7c2d12); }
+.op-page[data-operation='hathor']::before { background: linear-gradient(90deg, #3b3224, var(--op-accent) 50%, #3b3224); }
+.op-title-tail { color: var(--op-ink); }
+.op-page[data-operation='asd-onyx'] .op-title-tail, .op-page[data-operation='siege-of-orison'] .op-title-tail { color: inherit; }
+.op-page[data-operation='qv-breaker'] .op-title-tail, .op-page[data-operation='storm-breaker'] .op-title-tail { display: block; }
+
+.op-stage { display: grid; gap: 20px; align-items: start; min-width: 0; }
+.op-stage > * { min-width: 0; }
+.op-stage:not([data-layout='shaft']):not([data-layout='dossier']):not([data-layout='cards']) .op-focus { order: -1; }
+@media (min-width: 1100px) {
+  .op-stage[data-layout='shaft'], .op-stage[data-layout='dossier'], .op-stage[data-layout='cards'] { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .op-stage[data-layout='shaft'] .op-objective, .op-stage[data-layout='dossier'] .op-objective, .op-stage[data-layout='cards'] .op-objective { grid-template-columns: minmax(0, 1fr); }
+  .op-stage[data-layout='shaft'] .op-objective .op-shot--objective, .op-stage[data-layout='dossier'] .op-objective .op-shot--objective, .op-stage[data-layout='cards'] .op-objective .op-shot--objective { aspect-ratio: 16 / 7; min-height: 0; border-radius: var(--sc-radius-panel) var(--sc-radius-panel) 0 0; }
+  .op-stage .op-focus { position: sticky; top: 12px; }
+}
+.op-objective-actions .op-reset { margin-left: auto; min-height: 44px; }
+.op-objective-status { margin: 0; color: var(--sc-text-secondary); font-size: 12.5px; }
+
+.op-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.op-row > * { min-width: 0; }
+.op-row > .operation-unlock { padding: 18px; border: 1px solid var(--sc-border); border-radius: var(--sc-radius-panel); background: var(--sc-surface-1); }
+.op-row .operation-unlock-target { flex-direction: column; gap: 12px; }
+.op-row .operation-unlock-target strong { font-size: 17px; }
+.op-row .operation-unlock-rank { text-align: left; }
+.op-row .operation-unlock-rank strong { color: var(--op-ink); }
+.op-row .operation-unlock-start { grid-template-columns: minmax(0, 1fr); }
+.op-row .operation-unlock-choice { max-width: none; }
+.op-row .operation-unlock > h2 > .pi { color: var(--op-ink); }
+.operation-unlock-calculator { margin-top: 4px; }
+.operation-unlock-calculator > summary { font-weight: 600; }
+.operation-unlock-calculator-body { display: grid; gap: 12px; padding-top: 10px; }
+@media (max-width: 1199.95px) { .op-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op-row > .operation-unlock { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .op-row { grid-template-columns: minmax(0, 1fr); } }
+
+.op-advice .op-side-heading h2 { color: var(--op-ink); }
+.op-roles { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.op-roles li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13.5px; line-height: 1.45; }
+.op-roles li > span { display: grid; place-items: center; width: 30px; height: 26px; border-radius: var(--sc-radius-control); background: color-mix(in srgb, var(--op-accent) 16%, transparent); color: var(--op-ink); font: 600 11px 'JetBrains Mono', monospace; }
+
+.op-contract { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; min-height: 52px; }
+.op-contract-title { display: grid; gap: 2px; min-width: 0; }
+.op-contract-title strong { overflow-wrap: anywhere; }
+.op-contract-title small { color: var(--sc-text-secondary); font-size: 12px; }
+.op-contract-fee, .op-contract-count { font: 500 12px 'JetBrains Mono', monospace; color: var(--sc-text-secondary) !important; white-space: nowrap; }
+@media (max-width: 600px) { .op-contract { grid-template-columns: minmax(0, 1fr) auto; } .op-contract-count { display: none; } }
+
+.op-pager a { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.op-pager a span { color: var(--sc-text-secondary); font-size: 13px; }
+.op-pager a strong { display: inline; color: var(--sc-text); font-family: inherit; }
+.op-pager-next { justify-content: flex-end; }
+.op-shot-fallback { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--op-accent) 8%, transparent) 0 12px, transparent 12px 24px), radial-gradient(ellipse, color-mix(in srgb, var(--op-accent) 16%, transparent), transparent); }
+.op-shot-fallback span { font: 600 11px 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--op-ink); }
+.op-step:focus-visible, .op-objective-actions .op-complete:focus-visible { outline-color: var(--op-accent); }

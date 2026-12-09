@@ -96,6 +96,9 @@ function AccessRoute({ operation, goal, track, data }: { operation: MissionOpera
       {goal.completionTag && <span><i className="pi pi-flag" aria-hidden="true" />{text(goal.note)}</span>}
     </div>}
 
+    <details className="workspace-disclosure operation-unlock-calculator" open={currentValue !== '' && currentValue !== String(standings[0]?.minReputation ?? '') ? true : undefined}>
+    <summary>{t('Calculate my reputation route', 'Calculer mon parcours de réputation', 'Meine Rufroute berechnen')}</summary>
+    <div className="workspace-disclosure-body operation-unlock-calculator-body">
     <div className="operation-unlock-start">
       <AppSelect label={t('Your current rank (estimate)', 'Votre rang actuel (estimation)', 'Dein aktueller Rang (Schätzung)')} value={currentRank?.id ?? null}
         options={standings.map((standing) => ({ value: standing.id, label: `${standing.name ?? t('Rank', 'Rang', 'Rang')} · ${number(standing.minReputation!)} pts` }))}
@@ -132,6 +135,8 @@ function AccessRoute({ operation, goal, track, data }: { operation: MissionOpera
 
     {leads.length > 0 && <details className="operation-unlock-leads"><summary>{t('Starting contracts to look for', 'Premiers contrats à rechercher', 'Einstiegsaufträge, nach denen du suchen kannst')}</summary><p>{t('These contracts can award reputation, but their prerequisites and repeat availability are not fully confirmed. They are not a calculated sequence.', 'Ces contrats peuvent rapporter de la réputation, mais leurs prérequis et leur répétition ne sont pas entièrement confirmés. Ils ne constituent pas une séquence calculée.', 'Diese Aufträge können Ruf bringen, aber ihre Voraussetzungen und Wiederholbarkeit sind nicht vollständig bestätigt. Sie sind keine berechnete Abfolge.')}</p><ul>{leads.map((mission) => <li key={mission.id}><strong>{mission.title}</strong><span>+{number(mission.reputationRewards.filter((reward) => reward.trackId === track.id).reduce((sum, reward) => sum + (reward.success ?? 0), 0))} {t('points on success', 'points en cas de réussite', 'Punkte bei Erfolg')}</span>{mission.description && <details><summary>{t('Mission details', 'Détails de la mission', 'Missionsdetails')}</summary><p>{mission.description}</p></details>}</li>)}</ul></details>}
     {hasRankGate && <p className="operation-unlock-help">{t('A rank on this path also requires an additional promotion condition.', 'Un rang de ce parcours exige aussi une condition de promotion supplémentaire.', 'Ein Rang auf diesem Weg erfordert zusätzlich eine Beförderungsbedingung.')}</p>}
+    </div>
+    </details>
     <div className="operation-unlock-footer"><p>{gap === 0 ? t('Reputation alone does not confirm that the contract is currently available. Check the other access requirements above.', 'La réputation seule ne confirme pas que le contrat est actuellement disponible. Vérifiez aussi les autres conditions d’accès ci-dessus.', 'Der Ruf allein bestätigt nicht, dass der Auftrag gerade verfügbar ist. Prüfe auch die anderen Zugangsbedingungen oben.') : t('The operation must also be available on your server.', 'L’opération doit aussi être disponible sur votre serveur.', 'Die Operation muss außerdem auf deinem Server verfügbar sein.')}</p><AppButton href={plannerHref} variant="ghost" size="sm" onClick={(event) => { if (!shouldHandleInternalLinkClick(event)) return; event.preventDefault(); navigateToPath(plannerHref, { mainView: 'missions' }); }}>{t('Advanced planner', 'Planificateur avancé', 'Erweiterter Planer')}</AppButton></div>
   </>;
 }
