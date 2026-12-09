@@ -51,11 +51,10 @@ describe('resource guide', () => {
     fireEvent.click(within(preview).getByText('Plan collection'));
     expect(mock.addPlanner).toHaveBeenCalledWith('Ferron', 1, 'scu');
     expect(screen.getByRole('link', { name: 'View planner' })).toHaveAttribute('href', '/planner#planner-production');
-    const properties = within(preview).getByText('Uses & properties').closest('details');
-    expect(properties).not.toHaveAttribute('open');
-    fireEvent.click(within(preview).getByText('Uses & properties'));
-    expect(properties).toHaveAttribute('open');
-    expect(within(preview).getByText('ferron resource properties')).toBeInTheDocument();
+    expect(within(preview).getByRole('tab', { name: 'Sources 1', hidden: true })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(within(preview).getByRole('tab', { name: 'Uses 0', hidden: true }));
+    expect(within(preview).getByText('No blueprint uses it.')).toBeInTheDocument();
+    expect(within(preview).getByRole('link', { name: 'Open resource guide', hidden: true })).toHaveAttribute('href', '/resources/ferron');
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search resources' }), { target: { value: 'Bexalite' } });
     expect(screen.queryByRole('button', { name: 'Explore Ferron' })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Bexalite preview')).toBeInTheDocument();
