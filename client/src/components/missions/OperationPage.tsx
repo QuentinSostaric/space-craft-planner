@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import { loc, useI18n } from '../../i18n/I18nContext';
 import type { MissionOperation, OperationContract, OperationEvidence } from '../../types/missionOperations';
+import { useBreadcrumb } from '../../services/breadcrumb';
 import { navigateToPath } from '../../utils/slug';
 import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
 import { AppButton } from '../ui/controls';
@@ -149,6 +150,7 @@ export function OperationPage({ operation, operations, buildNumber }: { operatio
   const [notice, setNotice] = useState('');
   const [path, setPath] = useState<'law' | 'ruto' | null>(null);
   useEffect(() => { loadOperationFont(editorial); }, [editorial]);
+  useBreadcrumb([{ label: t('Reputation', 'Réputation', 'Ruf'), href: '/missions' }, { label: operation.title }]);
 
   const current = progress.states[progress.activeStep];
   const nextOpen = progress.states.find((state) => state.index !== progress.activeStep && !state.done && !state.step.optional);

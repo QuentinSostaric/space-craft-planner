@@ -55,43 +55,23 @@ export function qualityTone(theme: Theme, quality: number | undefined): string {
 }
 
 /**
- * Grid template shared by the slot table header and its rows.
- *
- * Narrow viewports drop the quality column out of the header row and give the
- * controls a full-width second row of their own — the table stays dense on
- * desktop without the sliders becoming unreachable on a phone.
+ * Simulator row: material, then its quality track with the optimal range drawn
+ * on it, then a compact field. Value and minimum no longer get columns of their
+ * own: the field shows the value and the caption carries the minimum.
  */
-const SLOT_GRID = {
-  xs: '22px minmax(0, 1fr) 58px 48px',
-  md: '22px minmax(96px, 1.25fr) minmax(140px, 1.7fr) 58px 48px',
-};
+const SLOT_GRID = '26px minmax(0, 1fr) auto';
 
-export function SlotTableHeader() {
+/** Hint under the simulator rows: how to set a value and what the green range means. */
+export function SlotTableHint() {
   const { t } = useI18n();
-  const cell = {
-    fontFamily: FONT_MONO,
-    fontSize: '0.6875rem',
-    letterSpacing: '0.08em',
-    textTransform: 'uppercase',
-    color: 'text.disabled',
-  } as const;
   return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: SLOT_GRID,
-        gap: 1.125,
-        px: 1.5,
-        py: 0.625,
-        borderBottom: (t: Theme) => `1px solid ${t.palette.ui.border}`,
-      }}
-    >
-      <span />
-      <Typography sx={cell}>{t('Material', 'Matériau', 'Material')}</Typography>
-      <Typography sx={{ ...cell, display: { xs: 'none', md: 'block' } }}>{t('Quality', 'Qualité')}</Typography>
-      <Typography sx={{ ...cell, textAlign: 'right' }}>{t('Value', 'Valeur', 'Wert')}</Typography>
-      <Typography sx={{ ...cell, textAlign: 'center' }}>{t('Min', 'Min')}</Typography>
-    </Box>
+    <Typography sx={{ px: 1.5, py: 1.25, fontSize: '0.75rem', color: 'text.secondary', lineHeight: 1.5 }}>
+      {t(
+        'Drag or type a value. The green range marks the material’s optimal quality.',
+        'Glissez ou saisissez une valeur. La plage verte indique la qualité optimale du matériau.',
+        'Ziehe oder tippe einen Wert ein. Der grüne Bereich zeigt die optimale Qualität des Materials.',
+      )}
+    </Typography>
   );
 }
 
@@ -124,6 +104,9 @@ export function SlotRow({
   // stepping from an implicit value the row doesn't display would be arbitrary.
   const nudge = (delta: number) => onQualityChange(assigned ? clampQualityValue(current + delta) : 500);
 
+  const optimalFrom = slot.modifiers.length > 0 ? optimalStart : null;
+  const success = theme.palette.success.main;
+
   return (
     <Box
       role="listitem"
@@ -134,170 +117,152 @@ export function SlotRow({
         position: 'relative',
         display: 'grid',
         gridTemplateColumns: SLOT_GRID,
-        gap: 1.125,
+        columnGap: 1.5,
+        rowGap: 0.5,
         alignItems: 'center',
         px: 1.5,
-        py: 0.75,
+        py: 1.25,
         borderBottom: (t: Theme) => `1px solid ${t.palette.ui.border}`,
         transition: motion('background-color'),
-        '&:hover': { backgroundColor: (t: Theme) => alpha(t.palette.primary.main, 0.06) },
-        // Keep the dense table clean: the clear affordance surfaces on hover.
+        '&:hover': { backgroundColor: (t: Theme) => alpha(t.palette.primary.main, 0.04) },
         '&:hover .slot-clear, &:focus-within .slot-clear': { opacity: 1 },
-        // Left accent stripe once the slot carries a material quality
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          left: 0,
-          top: 8,
-          bottom: 8,
-          width: 2,
-          backgroundColor: assigned ? tone : 'transparent',
-          opacity: 0.7,
-        },
       }}
     >
       <Box
         aria-hidden
         sx={{
-          gridColumn: { xs: 1, md: 'auto' },
-          gridRow: { xs: 1, md: 'auto' },
-          width: 22,
-          height: 22,
-          borderRadius: 'var(--sc-radius-panel)',
+          gridColumn: 1,
+          gridRow: { xs: 1, md: '1 / 3' },
+          width: 26,
+          height: 26,
+          borderRadius: 'var(--sc-radius-control)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          flexShrink: 0,
           border: `1px solid ${assigned ? theme.palette.ui.borderAccent : theme.palette.ui.border}`,
-          backgroundColor: assigned ? alpha(theme.palette.primary.main, 0.13) : 'transparent',
+          backgroundColor: assigned ? alpha(theme.palette.primary.main, 0.1) : 'transparent',
           color: assigned ? 'primary.main' : 'text.disabled',
+          transition: motion(['border-color', 'background-color', 'color']),
         }}
       >
         {isResourceSlot(slot) ? (
-          <ResourceIcon name={slot.requiredResource} size={15} />
+          <ResourceIcon name={slot.requiredResource} size={16} />
         ) : (
           <GameIcon name={category ? CAT_ICON[category] : 'utilities'} size={14} />
         )}
       </Box>
 
-      <Box sx={{ minWidth: 0, gridColumn: { xs: 2, md: 'auto' }, gridRow: { xs: 1, md: 'auto' } }}>
-        <Typography
-          sx={{
-            fontFamily: FONT_DISPLAY,
-            fontWeight: 700,
-            fontSize: '0.76rem',
-            lineHeight: 1.15,
-            color: 'text.primary',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}
-        >
-          {isPlaceholderResourceSlot(slot) ? t('System slot', 'Slot système', 'System-Slot') : requirementName}
-        </Typography>
-        <Typography
-          sx={{
-            fontSize: '0.6875rem',
-            lineHeight: 1.3,
-            color: 'text.disabled',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}
-        >
-          {loc(slot.label, lang)} · {formatSlotQuantity(slot)} · {slot.modifiers.length === 0
-            // Slots without modifiers still count in the quality index but move no stat:
-            // say so instead of an "opt 0–100%" range that reads as meaningful.
-            ? t('no effect on stats', 'sans effet sur les statistiques', 'ohne Einfluss auf Werte')
-            : t(`optimal ${optimalStart}–100%`, `optimal ${optimalStart}–100 %`, `optimal ${optimalStart}–100 %`)}
-        </Typography>
-      </Box>
+        <Box sx={{ gridColumn: 2, gridRow: 1, display: 'flex', alignItems: 'baseline', gap: 1, minWidth: 0 }}>
+          <Typography
+            sx={{ minWidth: 0, fontSize: '0.8125rem', lineHeight: 1.3, color: 'text.secondary', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+          >
+            <Box component="strong" sx={{ fontFamily: FONT_DISPLAY, fontWeight: 700, color: 'text.primary' }}>
+              {isPlaceholderResourceSlot(slot) ? t('System slot', 'Slot système', 'System-Slot') : requirementName}
+            </Box>
+            {' · '}{loc(slot.label, lang)} · {formatSlotQuantity(slot)}
+          </Typography>
+          <Box sx={{ ml: 'auto', display: 'inline-flex', alignItems: 'baseline', gap: 0.75, flexShrink: 0, fontFamily: FONT_MONO, fontSize: '0.6875rem' }}>
+            {minQuality > 0 && (
+              <Box component="span" title={`${t('Minimum quality', 'Qualité minimum', 'Mindestqualität')} ${minQuality}`} sx={{ color: meetsMin ? 'success.main' : 'warning.main', fontWeight: 700 }}>
+                min {minQuality}
+              </Box>
+            )}
+            {hasMultiplier && (
+              <Box component="span" title={t('Quantity multiplier', 'Multiplicateur de quantité', 'Mengenmultiplikator')} sx={{ color: 'text.disabled', fontWeight: 700 }}>×{multiplier}</Box>
+            )}
+            <Box component="span" sx={{ color: optimalFrom === null ? 'text.disabled' : 'success.main' }}>
+              {optimalFrom === null
+                // Slots without modifiers still count in the quality index but move no stat.
+                ? t('no effect on stats', 'sans effet sur les statistiques', 'ohne Einfluss auf Werte')
+                : t(`opt. ${optimalFrom}–100%`, `opt. ${optimalFrom}–100 %`, `opt. ${optimalFrom}–100 %`)}
+            </Box>
+          </Box>
+        </Box>
 
-      <Box
-        sx={{
-          // Full-width second row on phones, inline table cell from md up.
-          gridColumn: { xs: '1 / -1', md: 'auto' },
-          gridRow: { xs: 2, md: 'auto' },
-          display: 'flex',
-          alignItems: 'center',
-          gap: { xs: 0.5, md: 1 },
-          minWidth: 0,
-          pt: { xs: 0.5, md: 0 },
-        }}
-      >
-        <IconButton
-          size="small"
-          onClick={() => nudge(-QUALITY_STEP)}
-          disabled={assigned && current <= 0}
-          aria-label={t('Decrease quality', 'Réduire la qualité', 'Qualität verringern')}
-          sx={{ display: { xs: 'inline-flex', md: 'none' }, minWidth: 44, minHeight: 44, flexShrink: 0 }}
-        >
-          <RemoveIcon sx={{ fontSize: 15 }} />
-        </IconButton>
-        {/* The slider needs a sized flex parent: PrimeReact's track is width-driven. */}
-        <Box sx={{ flex: 1, minWidth: 0, position: 'relative' }}>
-          {slot.modifiers.length > 0 && optimalStart > 0 && (
-            // Optimal range drawn under the track, so the target is visible
-            // without reading the "optimal 40–100%" caption.
-            <Box
-              aria-hidden="true"
-              title={t(`Optimal from ${optimalStart}%`, `Optimal dès ${optimalStart} %`, `Optimal ab ${optimalStart} %`)}
+        <Box sx={{ gridColumn: { xs: '1 / -1', md: 2 }, gridRow: 2, display: 'flex', alignItems: 'center', gap: { xs: 0.5, md: 0 }, minWidth: 0, pt: { md: 0.25 } }}>
+          <IconButton
+            size="small"
+            onClick={() => nudge(-QUALITY_STEP)}
+            disabled={assigned && current <= 0}
+            aria-label={t('Decrease quality', 'Réduire la qualité', 'Qualität verringern')}
+            sx={{ display: { xs: 'inline-flex', md: 'none' }, minWidth: 44, minHeight: 44, flexShrink: 0 }}
+          >
+            <RemoveIcon sx={{ fontSize: 15 }} />
+          </IconButton>
+          {/* The slider needs a sized flex parent: PrimeReact's track is width-driven. */}
+          <Box
+            className="slot-track"
+            sx={{
+              flex: 1, minWidth: 0, position: 'relative',
+              '&:focus-within .slot-bubble, &:active .slot-bubble': { opacity: 1, transform: 'translate(-50%, 0)' },
+            }}
+          >
+            {assigned && (
+              <Box
+                aria-hidden="true"
+                className="slot-bubble"
+                sx={{
+                  position: 'absolute', left: `${current / 10}%`, bottom: 'calc(100% + 8px)', transform: 'translate(-50%, 3px)',
+                  px: 0.625, py: 0.125, borderRadius: 'var(--sc-radius-control)', backgroundColor: tone, color: theme.palette.background.default,
+                  fontFamily: FONT_MONO, fontSize: '0.6875rem', fontWeight: 700, lineHeight: 1.4, pointerEvents: 'none', opacity: 0, whiteSpace: 'nowrap', zIndex: 1,
+                  transition: motion(['opacity', 'transform']),
+                }}
+              >
+                {current}
+              </Box>
+            )}
+            <AppSlider
+              min={0}
+              max={1000}
+              step={QUALITY_STEP}
+              value={assigned ? current : 0}
+              onValueChange={(value) => onQualityChange(clampQualityValue(value))}
+              label={t(`Quality for ${requirementName}`, `Qualité pour ${requirementName}`, `Qualität für ${requirementName}`)}
+              formatValue={(value) => t(
+                assigned ? `${Math.round(value / 10)}% quality, ${value} of 1000` : 'Quality not assigned',
+                assigned ? `${Math.round(value / 10)} % de qualité, ${value} sur 1000` : 'Qualité non définie',
+                assigned ? `${Math.round(value / 10)} % Qualität, ${value} von 1000` : 'Qualität nicht festgelegt',
+              )}
               sx={{
-                position: 'absolute',
-                left: `${optimalStart}%`,
-                right: 0,
-                top: 'calc(50% + 5px)',
-                height: 2,
-                borderRadius: 999,
-                backgroundColor: alpha(tone, 0.45),
-                pointerEvents: 'none',
+                width: '100%',
+                minWidth: 0,
+                '& > div:first-of-type': { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' },
+              }}
+              partSx={{
+                // The optimal range is drawn on the track itself, so the target
+                // reads without the caption.
+                root: {
+                  height: 6,
+                  borderRadius: '999px',
+                  border: 'none',
+                  background: optimalFrom === null
+                    ? theme.palette.ui.surface3
+                    : `linear-gradient(to right, ${theme.palette.ui.surface3} 0 ${optimalFrom}%, ${alpha(success, 0.32)} ${optimalFrom}% 100%)`,
+                },
+                range: { borderRadius: '999px', backgroundColor: assigned ? alpha(tone, 0.85) : 'transparent' },
+                handle: {
+                  width: 16,
+                  height: 16,
+                  borderRadius: '50%',
+                  border: `3px solid ${assigned ? tone : theme.palette.text.secondary}`,
+                  backgroundColor: theme.palette.ui.bgElev,
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.35)',
+                },
               }}
             />
-          )}
-          <AppSlider
-            min={0}
-            max={1000}
-            step={QUALITY_STEP}
-            value={assigned ? current : 0}
-            onValueChange={(value) => onQualityChange(clampQualityValue(value))}
-            label={t(`Quality for ${requirementName}`, `Qualité pour ${requirementName}`, `Qualität für ${requirementName}`)}
-            formatValue={(value) => t(
-              assigned ? `${Math.round(value / 10)}% quality, ${value} of 1000` : 'Quality not assigned',
-              assigned ? `${Math.round(value / 10)} % de qualité, ${value} sur 1000` : 'Qualité non définie',
-              assigned ? `${Math.round(value / 10)} % Qualität, ${value} von 1000` : 'Qualität nicht festgelegt',
-            )}
-            sx={{
-              width: '100%',
-              minWidth: 0,
-              '& > div:first-of-type': { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' },
-            }}
-            partSx={{
-              // PrimeReact ships no intrinsic track height — give it one so the
-              // rail reads as a rail and not just a floating handle.
-              root: { height: 4, borderRadius: '999px', border: 'none' },
-              range: { borderRadius: '999px', backgroundColor: assigned ? tone : theme.palette.text.disabled },
-              handle: {
-                width: 14,
-                height: 14,
-                // PrimeReact's structural CSS ships no radius — the design's
-                // thumb is a circle, not a rounded square.
-                borderRadius: '50%',
-                border: `3px solid ${assigned ? tone : theme.palette.text.secondary}`,
-                backgroundColor: theme.palette.ui.bgElev,
-                boxShadow: `0 1px 4px rgba(0,0,0,0.35)`,
-              },
-            }}
-          />
+          </Box>
+          <IconButton
+            size="small"
+            onClick={() => nudge(QUALITY_STEP)}
+            disabled={assigned && current >= 1000}
+            aria-label={t('Increase quality', 'Augmenter la qualité', 'Qualität erhöhen')}
+            sx={{ display: { xs: 'inline-flex', md: 'none' }, minWidth: 44, minHeight: 44, flexShrink: 0 }}
+          >
+            <AddIcon sx={{ fontSize: 15 }} />
+          </IconButton>
         </Box>
-        <IconButton
-          size="small"
-          onClick={() => nudge(QUALITY_STEP)}
-          disabled={assigned && current >= 1000}
-          aria-label={t('Increase quality', 'Augmenter la qualité', 'Qualität erhöhen')}
-          sx={{ display: { xs: 'inline-flex', md: 'none' }, minWidth: 44, minHeight: 44, flexShrink: 0 }}
-        >
-          <AddIcon sx={{ fontSize: 15 }} />
-        </IconButton>
+
+      <Box sx={{ gridColumn: 3, gridRow: { xs: 1, md: '1 / 3' }, display: 'flex', alignItems: 'center', gap: 0.25 }}>
         <Box
           component="input"
           type="number"
@@ -319,17 +284,20 @@ export function SlotRow({
             onQualityChange(clampQualityValue(Number(event.currentTarget.value)));
           }}
           sx={{
-            width: { xs: 56, md: 46 },
-            height: { xs: 44, md: 26 },
-            flexShrink: 0,
-            border: `1px solid ${theme.palette.ui.border}`,
-            borderRadius: 'var(--sc-radius-panel)',
+            width: { xs: 64, md: 72 },
+            height: { xs: 44, md: 32 },
+            border: `1px solid ${theme.palette.ui.borderStrong}`,
+            borderRadius: 'var(--sc-radius-control)',
             backgroundColor: alpha(theme.palette.background.default, 0.4),
-            color: 'text.primary',
+            color: assigned ? 'text.primary' : 'text.disabled',
             fontFamily: FONT_MONO,
-            fontSize: '0.6875rem',
-            textAlign: 'center',
-            p: 0,
+            fontSize: '0.8125rem',
+            fontWeight: 600,
+            fontVariantNumeric: 'tabular-nums',
+            textAlign: 'right',
+            px: 1,
+            transition: motion('border-color'),
+            '&:focus-visible': { outline: 'none', borderColor: 'primary.main' },
           }}
         />
         <IconButton
@@ -340,12 +308,10 @@ export function SlotRow({
           aria-label={t('Clear this slot', 'Vider ce slot', 'Slot leeren')}
           title={t('Clear this slot', 'Vider ce slot', 'Slot leeren')}
           sx={{
-            flexShrink: 0,
-            minWidth: { xs: 44, md: 22 },
-            minHeight: { xs: 44, md: 22 },
+            minWidth: { xs: 44, md: 24 },
+            minHeight: { xs: 44, md: 24 },
             p: 0,
             color: 'text.disabled',
-            // Always reachable on touch; hover-revealed on pointer devices.
             opacity: { xs: 1, md: 0 },
             transition: motion('opacity'),
             '&:hover, &:focus-visible': { color: 'primary.main', opacity: 1 },
@@ -353,68 +319,6 @@ export function SlotRow({
         >
           <CloseIcon sx={{ fontSize: 13 }} />
         </IconButton>
-      </Box>
-
-      <Box sx={{ textAlign: 'right', gridColumn: { xs: 3, md: 'auto' }, gridRow: { xs: 1, md: 'auto' } }}>
-        <Typography
-          sx={{
-            fontFamily: FONT_MONO,
-            fontWeight: 700,
-            fontSize: '0.86rem',
-            lineHeight: 1,
-            color: assigned ? tone : 'text.disabled',
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          {assigned ? current : '–'}
-        </Typography>
-        <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.disabled' }}>
-          {assigned ? `${Math.round(current / 10)}%` : ''}
-        </Typography>
-      </Box>
-
-      {/* A slot can carry both a minimum quality and a multiplier — show each. */}
-      <Box
-        sx={{
-          gridColumn: { xs: 4, md: 'auto' },
-          gridRow: { xs: 1, md: 'auto' },
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 0.25,
-        }}
-      >
-        {minQuality > 0 && (
-          <Box
-            title={`${t('Minimum quality', 'Qualité minimum')} ${minQuality}`}
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              height: 18,
-              px: 0.625,
-              borderRadius: 'var(--sc-radius-panel)',
-              border: `1px solid ${alpha(meetsMin ? theme.palette.success.main : theme.palette.warning.main, 0.45)}`,
-              color: meetsMin ? 'success.main' : 'warning.main',
-              fontFamily: FONT_MONO,
-              fontSize: '0.6875rem',
-              fontWeight: 800,
-            }}
-          >
-            {minQuality}
-          </Box>
-        )}
-        {hasMultiplier && (
-          <Typography
-            title={t('Quantity multiplier', 'Multiplicateur de quantité', 'Mengenmultiplikator')}
-            sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', fontWeight: 700, color: 'text.disabled' }}
-          >
-            ×{multiplier}
-          </Typography>
-        )}
-        {minQuality === 0 && !hasMultiplier && (
-          <Typography sx={{ color: 'text.disabled', opacity: 0.5 }}>·</Typography>
-        )}
       </Box>
     </Box>
   );

@@ -87,11 +87,6 @@ export function MarketplacePage() {
     <PageLayout>
       <Stack spacing={2.5}>
         <PageHeader
-          eyebrow={t(
-            "Item Fabricator / Community",
-            "Item Fabricator / Communauté",
-            "Item Fabricator / Community",
-          )}
           title={t(
             "Community marketplace",
             "Marketplace communautaire",

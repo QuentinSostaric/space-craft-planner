@@ -7,13 +7,12 @@ import { FONT_DISPLAY, FONT_MONO } from '../../theme';
 /**
  * Bento card: the single panel shape of the Fabricator work grid.
  *
- * Header = accent tick + title (+ muted mono note), with a free-form `right`
- * slot for the hero number or inline controls. Colour stays in the header tick:
- * a coloured left edge on every panel read as decoration without a legend.
+ * Header = title (+ muted mono note), with a free-form `right` slot for the
+ * hero number or inline controls. Panels are neutral: colour is kept for data
+ * (chance, status), where it carries a meaning.
  */
 export function BentoPanel({
   id,
-  accent,
   title,
   note,
   right,
@@ -24,7 +23,6 @@ export function BentoPanel({
   collapsible = false,
 }: {
   id?: string;
-  accent?: string;
   title: string;
   note?: string;
   right?: ReactNode;
@@ -52,22 +50,20 @@ export function BentoPanel({
         sx,
       ]}
     >
-      <BentoHeader accent={accent} title={title} note={note} right={right} summary={collapsible} />
+      <BentoHeader title={title} note={note} right={right} summary={collapsible} />
       <Box className="fabricator-panel-body" sx={bodySx}>{children}</Box>
     </Paper>
   );
 }
 
-/** The bento header — accent tick, title, muted note, `right` slot. */
+/** The bento header: title, muted note, `right` slot. Panels stay neutral; colour belongs to data. */
 function BentoHeader({
-  accent,
   title,
   note,
   right,
   sx,
   summary = false,
 }: {
-  accent?: string;
   title: string;
   note?: string;
   right?: ReactNode;
@@ -92,15 +88,6 @@ function BentoHeader({
       ]}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.125, minWidth: 0 }}>
-          <Box
-            aria-hidden
-            sx={{
-              width: 13,
-              height: 2,
-              flexShrink: 0,
-              backgroundColor: accent ?? 'text.disabled',
-            }}
-          />
           <Typography
             component="h2"
             sx={{

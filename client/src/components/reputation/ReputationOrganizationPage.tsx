@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useBreadcrumb } from '../../services/breadcrumb';
 import { useCraft } from '../../store/CraftContext';
 import { MISSION_REFERENCE_BUILD } from '../../hooks/useMissionSnapshot';
 import { useReputation } from '../../hooks/useReputation';
@@ -200,7 +201,6 @@ function OrganizationView({ organization }: { organization: ReputationOrganizati
         : t(`${rank.name}: ${points(rank.min - (value ?? 0))} to go. These missions and blueprints are not offered to you yet.`, `${rank.name} : il vous manque ${points(rank.min - (value ?? 0))}. Ces missions et blueprints ne vous sont pas encore proposés.`, `${rank.name}: noch ${points(rank.min - (value ?? 0))}. Diese Missionen und Blueprints werden dir noch nicht angeboten.`);
 
   return <div className="rep-page rep-org">
-    <InternalLink href="/missions" className="rep-back"><i className="pi pi-arrow-left" aria-hidden="true" />{t('Reputation', 'Réputation', 'Ruf')}</InternalLink>
     <header className="rep-org-header">
       <OrganizationMark organization={organization} size={64} />
       <div>
@@ -273,10 +273,11 @@ export function ReputationOrganizationPage({ organizationId }: { organizationId:
   const { t } = useReputationText();
   const data = useReputation();
   const organization = data.organizations.find((candidate) => candidate.id === organizationId);
+  useBreadcrumb([{ label: t('Reputation', 'Réputation', 'Ruf'), href: '/missions' }, { label: organization?.name ?? t('Organisation', 'Organisation', 'Organisation') }]);
   return <PageLayout width="wide">
     {organization ? <OrganizationView key={organization.id} organization={organization} />
       : data.loading ? <SurfaceState tone="loading" title={t('Loading reputation…', 'Chargement de la réputation…', 'Ruf wird geladen…')} />
         : data.error ? <SurfaceState tone="error" title={t('Reputation data unavailable', 'Données de réputation indisponibles', 'Rufdaten nicht verfügbar')} actionLabel={t('Retry', 'Réessayer', 'Erneut versuchen')} onAction={data.retry} />
-          : <div className="rep-page"><InternalLink href="/missions" className="rep-back"><i className="pi pi-arrow-left" aria-hidden="true" />{t('Reputation', 'Réputation', 'Ruf')}</InternalLink><SurfaceState title={t('Organisation not found', 'Organisation introuvable', 'Organisation nicht gefunden')} /></div>}
+          : <div className="rep-page"><SurfaceState title={t('Organisation not found', 'Organisation introuvable', 'Organisation nicht gefunden')} /></div>}
   </PageLayout>;
 }

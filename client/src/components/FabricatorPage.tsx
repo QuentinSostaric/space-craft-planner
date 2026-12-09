@@ -3,8 +3,8 @@ import { useScrollSpy } from '../hooks/useScrollSpy';
 import { useSlidingIndicator } from './ui/controls/useSlidingIndicator';
 import type { Theme } from '../ui/system';
 import { AppProgressBar } from './ui/feedback';
-import { AddIcon, CheckIcon, ChevronRightIcon, CloseIcon, Inventory2OutlinedIcon, KeyboardArrowLeftIcon, PlaylistAddIcon, RemoveIcon, StarBorderIcon, StarIcon } from '../ui/icons';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AccessTimeOutlinedIcon, AddIcon, CheckIcon, DescriptionOutlinedIcon, FlagOutlinedIcon, PlaceOutlinedIcon, VerifiedUserOutlinedIcon, ChevronRightIcon, CloseIcon, Inventory2OutlinedIcon, PlaylistAddIcon, RemoveIcon, StarBorderIcon, StarIcon } from '../ui/icons';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useCraft } from '../store/CraftContext';
 import { loc, useI18n } from '../i18n/I18nContext';
 import { useCraftSimulator } from '../hooks/useCraftSimulator';
@@ -18,7 +18,7 @@ import { PageLayout } from './ui/page';
 import { RarityBadge } from './ui/RarityBadge';
 import { WorkbenchHome } from './fabricator/WorkbenchHome';
 import { BentoHero, BentoPanel } from './fabricator/BentoPanel';
-import { BuildIndexKnob, SlotRow, SlotTableHeader, StatMeterRow, buildStatMeters } from './fabricator/CraftBench';
+import { BuildIndexKnob, SlotRow, SlotTableHint, StatMeterRow, buildStatMeters } from './fabricator/CraftBench';
 import { AcquisitionRoutes } from './fabricator/AcquisitionRoutes';
 import type { Lane, LaneTier } from './fabricator/AcquisitionRoutes';
 import {
@@ -29,6 +29,7 @@ import {
 } from '../utils/crafting';
 import { itemSlugFromPathname, navigateToPath, toSlug } from '../utils/slug';
 import { shouldHandleInternalLinkClick } from '../utils/spaLinks';
+import { useBreadcrumb } from '../services/breadcrumb';
 import type {
   AcquisitionContract,
   AggregatedResource,
@@ -231,7 +232,7 @@ function FabricatorSectionTabs({ sections, ariaLabel }: {
     >
       {visible.map((section, index) => (
         <a key={section.id} href={`#${section.id}`} aria-current={activeId === section.id ? 'location' : undefined}>
-          <span className="fabricator-section-index">{String(index + 1).padStart(2, '0')} /</span>{' '}
+          <span className="fabricator-section-index">{String(index + 1).padStart(2, '0')}</span>{' '}
           {section.label}
         </a>
       ))}
@@ -250,14 +251,15 @@ function KpiTile({
   label,
   value,
   hint,
-  accent,
+  icon,
   meterPct,
   loading = false,
 }: {
   label: string;
   value: string;
   hint?: string;
-  accent: string;
+  /** Neutral glyph before the label; colour is kept for the chance meter. */
+  icon: ReactNode;
   meterPct?: number;
   loading?: boolean;
 }) {
@@ -274,8 +276,9 @@ function KpiTile({
         // Colour lives in the meter only: five coloured edges side by side read as alerts.
       }}
     >
-      <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', mb: 0.625, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        {label}
+      <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: '0.75rem', color: 'text.secondary', mb: 0.75, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', '& svg': { fontSize: 14, color: 'text.disabled', flexShrink: 0 } }}>
+        {icon}
+        <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</Box>
       </Typography>
       <Typography
         component={loading ? 'div' : undefined}
@@ -294,7 +297,7 @@ function KpiTile({
       </Typography>
       {meterPct != null ? (
         <Box sx={{ mt: 0.625, height: 3, borderRadius: '2px', backgroundColor: 'ui.surface3', overflow: 'hidden' }}>
-          <Box sx={{ height: '100%', width: `${Math.max(0, Math.min(100, meterPct))}%`, backgroundColor: accent, borderRadius: '2px', transition: motion('width', 'enter') }} />
+          <Box sx={{ height: '100%', width: `${Math.max(0, Math.min(100, meterPct))}%`, backgroundColor: 'primary.main', borderRadius: '2px', transition: motion('width', 'enter') }} />
         </Box>
       ) : (
         <Typography
@@ -524,6 +527,10 @@ export function FabricatorPage() {
     () => blueprints.find((bp) => bp.id === selectedId) ?? null,
     [blueprints, selectedId],
   );
+  useBreadcrumb(
+    selected ? [{ label: t('Blueprints', 'Blueprints', 'Blueprints'), href: '/blueprints' }, { label: selected.name }] : null,
+    t('Local simulation · nothing is saved until you add it to the planner', 'Simulation locale · rien n’est enregistré sans ajout au planificateur', 'Lokale Simulation · nichts wird gespeichert, bis du es zum Planer hinzufügst'),
+  );
   const detailReady = Boolean(selected?.detailsLoaded);
 
   // Home and item detail share the shell view, so the shell cannot reset this scroll itself.
@@ -752,14 +759,6 @@ export function FabricatorPage() {
 
       {selected && (
         <>
-          <Box className="fabricator-breadcrumb" sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-            <AppButton variant="ghost" size="sm" startIcon={<KeyboardArrowLeftIcon sx={{ fontSize: 14 }} />} onClick={() => navigateToPath('/blueprints')}>
-              {t('Blueprints', 'Blueprints', 'Blueprints')}
-            </AppButton>
-            <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.disabled' }}>
-              {t('PRODUCTION / ITEM WORKSPACE', 'PRODUCTION / ATELIER OBJET', 'PRODUKTION / OBJEKTARBEITSPLATZ')}
-            </Typography>
-          </Box>
           {/* ── Identity + command strip ── */}
           <Paper key={`identity-${selected.id}`} className="workspace-identity"
             sx={{
@@ -997,7 +996,7 @@ export function FabricatorPage() {
               label={t('Best drop chance', 'Meilleure chance', 'Beste Chance')}
               value={entry ? formatProbabilityPercent(bestChance) : '—'}
               loading={!missionRewards}
-              accent={theme.palette.domain.blue}
+              icon={<FlagOutlinedIcon />}
               meterPct={entry ? bestChance * 100 : 0}
             />
             <KpiTile
@@ -1005,26 +1004,26 @@ export function FabricatorPage() {
               value={entry ? topStanding?.standingName ?? t('None', 'Aucune', 'Keiner') : '—'}
               loading={!missionRewards}
               hint={t('to unlock a direct drop', 'pour débloquer une récompense directe', 'für eine direkte Belohnung')}
-              accent={theme.palette.domain.magenta}
+              icon={<VerifiedUserOutlinedIcon />}
             />
             <KpiTile
               label={t('Source contracts', 'Contrats sources', 'Quellaufträge')}
               value={entry ? String(entry.contractCount) : '0'}
               loading={!missionRewards}
               hint={lanes.length === 1 ? t('1 faction', '1 faction', '1 Fraktion') : t(`${lanes.length} factions`, `${lanes.length} factions`, `${lanes.length} Fraktionen`)}
-              accent={theme.palette.domain.blue}
+              icon={<DescriptionOutlinedIcon />}
             />
             <KpiTile
               label={t('Localities', 'Localités', 'Orte')}
               value={entry ? String(entry.localityCount) : '0'}
               loading={!missionRewards}
-              accent={theme.palette.domain.cyan}
+              icon={<PlaceOutlinedIcon />}
             />
             <KpiTile
               label={t('Craft time', 'Temps de fabrication', 'Fertigungszeit')}
               value={craftTimeLabel}
               hint={totalRequiredScu > 0 ? `${formatResourceQuantity(totalRequiredScu, 'scu', lang)} ${t('materials', 'de matériaux', 'Material')}` : undefined}
-              accent={theme.palette.primary.main}
+              icon={<AccessTimeOutlinedIcon />}
             />
           </Box>
 
@@ -1050,7 +1049,6 @@ export function FabricatorPage() {
             {/* Craft simulator */}
             {detailReady ? (
               <BentoPanel
-                accent={theme.palette.primary.main}
                 id="craft-configure" title={t('Craft simulator', 'Simulateur de fabrication', 'Fertigungssimulator')}
                 note={t('material quality · 0–1000', 'qualité des matériaux · 0–1000', 'Materialqualität · 0–1000')}
                 span={7}
@@ -1084,7 +1082,6 @@ export function FabricatorPage() {
                   </>
                 }
               >
-                <SlotTableHeader />
                 <Box role="list" aria-label={t('Material slots', 'Slots de matériaux', 'Material-Slots')}>
                   {selected.slots.map((slot) => (
                     <SlotRow
@@ -1096,6 +1093,7 @@ export function FabricatorPage() {
                     />
                   ))}
                 </Box>
+                <SlotTableHint />
               </BentoPanel>
             ) : (
               <Skeleton variant="rectangular" height={280} sx={{ borderRadius: 'var(--sc-radius-panel)', gridColumn: { xs: 'span 12', lg: 'span 7' } }} />
@@ -1104,7 +1102,6 @@ export function FabricatorPage() {
             {/* Projected result */}
             {detailReady && (
               <BentoPanel
-                accent={theme.palette.primary.main}
                 id="craft-result" title={t('Projected result', 'Résultat prévu', 'Voraussichtliches Ergebnis')}
                 note={t('base → simulated · difference', 'base → simulation · écart', 'Basis → simuliert · Differenz')}
                 span={5}
@@ -1215,7 +1212,7 @@ export function FabricatorPage() {
                 onReach={handleReach}
               />
             ) : (
-              <BentoPanel accent={theme.palette.domain.blue} id="craft-acquire" title={t('Acquisition routes', 'Routes d’acquisition', 'Beschaffungswege')} span={12} bodySx={{ p: 1.5 }}>
+              <BentoPanel id="craft-acquire" title={t('Acquisition routes', 'Routes d’acquisition', 'Beschaffungswege')} span={12} bodySx={{ p: 1.5 }}>
                 {missionRewards ? (
                   <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t(
@@ -1246,7 +1243,6 @@ export function FabricatorPage() {
             {/* Materials & sourcing */}
             {showMaterials && (
               <BentoPanel
-                accent={theme.palette.domain.green}
                 id="craft-materials" title={t('Materials & sourcing', 'Matériaux & approvisionnement', 'Materialien & Beschaffung')}
                 span={closingPanelSpan}
                 right={
@@ -1354,7 +1350,6 @@ export function FabricatorPage() {
             {/* Nominal dismantle estimate */}
             {showDismantle && (
               <BentoPanel
-                accent={theme.palette.domain.orange}
                 id="craft-dismantle" title={t('Estimated dismantle return', 'Estimation du démontage', 'Geschätzter Zerlegeertrag')}
                 span={closingPanelSpan}
                 right={

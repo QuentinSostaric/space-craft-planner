@@ -1,4 +1,5 @@
 import { Box, Divider, Paper, Stack, Typography, alpha, useTheme } from '../ui/system';
+import { useBreadcrumb } from '../services/breadcrumb';
 import { Card, CardActionArea, CardMedia } from './ui/primitives';
 import { AppChip } from './ui/data-display/AppChip';
 import { AppAlert } from './ui/feedback';
@@ -6,7 +7,6 @@ import { ImageNotSupportedOutlinedIcon, Inventory2OutlinedIcon, PlaylistAddOutli
 import { useEffect, useMemo, useState } from 'react';
 import { getMainContentScrollRoot, useInfiniteScroll } from '../hooks/useInfiniteScroll';
 import { BlueprintCard } from './BlueprintGrid';
-import { AppGlyph } from './ui/AppGlyph';
 import { DatasetTooOldNotice } from './ui/DatasetTooOldNotice';
 import { ScaleBadge } from './ui/RarityBadge';
 import { ResourceIcon } from './ui/ResourceIcon';
@@ -93,7 +93,6 @@ interface ResourceIdentityPanelProps {
   craftDemandQuantity: number | null;
   craftDemandCoverage: { loaded: number; total: number } | null;
   craftDemandUnit: 'scu' | 'count' | 'mixed';
-  onBack: () => void;
 }
 
 const RESOURCE_SORT_OPTIONS: Array<{
@@ -508,7 +507,7 @@ function ResourcePreviewPanel({ resource, insight, providers, linkedBlueprints, 
   </aside>;
 }
 
-function ResourceIdentityPanel({ resource, insight, resourceProgress, craftDemandQuantity, craftDemandCoverage, craftDemandUnit, onBack }: ResourceIdentityPanelProps) {
+function ResourceIdentityPanel({ resource, insight, resourceProgress, craftDemandQuantity, craftDemandCoverage, craftDemandUnit }: ResourceIdentityPanelProps) {
   const { t, lang } = useI18n();
   const amount = craftDemandQuantity == null ? null : new Intl.NumberFormat(lang, { maximumFractionDigits: 4 }).format(craftDemandQuantity);
   const quantityLabel = amount == null ? t('Unknown', 'Inconnu', 'Unbekannt')
@@ -523,9 +522,6 @@ function ResourceIdentityPanel({ resource, insight, resourceProgress, craftDeman
       )}${craftDemandQuantity == null ? '' : ` (${t('partial', 'partiel', 'teilweise')})`}`
     : quantityLabel;
   return <Stack spacing={1.25}>
-    <AppButton variant="ghost" size="sm" startIcon={<AppGlyph name="arrow-left" size={18} />} onClick={onBack} sx={{ alignSelf: 'flex-start' }}>
-      {t('Back to resources', 'Retour aux ressources', 'Zurück zu Ressourcen')}
-    </AppButton>
     <section className="resource-detail-identity">
       <ResourceThumbnail key={resource.id} resource={resource} size={132} />
       <div className="resource-detail-title"><ResourceFamilyChip resource={resource} /><h1>{resource.name}</h1>
@@ -1088,6 +1084,7 @@ export function ResourcesPage() {
       null
     );
   }, [resources, selectedResourceSlug]);
+  useBreadcrumb(selectedResource ? [{ label: t('Resources', 'Ressources', 'Ressourcen'), href: '/resources' }, { label: selectedResource.name }] : null);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -1427,8 +1424,7 @@ export function ResourcesPage() {
       {(inventoryNotice || inventoryError) && <AppAlert severity={inventoryError ? 'error' : 'success'}>{inventoryError ?? inventoryNotice}</AppAlert>}
       <div className="resource-detail-layout">
         <aside>
-          <ResourceIdentityPanel resource={selectedResource} insight={selectedInsight} resourceProgress={selectedProgress} craftDemandQuantity={selectedCraftDemand.quantity} craftDemandCoverage={selectedCraftDemand.coverage} craftDemandUnit={selectedCraftDemand.quantityUnit}
-            onBack={() => { setSelectedResourceSlug(null); navigateToPath('/resources', { mainView: 'resources' }); }} />
+          <ResourceIdentityPanel resource={selectedResource} insight={selectedInsight} resourceProgress={selectedProgress} craftDemandQuantity={selectedCraftDemand.quantity} craftDemandCoverage={selectedCraftDemand.coverage} craftDemandUnit={selectedCraftDemand.quantityUnit} />
           <div className="resource-detail-actions">
             <AppButton fullWidth variant="primary" startIcon={<PlaylistAddOutlinedIcon />} onClick={() => addResourceToPlanner(selectedResource)}>{t('Plan collection', 'Planifier la collecte', 'Sammlung planen')}</AppButton>
             <AppButton fullWidth variant="secondary" startIcon={<Inventory2OutlinedIcon />} onClick={() => openInventoryDialog(selectedResource)}>{t('Add to inventory', 'Ajouter au stock', 'Zum Bestand hinzufügen')}</AppButton>

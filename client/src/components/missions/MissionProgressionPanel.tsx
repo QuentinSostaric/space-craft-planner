@@ -217,7 +217,7 @@ function ProgressionExplorer({ data }: { data: MissionIntelligenceData }) {
   });
   const track = tracks.find((candidate) => candidate.id === trackId) ?? tracks[0];
   return <>
-    <PageHeader title={t('Reputation planner', 'Progression de réputation', 'Rufplaner')} eyebrow={t('MISSION CONTROL / REPUTATION', 'MISSIONS / RÉPUTATION', 'MISSIONEN / RUF')}
+    <PageHeader title={t('Reputation planner', 'Progression de réputation', 'Rufplaner')}
       description={t('Choose who you work for, set your target rank and compare the mission sequences that get you there.', 'Choisissez pour qui travailler, fixez votre rang cible et comparez les séquences de missions pour l’atteindre.', 'Wähle deinen Auftraggeber, lege deinen Zielrang fest und vergleiche die Missionsabfolgen dorthin.')}
       stats={<><PageStatCard label={t('Mined contracts', 'Contrats analysés', 'Ausgewertete Aufträge')} value={String(data.missions.length)} domain="blue" /><PageStatCard label={t('Reputation tracks', 'Axes de réputation', 'Ruf-Kategorien')} value={String(tracks.length)} domain="magenta" /><PageStatCard label={t('Source build', 'Build source', 'Quell-Build')} value="4.10 LIVE" /></>} />
     <MissionResearchHeader />

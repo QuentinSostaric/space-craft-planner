@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, renderWithProviders, screen } from '../../test/render';
+import { fireEvent, renderWithProviders, screen, within } from '../../test/render';
 import type { MissionIntelligenceData, MissionIntelligenceMission } from '../../types/missionIntelligence';
 import type { MissionOperation, MissionOperationsData } from '../../types/missionOperations';
 import { MissionProgressionPanel } from './MissionProgressionPanel';
 import { MissionOperationsPanel } from './MissionOperationsPanel';
 import { MissionWorkspace } from './MissionWorkspace';
+import { WorkspaceToolbar } from '../WorkspaceToolbar';
 
 const snapshots = vi.hoisted(() => ({ intelligence: null as unknown, operations: null as unknown }));
 vi.mock('../../hooks/useMissionSnapshot', () => ({
@@ -320,14 +321,16 @@ describe('operation guidance', () => {
 
 describe('unified mission navigation', () => {
   it('opens on reputation with operations above it, opens an operation and returns to the same home', () => {
-    renderWithProviders(<MissionWorkspace catalog={<div>Quest catalogue</div>} />);
+    renderWithProviders(<><WorkspaceToolbar view="missions" /><MissionWorkspace catalog={<div>Quest catalogue</div>} /></>);
     expect(screen.getByRole('heading', { level: 1, name: 'Reputation' })).toBeInTheDocument();
     expect(screen.queryByText('Quest catalogue')).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Operations & events' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('link', { name: 'Open operation : Operation One' }));
     expect(screen.getByRole('heading', { name: 'Operation One' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Unlock this operation' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('link', { name: 'Back to reputation' }));
+    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(within(trail).getByText('Operation One')).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(within(trail).getByRole('link', { name: 'Reputation' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Reputation' })).toBeInTheDocument();
     expect(window.location.pathname + window.location.search).toBe('/missions');
   });

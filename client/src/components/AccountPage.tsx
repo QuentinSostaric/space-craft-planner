@@ -127,7 +127,6 @@ export function AccountPage() {
     <PageLayout sx={{ maxWidth: 1640, gap: 2.5 }}>
       <PageHeader
         title={t('Account', 'Compte', 'Konto')}
-        eyebrow={user ? undefined : t('Item Fabricator / Account', 'Item Fabricator / Compte', 'Item Fabricator / Konto')}
         description={
           user ? (
             <Box sx={{ display: { xs: 'none', sm: 'block' } }}>

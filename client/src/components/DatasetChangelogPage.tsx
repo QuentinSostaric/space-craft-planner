@@ -776,7 +776,6 @@ export function DatasetChangelogPage() {
       sx={{ animation: 'if-fade-in 280ms cubic-bezier(0.22,1,0.36,1) both' }}
     >
       <PageHeader
-        eyebrow={t('Game updates', 'Évolutions du jeu', 'Spieländerungen')}
         title={t('Changelog', 'Changements', 'Änderungen')}
         description={loadedPair
           ? t(

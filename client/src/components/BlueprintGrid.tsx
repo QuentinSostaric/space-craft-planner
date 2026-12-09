@@ -1042,7 +1042,6 @@ export function BlueprintGrid() {
     >
       <PageHeader
         title={t('Blueprints', 'Blueprints')}
-        eyebrow={t('01 / Production library', '01 / Bibliothèque de production', '01 / Produktionsbibliothek')}
         description={t(
           'Browse craftable items, simulate quality builds and plan your material runs.',
           'Parcourez les objets fabricables, simulez la qualité de vos builds et planifiez la collecte des matériaux.',

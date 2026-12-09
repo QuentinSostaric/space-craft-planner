@@ -1,53 +1,61 @@
-import { useEffect } from 'react';
-import { Box, Typography } from '../ui/system';
+import { useEffect, type MouseEvent } from 'react';
 import { useI18n } from '../i18n/I18nContext';
-import { FONT_MONO } from '../theme';
+import { useBreadcrumbTrail, type Crumb } from '../services/breadcrumb';
+import { navigateToPath } from '../utils/slug';
+import { shouldHandleInternalLinkClick } from '../utils/spaLinks';
 import type { MainView } from './NavRail';
+import { KeyboardArrowLeftIcon } from '../ui/icons';
 
-/** Workspaces always use the compact rhythm. */
+/**
+ * The one trail of the workspace: Item Fabricator / section / page.
+ * Section labels are the page titles; every parent segment is a link back.
+ */
 export function WorkspaceToolbar({ view }: { view: MainView }) {
   const { t } = useI18n();
+  const registered = useBreadcrumbTrail();
   useEffect(() => { document.documentElement.dataset.density = 'compact'; }, []);
-  const labels: Record<MainView, string> = {
-    fabricator: t('Workbench', 'Atelier', 'Werkbank'),
-    blueprints: t('Blueprint library', 'Bibliothèque de blueprints', 'Blueprintbibliothek'),
-    missions: t('Mission intelligence', 'Renseignements missions', 'Missionsübersicht'),
-    resources: t('Resource database', 'Base de ressources', 'Ressourcendatenbank'),
-    planner: t('Operations planner', 'Planification des opérations', 'Einsatzplanung'),
-    organizations: t('Organizations', 'Organisations', 'Organisationen'),
-    marketplace: t('Community marketplace', 'Marketplace communautaire', 'Community-Marktplatz'),
-    account: t('Account', 'Compte', 'Konto'),
-    changelog: t('Dataset changes', 'Évolution des données', 'Datenänderungen'),
-    privacy: t('Privacy', 'Confidentialité', 'Datenschutz'),
+  const sections: Record<MainView, Crumb> = {
+    fabricator: { label: t('Workbench', 'Atelier', 'Werkbank'), href: '/' },
+    blueprints: { label: t('Blueprints', 'Blueprints', 'Blueprints'), href: '/blueprints' },
+    missions: { label: t('Reputation', 'Réputation', 'Ruf'), href: '/missions' },
+    resources: { label: t('Resources', 'Ressources', 'Ressourcen'), href: '/resources' },
+    planner: { label: t('Planner', 'Planificateur', 'Planer'), href: '/planner' },
+    organizations: { label: t('Organizations', 'Organisations', 'Organisationen'), href: '/organizations' },
+    marketplace: { label: t('Marketplace', 'Marketplace', 'Marktplatz'), href: '/marketplace' },
+    account: { label: t('Account', 'Compte', 'Konto'), href: '/account' },
+    changelog: { label: t('Changelog', 'Changelog', 'Changelog'), href: '/changelog' },
+    privacy: { label: t('Privacy', 'Confidentialité', 'Datenschutz'), href: '/privacy' },
   };
-  return (
-    <Box
-      className="workspace-toolbar"
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 1,
-        minHeight: 40,
-        px: 'var(--workspace-gutter)',
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        backgroundColor: 'background.paper',
-        flexShrink: 0,
-      }}
-    >
-      <Typography
-        sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.secondary', minWidth: 0 }}
-      >
-        <Box
-          component="span"
-          sx={{ display: { xs: 'none', sm: 'inline' }, color: 'text.disabled' }}
-        >
-          Item Fabricator /{' '}
-        </Box>
-        {labels[view]}
-      </Typography>
+  const crumbs = registered?.crumbs.length ? registered.crumbs : [{ label: sections[view].label }];
+  const follow = (href: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!shouldHandleInternalLinkClick(event)) return;
+    event.preventDefault();
+    navigateToPath(href);
+  };
 
-    </Box>
+  return (
+    <div className="workspace-toolbar">
+      <nav aria-label={t('Breadcrumb', 'Fil d’Ariane', 'Brotkrumen')} className="workspace-trail">
+        <ol>
+          <li className="workspace-trail-root">
+            <a href="/" onClick={follow('/')}>Item Fabricator</a>
+          </li>
+          {crumbs.map((crumb, index) => {
+            const last = index === crumbs.length - 1;
+            return (
+              <li key={`${index}:${crumb.label}`} className={!last && index === crumbs.length - 2 ? 'workspace-trail-parent' : undefined}>
+                {last || !crumb.href
+                  ? <span aria-current={last ? 'page' : undefined}>{crumb.label}</span>
+                  : <a href={crumb.href} onClick={follow(crumb.href)}>
+                    {index === crumbs.length - 2 && <KeyboardArrowLeftIcon aria-hidden="true" sx={{ fontSize: 13 }} />}
+                    {crumb.label}
+                  </a>}
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+      {registered?.note && <p className="workspace-trail-note">{registered.note}</p>}
+    </div>
   );
 }

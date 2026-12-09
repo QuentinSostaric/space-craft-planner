@@ -103,7 +103,7 @@ function DirectoryExplorer({ data }: { data: MissionIntelligenceData }) {
   const first = currentPage * PAGE_SIZE;
   const updateQuery = (value: string) => { setQuery(value); setPage(0); };
   return <>
-    <PageHeader title={t('Contract directory', 'Répertoire des contrats', 'Auftragsverzeichnis')} eyebrow={t('MISSION CONTROL / ALL CONTRACTS', 'MISSIONS / TOUS LES CONTRATS', 'MISSIONEN / ALLE AUFTRÄGE')}
+    <PageHeader title={t('Contract directory', 'Répertoire des contrats', 'Auftragsverzeichnis')}
       description={t('Search every extracted contract, including missions without blueprint rewards. Inspect unlocks and reputation before choosing your next objective.', 'Recherchez tous les contrats extraits, y compris sans récompense de blueprint. Consultez les prérequis et la réputation avant de choisir votre prochain objectif.', 'Durchsuche alle extrahierten Aufträge, auch Missionen ohne Blueprint-Belohnung. Prüfe Freischaltungen und Ruf, bevor du dein nächstes Ziel wählst.')} />
     <MissionResearchHeader />
     <Panel><Stack spacing={1.5}>
