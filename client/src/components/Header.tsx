@@ -304,13 +304,14 @@ export function Header() {
               </ButtonBase>
             )}
           >
+            {(close) => <>
             <Typography sx={{ px: 1, pt: 0.5, fontSize: TEXT_LABEL_SM, color: 'text.secondary', fontWeight: 600 }}>{t('Game data', 'Données du jeu', 'Spieldaten')}</Typography>
             {channelChoices.map((choice) => (
               <ButtonBase
                 key={choice.key}
                 aria-pressed={choice.active}
                 disabled={choice.disabled}
-                onClick={choice.select}
+                onClick={() => { choice.select(); close(); }}
                 sx={{
                   display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr) auto', alignItems: 'center', gap: 1, minHeight: 40, px: 1,
                   borderRadius: 'var(--sc-radius-control)', textAlign: 'left', color: 'text.primary',
@@ -328,6 +329,7 @@ export function Header() {
                 {choice.active && <CheckIcon sx={{ fontSize: 14, color: 'primary.main' }} />}
               </ButtonBase>
             ))}
+            </>}
           </AppOverlayPanel>
 
           {/* Desktop app download CTA — web only */}

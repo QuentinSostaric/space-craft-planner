@@ -532,6 +532,7 @@ details[open] > summary ~ * { animation: workspace-enter var(--motion-state) var
   .workspace-trail li:not(.workspace-trail-parent):not(:last-child) { display: none; }
   .workspace-trail li.workspace-trail-parent + li::before { content: '/'; }
   .workspace-trail li.workspace-trail-parent::before { content: none; }
+  .workspace-trail li:nth-child(2):last-child::before { content: none; }
 }
 .workspace-toolbar { justify-content: space-between; gap: 16px; }
 .workspace-trail-note {
@@ -647,6 +648,7 @@ details[open] > summary ~ * { animation: workspace-enter var(--motion-state) var
 @media (max-width: 899.95px) {
   .contract-table .contract-col-location, .contract-table .contract-col-reputation, .contract-table .contract-col-blueprints { display: none; }
   .contract-table thead th:first-child { width: auto; }
+  .contract-table thead th.contract-col-chance { width: 118px; }
   .contract-row td:first-child { padding-left: 16px; }
 }
 

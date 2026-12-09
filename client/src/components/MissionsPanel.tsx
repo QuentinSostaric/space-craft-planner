@@ -40,6 +40,7 @@ import type {
   MissionPayouts,
   MissionRewardFactionGroup,
   Resource,
+  Lang,
   LocalizedString,
   StandingBucket,
 } from '../types';
@@ -309,7 +310,7 @@ function MissionPayoutFact({
           )}
           {difficulty && (
             <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              {t('Difficulty', 'Difficulté')}: {loc(difficulty.label, lang)}
+              {t('Difficulty', 'Difficulté', 'Schwierigkeit')}{t(': ', '\u00a0: ', ': ')}{difficultyText(difficulty.label, lang)}
               {' '}({difficulty.weightedRank}/{difficulty.maxRank})
             </Typography>
           )}
@@ -605,6 +606,19 @@ function MissionsFilterBar({
 
 type ContractRowEntry = { contract: MissionContract; group: MissionRewardFactionGroup };
 
+/** Difficulty tiers with their accents and German names; the dataset ships English and unaccented French. */
+const DIFFICULTY_LABELS: Record<string, LocalizedString> = {
+  'Very easy': ls('Very easy', 'Très facile', 'Sehr leicht'),
+  Easy: ls('Easy', 'Facile', 'Leicht'),
+  Medium: ls('Medium', 'Moyenne', 'Mittel'),
+  Hard: ls('Hard', 'Difficile', 'Schwer'),
+  'Very hard': ls('Very hard', 'Très difficile', 'Sehr schwer'),
+};
+
+function difficultyText(label: LocalizedString, lang: Lang): string {
+  return loc(DIFFICULTY_LABELS[label.en] ?? label, lang);
+}
+
 function getMissionStandingName(contract: MissionContract): string | null {
   let best: MissionRequiredStanding | null = null;
   for (const standing of contract.minimumRequiredStandings) {
@@ -684,7 +698,7 @@ function ContractTable({ rows, sortBy, onSortChange, onOpen }: {
               const chance = getMissionBlueprintDropChance(contract);
               const count = getMissionRewardedBlueprintCount(contract);
               const scale = contract.availability.derivedScale;
-              const subline = [scale ? formatScaleLabel(scale, lang) : null, contract.difficulty ? loc(contract.difficulty.label, lang) : null].filter(Boolean).join(' · ');
+              const subline = [scale ? formatScaleLabel(scale, lang) : null, contract.difficulty ? difficultyText(contract.difficulty.label, lang) : null].filter(Boolean).join(' · ');
               return (
                 <tr key={getContractKey(contract)} className="contract-row">
                   <td>
