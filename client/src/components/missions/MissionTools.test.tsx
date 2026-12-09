@@ -261,7 +261,7 @@ describe('operation guidance', () => {
     renderWithProviders(<MissionOperationsPanel />);
     screen.getAllByRole('img').forEach((image) => fireEvent.error(image));
 
-    expect(screen.getAllByText('Image unavailable').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.op-shot-fallback').length).toBeGreaterThan(0);
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Activate switches' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Complete step' }));

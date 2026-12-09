@@ -10,14 +10,14 @@ export function operationIcon(id: string) {
  * An in-game picture with its place, caption and credit. The caller remounts the
  * objective picture for each step, so a new objective fades its picture in.
  */
-export function OperationShot({ reference, variant }: { reference: OperationImage; variant: 'hero' | 'objective' }) {
+export function OperationShot({ reference, variant, operationId }: { reference: OperationImage; variant: 'hero' | 'objective'; operationId?: string }) {
   const { t, lang } = useI18n();
   const [failed, setFailed] = useState(false);
   const caption = loc(reference.description, lang);
   return <figure className={`op-shot op-shot--${variant}`}>
     {!failed
       ? <img src={reference.url} alt={caption} loading={variant === 'hero' ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer" style={{ objectPosition: reference.position ?? 'center' }} onError={() => setFailed(true)} />
-      : <div className="op-shot-fallback"><i className="pi pi-image" aria-hidden="true" /><span>{t('Image unavailable', 'Image indisponible', 'Bild nicht verfügbar')}</span></div>}
+      : <div className="op-shot-fallback" aria-hidden="true"><i className={`pi ${operationIcon(operationId ?? '')}`} /><span>{reference.place}</span></div>}
     <figcaption>
       <span className="op-shot-place">{t('In game', 'En jeu', 'Im Spiel')} · {reference.place}</span>
       {variant === 'objective' && <span className="op-shot-caption" aria-hidden="true">{caption}</span>}
