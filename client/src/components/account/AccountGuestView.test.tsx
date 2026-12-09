@@ -22,7 +22,8 @@ describe('AccountGuestView', () => {
       'true',
     );
     expect(screen.getByRole('heading', { name: 'Share on your terms' })).toBeVisible();
-    expect(screen.getByAltText('Preview of organization blueprint sharing')).toBeVisible();
+    expect(screen.getByRole('img', { name: 'Diagram of organization sharing' })).toBeVisible();
+    expect(screen.getAllByText('Share blueprints')).toHaveLength(2);
     expect((await axe(container)).violations).toEqual([]);
   });
 

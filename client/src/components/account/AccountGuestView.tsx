@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AccountPreviewSchematic } from './AccountPreviewSchematic';
 import { Box, Paper, Stack, Typography } from '../../ui/system';
 import {
   CloudSyncOutlinedIcon,
@@ -9,9 +10,6 @@ import {
 import { useI18n } from '../../i18n/I18nContext';
 import { AppButton } from '../ui/controls/AppButton';
 import { AppAlert } from '../ui/feedback';
-import accountScreenOne from '../../assets/account_1.png';
-import accountScreenTwo from '../../assets/account_2.png';
-import accountScreenThree from '../../assets/account_3.png';
 import discordSymbol from '../../assets/discord-symbol.svg';
 import citizenIdLogoProd from '../../assets/citizenid/prod-logo-light.png';
 import citizenIdIconProd from '../../assets/citizenid/prod-icon-light.png';
@@ -45,11 +43,11 @@ export function AccountGuestView({ enabled, brandEnvironment, onLogin, onInviteB
         'Nutze deine Blueprints, Favoriten und Crafting-Pläne auf allen Geräten. Nach der Anmeldung kannst du die in diesem Browser gespeicherten Daten prüfen und importieren.',
       ),
       icon: <CloudSyncOutlinedIcon fontSize="small" />,
-      image: accountScreenOne,
+      kind: 'inventory' as const,
       imageAlt: t(
-        'Preview of the account blueprint inventory',
-        'Aperçu de l’inventaire de blueprints du compte',
-        'Vorschau des Blueprint-Inventars im Konto',
+        'Diagram of the account blueprint inventory',
+        'Schéma de l’inventaire de blueprints du compte',
+        'Schema des Blueprint-Inventars im Konto',
       ),
     },
     {
@@ -61,11 +59,11 @@ export function AccountGuestView({ enabled, brandEnvironment, onLogin, onInviteB
         'Verknüpfe deine RSI-Identität über Citizen iD, finde deine Organisationen und wähle für jede aus, welche Blueprints und Ressourcen du teilst.',
       ),
       icon: <HubOutlinedIcon fontSize="small" />,
-      image: accountScreenTwo,
+      kind: 'organizations' as const,
       imageAlt: t(
-        'Preview of organization blueprint sharing',
-        'Aperçu du partage de blueprints en organisation',
-        'Vorschau der Blueprint-Freigaben für Organisationen',
+        'Diagram of organization sharing',
+        'Schéma du partage avec les organisations',
+        'Schema der Organisationsfreigaben',
       ),
     },
     {
@@ -81,11 +79,11 @@ export function AccountGuestView({ enabled, brandEnvironment, onLogin, onInviteB
         'Verfolge eingehende und ausgehende Anfragen an einem Ort. Prüfe Ressourcen und Kommentare, antworte auf der Website oder in Discord und schließe erledigte Anfragen.',
       ),
       icon: <SmartToyOutlinedIcon fontSize="small" />,
-      image: accountScreenThree,
+      kind: 'requests' as const,
       imageAlt: t(
-        'Preview of craft request coordination in Discord',
-        'Aperçu de la coordination des demandes de craft dans Discord',
-        'Vorschau der Craft-Koordination in Discord',
+        'Diagram of craft requests and their status',
+        'Schéma des demandes de craft et de leur statut',
+        'Schema der Craft-Anfragen und ihres Status',
       ),
     },
   ];
@@ -309,13 +307,7 @@ export function AccountGuestView({ enabled, brandEnvironment, onLogin, onInviteB
             </Typography>
           </Box>
           <Box sx={{ p: { xs: 1.5, md: 2.5 }, backgroundColor: 'background.default' }}>
-            <Box
-              component="img"
-              src={selectedPreview.image}
-              alt={selectedPreview.imageAlt}
-              loading="lazy"
-              sx={{ width: '100%', maxHeight: 340, objectFit: 'contain', display: 'block' }}
-            />
+            <AccountPreviewSchematic key={selectedPreview.kind} kind={selectedPreview.kind} label={selectedPreview.imageAlt} />
           </Box>
         </Box>
       </Paper>

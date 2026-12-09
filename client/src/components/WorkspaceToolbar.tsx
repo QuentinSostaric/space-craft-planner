@@ -23,7 +23,7 @@ export function WorkspaceToolbar({ view }: { view: MainView }) {
     organizations: { label: t('Organizations', 'Organisations', 'Organisationen'), href: '/organizations' },
     marketplace: { label: t('Marketplace', 'Marketplace', 'Marktplatz'), href: '/marketplace' },
     account: { label: t('Account', 'Compte', 'Konto'), href: '/account' },
-    changelog: { label: t('Changelog', 'Changelog', 'Changelog'), href: '/changelog' },
+    changelog: { label: t('Changelog', 'Changelog', 'Änderungen'), href: '/changelog' },
     privacy: { label: t('Privacy', 'Confidentialité', 'Datenschutz'), href: '/privacy' },
   };
   const crumbs = registered?.crumbs.length ? registered.crumbs : [{ label: sections[view].label }];

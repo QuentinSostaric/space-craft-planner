@@ -1,7 +1,7 @@
 import discordSymbol from '../../assets/discord-symbol.svg';
 import rsiLogo from '../../assets/rsi-logo-official.jpg';
 import { FONT_DISPLAY, FONT_MONO } from '../../theme';
-import { ArrowForwardIcon, ChevronRightIcon, GroupsOutlinedIcon, HandymanOutlinedIcon, Inventory2OutlinedIcon, StarBorderIcon } from '../../ui/icons';
+import { ArrowForwardIcon, ChevronRightIcon, GroupsOutlinedIcon, Inventory2OutlinedIcon, StarBorderIcon } from '../../ui/icons';
 import { alpha, Box, Paper, Stack, Typography } from '../../ui/system';
 import { CitizenIdSignInButton } from '../CitizenIdBrand';
 import { AppButton } from '../ui/controls';
@@ -76,7 +76,7 @@ export function AccountOverviewPanel({ model }: { model: AccountController }) {
     >
       <Box>
         <Typography component="h2" sx={{ fontSize: '1.4rem', fontFamily: FONT_DISPLAY, fontWeight: 750 }}>
-          {t('Your crafting workspace', 'Votre espace de craft', 'Dein Crafting-Arbeitsbereich')}
+          {t('Your workspace', 'Votre espace', 'Dein Bereich')}
         </Typography>
         <Typography variant="body2" sx={{ mt: 0.5, color: 'text.secondary' }}>
           {t(
@@ -154,23 +154,24 @@ export function AccountOverviewPanel({ model }: { model: AccountController }) {
           variant="outlined"
           sx={{
             p: 2,
-            borderColor: alpha(theme.palette.primary.main, 0.35),
+            borderColor: alpha(theme.palette.warning.main, 0.4),
+            backgroundColor: alpha(theme.palette.warning.main, 0.05),
             display: 'flex',
             flexWrap: 'wrap',
             gap: 2,
             alignItems: 'center',
           }}
         >
-          <HandymanOutlinedIcon sx={{ color: 'primary.main' }} />
+          <Box component="span" aria-hidden="true" sx={{ display: 'inline-grid', placeItems: 'center', minWidth: 22, height: 22, px: 0.5, borderRadius: 999, backgroundColor: 'warning.main', color: 'background.default', fontWeight: 800, fontSize: '0.75rem' }}>{pendingCraftRequestCount}</Box>
           <Box sx={{ flex: 1, minWidth: 180 }}>
             <Typography sx={{ fontWeight: 700 }}>
               {t(
                 pendingCraftRequestCount === 1
-                  ? '1 craft request needs your answer'
+                  ? 'A craft request needs your answer'
                   : `${pendingCraftRequestCount} craft requests need your answer`,
                 pendingCraftRequestCount === 1
-                  ? '1 demande de craft attend ta réponse'
-                  : `${pendingCraftRequestCount} demandes de craft attendent ta réponse`,
+                  ? 'Une demande de fabrication attend votre réponse'
+                  : `${pendingCraftRequestCount} demandes de fabrication attendent votre réponse`,
                 `${pendingCraftRequestCount} Craft-Anfragen warten auf deine Antwort`,
               )}
             </Typography>
@@ -182,8 +183,8 @@ export function AccountOverviewPanel({ model }: { model: AccountController }) {
               )}
             </Typography>
           </Box>
-          <AppButton variant="primary" onClick={() => setActiveTab('requests')}>
-            {t('Review requests', 'Voir les demandes', 'Anfragen ansehen')}
+          <AppButton variant="primary" endIcon={<ArrowForwardIcon sx={{ fontSize: 15 }} />} onClick={() => setActiveTab('requests')}>
+            {pendingCraftRequestCount === 1 ? t('Review the request', 'Voir la demande', 'Anfrage ansehen') : t('Review requests', 'Voir les demandes', 'Anfragen ansehen')}
           </AppButton>
         </Paper>
       )}

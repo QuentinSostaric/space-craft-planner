@@ -353,7 +353,7 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
     {
       key: 'changelog',
       active: mainView === 'changelog',
-      label: t('Changelog', 'Changements', 'Änderungen'),
+      label: t('Changelog', 'Changelog', 'Änderungen'),
       icon: <DifferenceOutlinedIcon sx={{ fontSize: MOBILE_ICON_SIZE }} />,
       onNavigate: goToChangelog,
     },
@@ -558,7 +558,7 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
         <NavSectionLabel>{t('Reference', 'Référence', 'Referenz')}</NavSectionLabel>
         <NavItem
           active={mainView === 'changelog'}
-          label={t('Changelog', 'Changements', 'Änderungen')}
+          label={t('Changelog', 'Changelog', 'Änderungen')}
           icon={<DifferenceOutlinedIcon sx={{ fontSize: DESKTOP_ICON_SIZE }} />}
           href="/changelog"
           onNavigate={goToChangelog}

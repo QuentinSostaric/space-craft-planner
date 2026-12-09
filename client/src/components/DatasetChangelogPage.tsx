@@ -1,11 +1,7 @@
-import { Box, Paper, Stack, Typography, alpha, useTheme } from '../ui/system';
-import type { Theme } from '../ui/system';
-import { Table, TableBody, TableCell, TableHead, TableRow } from './ui/primitives';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchPublishedDatasetById } from '../hooks/gameDataApi';
 import { useI18n } from '../i18n/I18nContext';
 import { useCraft } from '../store/CraftContext';
-import { FONT_DISPLAY, FONT_MONO, TEXT_LABEL_SM } from '../theme';
 import type {
   Blueprint,
   DatasetSummary,
@@ -17,11 +13,10 @@ import type {
   Resource,
 } from '../types';
 import { CATEGORY_LABELS, GPP_LABELS, GPP_LOWER_IS_BETTER, STAT_LABELS, STAT_LOWER_IS_BETTER } from '../types';
-import { AppChip } from './ui/data-display/AppChip';
-import { AppButton, AppSelect, AppTextField } from './ui/controls';
-import { AppDialog } from './ui/overlays/AppDialog';
+import { AppButton, AppSelect, AppTextField, AppToggleGroup } from './ui/controls';
+import { ArrowForwardIcon, CategoryOutlinedIcon, ChevronRightIcon, TuneIcon } from '../ui/icons';
 import { SurfaceState } from './ui/feedback';
-import { PageHeader, PageLayout } from './ui/page';
+import { FilterSheet, PageHeader, PageLayout } from './ui/page';
 import './changelog-focus.css';
 
 function compareDatasetSummaries(a: DatasetSummary, b: DatasetSummary) {
@@ -45,7 +40,7 @@ function typeLabel(type: string, lang: Lang): string {
 }
 
 function datasetOptionLabel(dataset: DatasetSummary | GameDataset) {
-  return `${dataset.channel.toUpperCase()} ${dataset.version}${dataset.buildNumber ? ` #${dataset.buildNumber}` : ''}`;
+  return `${dataset.channel.toUpperCase()} ${dataset.version}${dataset.buildNumber ? ` · build ${dataset.buildNumber}` : ''}`;
 }
 
 function stableStringify(value: unknown): string {
@@ -510,7 +505,7 @@ function DatasetSelect({
       value={value}
       options={datasets.map((dataset) => ({
         value: dataset.datasetId,
-        label: `${datasetOptionLabel(dataset)} — ${dataset.label}`,
+        label: datasetOptionLabel(dataset),
       }))}
       onValueChange={(datasetId) => {
         if (datasetId) onChange(datasetId);
@@ -521,104 +516,14 @@ function DatasetSelect({
   );
 }
 
-function toneColor(tone: ChangeTone, theme: Theme) {
-  if (tone === 'positive' || tone === 'added') return theme.palette.success.main;
-  if (tone === 'negative' || tone === 'removed') return theme.palette.error.main;
-  return theme.palette.text.secondary;
-}
-
-function domainLabel(domain: ChangeDomain, lang: Lang) {
-  const labels: Record<ChangeDomain, { en: string; fr: string; de: string }> = {
-    stats: { en: 'Stats', fr: 'Statistiques', de: 'Werte' },
-    modifiers: { en: 'Modifiers', fr: 'Modificateurs', de: 'Modifikatoren' },
-    materials: { en: 'Materials', fr: 'Matériaux', de: 'Materialien' },
-    craft: { en: 'Craft', fr: 'Fabrication', de: 'Fertigung' },
-    identity: { en: 'Identity', fr: 'Identité', de: 'Identität' },
-    resources: { en: 'Resources', fr: 'Ressources', de: 'Ressourcen' },
-  };
-  return loc(labels[domain], lang);
-}
-
-function DetailPill({ item }: { item: StructuredChangeDetail }) {
-  const theme = useTheme();
-  const color = toneColor(item.tone, theme);
-  return (
-    <Box
-      sx={{
-        minWidth: 0,
-        px: 1,
-        py: 0.75,
-        border: 1,
-        borderColor: alpha(color, 0.32),
-        backgroundColor: alpha(color, 0.07),
-        display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: 'minmax(80px, .75fr) minmax(100px, 1fr) auto' },
-        gap: { xs: 0.35, sm: 1 },
-        alignItems: 'center',
-      }}
-    >
-      <Typography variant="caption" sx={{ minWidth: 0, color: 'text.primary', fontWeight: 700, overflowWrap: 'anywhere' }}>
-        {item.label}
-      </Typography>
-      <Typography
-        variant="caption"
-        sx={{
-          minWidth: 0,
-          color: 'text.secondary',
-          fontFamily: FONT_MONO,
-          overflowWrap: 'anywhere',
-        }}
-      >
-        {item.before && item.after ? <><span style={{ opacity: .8 }}>{item.before}</span><span aria-hidden="true"> → </span><strong>{item.after}</strong></> : item.after ?? item.before ?? '-'}
-      </Typography>
-      {item.delta && (
-        <Typography variant="caption" sx={{ color, fontFamily: FONT_MONO, fontWeight: 700, justifySelf: { xs: 'start', sm: 'end' } }}>
-          {item.delta}
-        </Typography>
-      )}
-    </Box>
-  );
-}
-
-function ChangeDetailsCell({ row, lang }: { row: FlatChangeRow; lang: Lang }) {
-  const [open, setOpen] = useState(false);
-  const orderedDomains: ChangeDomain[] = ['stats', 'modifiers', 'materials', 'craft', 'identity', 'resources'];
-  const count = row.detailItems.length;
-  const label = count
-    ? lang === 'fr' ? (count === 1 ? 'Voir le changement' : `Voir les ${count} changements`) : lang === 'de' ? (count === 1 ? 'Änderung anzeigen' : `Alle ${count} Änderungen`) : (count === 1 ? 'View change' : `View all ${count} changes`)
-    : lang === 'fr' ? 'Voir les détails' : lang === 'de' ? 'Details anzeigen' : 'View details';
-  return <>
-    <AppButton variant="ghost" size="sm" onClick={() => setOpen(true)} ariaLabel={`${label} — ${row.name}`}>{label}<span className="sc-arrow" aria-hidden="true"> →</span></AppButton>
-    {open && <AppDialog open onOpenChange={setOpen} title={row.name}
-      description={`${typeLabel(row.type, lang)} · ${row.status === 'Added' ? (lang === 'fr' ? 'Ajouté' : lang === 'de' ? 'Neu' : 'Added') : row.status === 'Removed' ? (lang === 'fr' ? 'Retiré' : lang === 'de' ? 'Entfernt' : 'Removed') : (lang === 'fr' ? 'Modifié' : lang === 'de' ? 'Geändert' : 'Changed')}`}
-      closeLabel={lang === 'fr' ? 'Fermer' : lang === 'de' ? 'Schließen' : 'Close'} width="min(54rem, calc(100vw - 2rem))"
-      partSx={{
-        root: { backgroundColor: 'ui.surface', border: '1px solid', borderColor: 'ui.border', borderRadius: '8px', boxShadow: '0 20px 80px #0006', overflow: 'hidden' },
-        header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2, py: 1.5, borderBottom: '1px solid', borderColor: 'ui.border' },
-        headerTitle: { fontSize: '1rem', fontWeight: 700 },
-        closeButton: { width: 34, height: 34 },
-        content: { p: 2, overflowY: 'auto', maxHeight: '70dvh' },
-        mask: { backgroundColor: '#0008' },
-      }}>
-      {count === 0 ? <Typography sx={{ overflowWrap: 'anywhere' }}>{row.details}</Typography> : orderedDomains.map(domain => {
-        const items = row.detailItems.filter(item => item.domain === domain);
-        return items.length ? <Box key={domain} sx={{ mb: 2 }}>
-          <Typography component="h3" sx={{ fontSize: '.8rem', fontWeight: 700, color: 'text.secondary', mb: 1 }}>{domainLabel(domain, lang)}</Typography>
-          <Stack spacing={0.75}>{items.map(item => <DetailPill key={item.id} item={item} />)}</Stack>
-        </Box> : null;
-      })}
-    </AppDialog>}
-  </>;
-}
-
 function ChangeIdentity({ row, imageUrl }: { row: FlatChangeRow; imageUrl?: string | null }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [imageUrl]);
   return <div className="changelog-identity">
     <span className="changelog-thumbnail" aria-hidden="true">
-      {imageUrl && !failed ? <img src={imageUrl} alt="" loading="lazy" onError={() => setFailed(true)} /> : <span>◇</span>}
+      {imageUrl && !failed ? <img src={imageUrl} alt="" loading="lazy" onError={() => setFailed(true)} /> : <CategoryOutlinedIcon sx={{ fontSize: 16 }} />}
     </span>
-    <Typography component="h3" variant="body2" sx={{ fontWeight: 700, fontFamily: FONT_DISPLAY, overflowWrap: 'anywhere' }}>{row.name}</Typography>
+    <span className="changelog-name">{row.name}</span>
   </div>;
 }
 
@@ -638,6 +543,13 @@ export function DatasetChangelogPage() {
   const [impactFilter, setImpactFilter] = useState<ImpactFilter>('all');
   const [sortOption, setSortOption] = useState<SortOption>('status');
   const [swapTurns, setSwapTurns] = useState(0);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [expandedRows, setExpandedRows] = useState<Set<string>>(() => new Set());
+  const toggleRow = (id: string) => setExpandedRows((previous) => {
+    const next = new Set(previous);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
 
   const selectableDatasets = useMemo(() => {
     const byId = new Map<string, DatasetSummary>();
@@ -762,13 +674,19 @@ export function DatasetChangelogPage() {
     if (typeFilter !== 'all' && !typeOptions.includes(typeFilter)) setTypeFilter('all');
   }, [typeFilter, typeOptions]);
 
-  const monoHeaderSx = {
-    fontFamily: FONT_MONO,
-    fontSize: TEXT_LABEL_SM,
-    color: 'text.secondary',
-    fontWeight: 600,
-    borderColor: 'ui.border',
-  };
+
+  const baseSummary = selectableDatasets.find((dataset) => dataset.datasetId === baseDatasetId) ?? null;
+  const targetSummary = selectableDatasets.find((dataset) => dataset.datasetId === targetDatasetId) ?? null;
+  const shortLabel = (dataset: DatasetSummary | null) => dataset ? `${dataset.channel.toUpperCase()} ${dataset.version}` : '—';
+  const refineCount = [domainFilter, typeFilter, impactFilter].filter((value) => value !== 'all').length + (sortOption !== 'status' ? 1 : 0);
+  const statusLabel = (status: ChangeStatus) => status === 'Added' ? t('Added', 'Ajouté', 'Neu') : status === 'Removed' ? t('Removed', 'Retiré', 'Entfernt') : t('Changed', 'Modifié', 'Geändert');
+  const summaryText = (row: FlatChangeRow) => row.status === 'Added'
+    ? t(`New in ${shortLabel(targetSummary)}`, `Nouveau dans ${shortLabel(targetSummary)}`, `Neu in ${shortLabel(targetSummary)}`)
+    : row.status === 'Removed'
+      ? t(`Missing from ${shortLabel(targetSummary)}`, `Absent de ${shortLabel(targetSummary)}`, `Fehlt in ${shortLabel(targetSummary)}`)
+      : row.detailItems.length === 1
+        ? t('1 field changed', '1 champ modifié', '1 Feld geändert')
+        : t(`${row.detailItems.length} fields changed`, `${row.detailItems.length} champs modifiés`, `${row.detailItems.length} Felder geändert`);
 
   return (
     <PageLayout
@@ -776,15 +694,14 @@ export function DatasetChangelogPage() {
       sx={{ animation: 'if-fade-in 280ms cubic-bezier(0.22,1,0.36,1) both' }}
     >
       <PageHeader
-        title={t('Changelog', 'Changements', 'Änderungen')}
-        description={loadedPair
+        title={t('Changelog', 'Changelog', 'Änderungen')}
+        description={baseSummary && targetSummary
           ? t(
-              `What changes from ${loadedPair.base.label} to ${loadedPair.target.label}.`,
-              `Ce qui change de ${loadedPair.base.label} à ${loadedPair.target.label}.`,
-              `Was sich von ${loadedPair.base.label} zu ${loadedPair.target.label} ändert.`,
+              `What changes between ${shortLabel(baseSummary)} and ${shortLabel(targetSummary)}.`,
+              `Ce qui change entre ${shortLabel(baseSummary)} et ${shortLabel(targetSummary)}.`,
+              `Was sich zwischen ${shortLabel(baseSummary)} und ${shortLabel(targetSummary)} ändert.`,
             )
           : t('Compare published datasets and isolate gameplay stat, modifier, resource and material changes.', 'Comparez les datasets publiés et isolez les changements de statistiques, de modificateurs, de ressources et de matériaux.', 'Vergleiche veröffentlichte Datensätze und isoliere Änderungen an Werten, Modifikatoren, Ressourcen und Materialien.')}
-
       />
 
       {loading && !loadedPair && <SurfaceState tone="loading" title={t('Loading datasets', 'Chargement des datasets', 'Datensätze werden geladen')} />}
@@ -793,191 +710,172 @@ export function DatasetChangelogPage() {
         <SurfaceState title={t('No published dataset is available yet.', 'Aucun dataset publié n’est encore disponible.', 'Es ist noch kein veröffentlichter Datensatz verfügbar.')} />
       )}
 
-      {/* Comparator panel */}
-      <Paper variant="outlined" sx={{ bgcolor: 'ui.surface', borderColor: 'ui.border', borderRadius: 2, overflow: 'hidden' }}>
-        <Box sx={{ p: 1.5 }}>
-          <Stack spacing={2}>
-            {/* Dataset pickers */}
-            <Box
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: { xs: '1fr', md: '1fr auto 1fr' },
-                gap: 1.5,
-                alignItems: 'end',
-              }}
-            >
-              <DatasetSelect label={t('Base dataset', 'Dataset de référence', 'Referenzdatensatz')} value={baseDatasetId} datasets={selectableDatasets} onChange={setBaseDatasetId} />
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <button
-                  type="button"
-                  className={`changelog-swap${swapTurns % 2 ? ' is-turned' : ''}`}
-                  aria-label={t('Swap the compared datasets', 'Inverser la comparaison', 'Vergleich umkehren')}
-                  onClick={() => {
-                    setBaseDatasetId(targetDatasetId);
-                    setTargetDatasetId(baseDatasetId);
-                    setSwapTurns((turns) => turns + 1);
-                  }}
-                >
-                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                </button>
-              </Box>
-              <DatasetSelect label={t('Target dataset', 'Dataset comparé', 'Vergleichsdatensatz')} value={targetDatasetId} datasets={selectableDatasets} onChange={setTargetDatasetId} />
-            </Box>
+      <div className="changelog-pickers">
+        <DatasetSelect label={t('Reference', 'Référence', 'Referenz')} value={baseDatasetId} datasets={selectableDatasets} onChange={setBaseDatasetId} />
+        <button
+          type="button"
+          className={`changelog-swap${swapTurns % 2 ? ' is-turned' : ''}`}
+          aria-label={t('Swap the compared datasets', 'Inverser la comparaison', 'Vergleich umkehren')}
+          onClick={() => {
+            setBaseDatasetId(targetDatasetId);
+            setTargetDatasetId(baseDatasetId);
+            setSwapTurns((turns) => turns + 1);
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+        <DatasetSelect label={t('Compared with', 'Comparé à', 'Verglichen mit')} value={targetDatasetId} datasets={selectableDatasets} onChange={setTargetDatasetId} />
+      </div>
 
-            <div className="changelog-summary" role="group" aria-label={t('Filter changes by status', 'Filtrer les changements par statut', 'Änderungen nach Status filtern')}>
-              {([
-                { value: 'all', label: t('All', 'Tous', 'Alle'), count: totalDelta, tone: 'all' },
-                { value: 'Added', label: t('Added', 'Ajouts', 'Neu'), count: changeStats.added, tone: 'added' },
-                { value: 'Changed', label: t('Changed', 'Modifiés', 'Geändert'), count: changeStats.changed, tone: 'changed' },
-                { value: 'Removed', label: t('Removed', 'Retirés', 'Entfernt'), count: changeStats.removed, tone: 'removed' },
-              ] as const).map((item) => <AppButton key={item.value} size="sm" variant={statusFilter === item.value ? 'secondary' : 'ghost'} ariaPressed={statusFilter === item.value} onClick={() => setStatusFilter(item.value)}>
-                <span className={`changelog-status-dot ${item.tone}`} aria-hidden="true" />{item.label}<strong>{item.count}</strong>
-              </AppButton>)}
-              <span className="changelog-stat-count">{changeStats.statRows} {t('with stat changes', 'avec changements de statistiques', 'mit Werteänderungen')}</span>
-            </div>
-            <AppTextField type="search" value={searchQuery} onValueChange={setSearchQuery}
-              placeholder={t('Name, type, stat or modifier…', 'Nom, type, stat ou modifier…', 'Name, Typ, Wert oder Modifikator…')}
-              ariaLabel={t('Search changes', 'Rechercher dans les changements', 'Änderungen durchsuchen')} />
-            <details className="workspace-disclosure">
-              <summary>{t('Refine & sort', 'Affiner et trier', 'Filtern und sortieren')}
-                <span className="workspace-disclosure-count">{[domainFilter, typeFilter, impactFilter].filter((value) => value !== 'all').length || ''}</span>
-              </summary>
-              <Box className="workspace-disclosure-body" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' }, gap: 1 }}>
-                <AppSelect
-                  value={domainFilter}
-                  options={[
-                    { value: 'all', label: t('All domains', 'Tous domaines') },
-                    { value: 'stats', label: 'Stats' },
-                    { value: 'modifiers', label: 'Modifiers' },
-                    { value: 'materials', label: t('Materials', 'Matériaux') },
-                    { value: 'resources', label: t('Resources', 'Ressources') },
-                    { value: 'craft', label: 'Craft' },
-                    { value: 'identity', label: t('Identity', 'Identité', 'Identität') },
-                  ]}
-                  onValueChange={(value) => setDomainFilter(value ?? 'all')}
-                  ariaLabel={t('Filter by domain', 'Filtrer par domaine', 'Nach Bereich filtern')}
-                />
-                <AppSelect
-                  value={typeFilter}
-                  options={[{ value: 'all', label: t('All types', 'Tous types') }, ...typeOptions.map((type) => ({ value: type, label: typeLabel(type, lang) }))]}
-                  onValueChange={(value) => setTypeFilter(value ?? 'all')}
-                  ariaLabel={t('Filter by type', 'Filtrer par type', 'Nach Typ filtern')}
-                />
-                <AppSelect
-                  value={impactFilter}
-                  options={[
-                    { value: 'all', label: t('All impacts', 'Tous impacts') },
-                    { value: 'buffs', label: t('Buffs', 'Buffs') },
-                    { value: 'nerfs', label: t('Nerfs', 'Nerfs') },
-                    { value: 'neutral', label: t('Neutral', 'Neutre') },
-                  ]}
-                  onValueChange={(value) => setImpactFilter(value ?? 'all')}
-                  ariaLabel={t('Filter by impact', 'Filtrer par impact', 'Nach Auswirkung filtern')}
-                />
-                <AppSelect
-                  value={sortOption}
-                  options={[
-                    { value: 'status', label: t('Sort: status', 'Tri : statut', 'Sortierung: Status') },
-                    { value: 'name', label: t('Sort: name', 'Tri : nom', 'Sortierung: Name') },
-                    { value: 'type', label: t('Sort: type', 'Tri : type', 'Sortierung: Typ') },
-                  ]}
-                  onValueChange={(value) => setSortOption(value ?? 'status')}
-                  ariaLabel={t('Sort changes', 'Trier les changements', 'Änderungen sortieren')}
-                />
-              </Box>
-            </details>
-          </Stack>
-        </Box>
-      </Paper>
+      <div className="bp-toolbar changelog-toolbar">
+        <AppToggleGroup<StatusFilter>
+          value={statusFilter}
+          options={([
+            { value: 'all', label: t('All', 'Tous', 'Alle'), count: totalDelta, tone: 'all' },
+            { value: 'Added', label: t('Added', 'Ajoutés', 'Neu'), count: changeStats.added, tone: 'added' },
+            { value: 'Changed', label: t('Changed', 'Modifiés', 'Geändert'), count: changeStats.changed, tone: 'changed' },
+            { value: 'Removed', label: t('Removed', 'Retirés', 'Entfernt'), count: changeStats.removed, tone: 'removed' },
+          ] as const).map((item) => ({
+            value: item.value,
+            label: <span className="changelog-status-option"><span className={`changelog-status-dot ${item.tone}`} aria-hidden="true" />{item.label} <small>{item.count}</small></span>,
+          }))}
+          onValueChange={setStatusFilter}
+          ariaLabel={t('Filter changes by status', 'Filtrer les changements par statut', 'Änderungen nach Status filtern')}
+          partSx={{ button: { minHeight: 36, px: 1.25, fontSize: '0.8125rem' } }}
+        />
+        <AppTextField type="search" value={searchQuery} onValueChange={setSearchQuery}
+          placeholder={t('Name, type, stat or modifier…', 'Nom, type, statistique ou modificateur…', 'Name, Typ, Wert oder Modifikator…')}
+          ariaLabel={t('Search changes', 'Rechercher dans les changements', 'Änderungen durchsuchen')}
+          fieldSx={{ flex: '1 1 220px', minWidth: 0 }} sx={{ minHeight: 36 }} />
+        <AppButton variant="secondary" startIcon={<TuneIcon sx={{ fontSize: 16 }} />} ariaPressed={sheetOpen} onClick={() => setSheetOpen(true)}
+          ariaLabel={refineCount ? t(`Filters, ${refineCount} active`, `Filtres, ${refineCount} actif${refineCount > 1 ? 's' : ''}`, `Filter, ${refineCount} aktiv`) : t('Filters', 'Filtres', 'Filter')}
+          sx={{ minHeight: 36, flexShrink: 0, borderColor: refineCount ? 'primary.main' : undefined }}>
+          {t('Filters', 'Filtres', 'Filter')}
+          {refineCount > 0 && <span className="bp-filter-count" aria-hidden="true">{refineCount}</span>}
+        </AppButton>
+        <span className="changelog-stat-count">{changeStats.statRows} {t('with stat changes', 'avec changements de statistiques', 'mit Werteänderungen')}</span>
+      </div>
 
-      {/* Change table */}
-      {loadedPair && (
-        <Paper variant="outlined" sx={{ bgcolor: 'ui.surface', borderColor: 'ui.border', borderRadius: 2, overflow: 'hidden' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, px: 1.5, py: 1.25, borderBottom: '1px solid', borderColor: 'ui.border' }}>
-            <Box>
-              <Typography sx={{ fontFamily: FONT_MONO, fontSize: TEXT_LABEL_SM, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'text.secondary', mb: 0.25 }}>
-                {t('History', 'Historique')}
-              </Typography>
-              <Typography component="h2" sx={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: '0.9688rem' }}>
-                {t('All changes', 'Tous les changements')}
-              </Typography>
-            </Box>
-            <Typography variant="caption" aria-live="polite" sx={{ color: 'text.secondary' }}>{filteredRows.length} / {totalDelta}</Typography>
-          </Box>
-          {filteredRows.length === 0 ? (
-            <SurfaceState
-              title={t('No differences match the selected filters.', 'Aucune différence ne correspond aux filtres sélectionnés.', 'Keine Unterschiede entsprechen den gewählten Filtern.')}
-              sx={{ my: 3 }}
-            />
-          ) : (
+      <FilterSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        title={t('Change filters', 'Filtres des changements', 'Änderungsfilter')}
+        closeLabel={t('Close filters', 'Fermer les filtres', 'Filter schließen')}
+        clearLabel={t('Clear all', 'Tout effacer', 'Alle löschen')}
+        showLabel={t('Show changes', 'Afficher les changements', 'Änderungen anzeigen')}
+        canClear={refineCount > 0}
+        onClear={() => { setDomainFilter('all'); setTypeFilter('all'); setImpactFilter('all'); setSortOption('status'); }}
+        groups={[
+          { key: 'scope', title: t('Scope', 'Portée', 'Umfang'), children: (
             <>
-              <Box sx={{ display: { xs: 'none', md: 'block' }, overflowX: 'auto' }}>
-                <Table size="small" aria-label={t('Dataset changes', 'Changements du dataset', 'Änderungen im Datensatz')}>
-                  <TableHead>
-                    <TableRow sx={{ bgcolor: 'background.paper' }}>
-                      <TableCell component="th" scope="col" sx={monoHeaderSx}>{t('Name', 'Nom')}</TableCell>
-                      <TableCell component="th" scope="col" sx={monoHeaderSx}>{t('Category', 'Catégorie', 'Kategorie')}</TableCell>
-                      <TableCell component="th" scope="col" sx={monoHeaderSx}>{t('Status', 'Statut', 'Status')}</TableCell>
-                      <TableCell component="th" scope="col" sx={monoHeaderSx}>{t('Modifications', 'Modifications', 'Änderungen')}</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {filteredRows.map((row) => (
-                      <TableRow
-                        key={row.id}
-                        sx={{
-                          '&:hover': { bgcolor: (rowTheme) => alpha(rowTheme.palette.primary.main, 0.04) },
-                          '& td, & th': { borderColor: 'ui.border', py: 0.5 },
-                        }}
-                      >
-                        <TableCell component="th" scope="row" sx={{ borderColor: 'ui.border' }}>
-                          <ChangeIdentity row={row} imageUrl={rowImages.get(row.id)} />
-                        </TableCell>
-                        <TableCell sx={{ borderColor: 'ui.border' }}>
-                          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: TEXT_LABEL_SM }}>{typeLabel(row.type, lang)}</Typography>
-                        </TableCell>
-                        <TableCell sx={{ borderColor: 'ui.border' }}>
-                          <AppChip
-                            label={row.status === 'Added' ? t('Added', 'Ajouté', 'Neu') : row.status === 'Removed' ? t('Removed', 'Retiré', 'Entfernt') : t('Changed', 'Modifié', 'Geändert')}
-                            size="sm"
-                            outlined
-                            tone={row.status === 'Added' ? 'success' : row.status === 'Removed' ? 'danger' : 'warning'}
-                            sx={{ height: 20, fontFamily: FONT_MONO, fontSize: TEXT_LABEL_SM, fontWeight: 700 }}
-                          />
-                        </TableCell>
-                        <TableCell sx={{ borderColor: 'ui.border' }}>
-                          <ChangeDetailsCell row={row} lang={lang} />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </Box>
-
-              <Stack role="list" aria-label={t('Dataset changes', 'Changements du dataset', 'Änderungen im Datensatz')} spacing={1} sx={{ display: { xs: 'flex', md: 'none' }, p: 1.5 }}>
-                {filteredRows.map((row) => (
-                  <Paper key={row.id} component="article" role="listitem" variant="outlined" sx={{ p: 1, borderColor: 'ui.border', bgcolor: 'background.paper' }}>
-                    <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1, mb: 1.25 }}>
-                      <Box sx={{ minWidth: 0 }}>
-                        <ChangeIdentity row={row} imageUrl={rowImages.get(row.id)} />
-                        <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: TEXT_LABEL_SM }}>{typeLabel(row.type, lang)}</Typography>
-                      </Box>
-                      <AppChip
-                        label={row.status === 'Added' ? t('Added', 'Ajouté', 'Neu') : row.status === 'Removed' ? t('Removed', 'Retiré', 'Entfernt') : t('Changed', 'Modifié', 'Geändert')}
-                        ariaLabel={`${t('Status', 'Statut', 'Status')}: ${row.status}`}
-                        size="sm"
-                        outlined
-                        tone={row.status === 'Added' ? 'success' : row.status === 'Removed' ? 'danger' : 'warning'}
-                        sx={{ flexShrink: 0, height: 20, fontFamily: FONT_MONO, fontSize: TEXT_LABEL_SM, fontWeight: 700 }}
-                      />
-                    </Box>
-                    <ChangeDetailsCell row={row} lang={lang} />
-                  </Paper>
-                ))}
-              </Stack>
+              <AppSelect
+                label={t('Domain', 'Domaine', 'Bereich')}
+                value={domainFilter}
+                options={[
+                  { value: 'all', label: t('All domains', 'Tous les domaines', 'Alle Bereiche') },
+                  { value: 'stats', label: t('Stats', 'Statistiques', 'Werte') },
+                  { value: 'modifiers', label: t('Modifiers', 'Modificateurs', 'Modifikatoren') },
+                  { value: 'materials', label: t('Materials', 'Matériaux', 'Materialien') },
+                  { value: 'resources', label: t('Resources', 'Ressources', 'Ressourcen') },
+                  { value: 'craft', label: t('Craft', 'Fabrication', 'Fertigung') },
+                  { value: 'identity', label: t('Identity', 'Identité', 'Identität') },
+                ]}
+                onValueChange={(value) => setDomainFilter(value ?? 'all')}
+                ariaLabel={t('Filter by domain', 'Filtrer par domaine', 'Nach Bereich filtern')}
+              />
+              <AppSelect
+                label={t('Category', 'Catégorie', 'Kategorie')}
+                value={typeFilter}
+                options={[{ value: 'all', label: t('All categories', 'Toutes les catégories', 'Alle Kategorien') }, ...typeOptions.map((type) => ({ value: type, label: typeLabel(type, lang) }))]}
+                onValueChange={(value) => setTypeFilter(value ?? 'all')}
+                ariaLabel={t('Filter by type', 'Filtrer par type', 'Nach Typ filtern')}
+              />
+              <AppSelect
+                label={t('Impact', 'Impact', 'Auswirkung')}
+                value={impactFilter}
+                options={[
+                  { value: 'all', label: t('All impacts', 'Tous les impacts', 'Alle Auswirkungen') },
+                  { value: 'buffs', label: t('Improvements', 'Améliorations', 'Verbesserungen') },
+                  { value: 'nerfs', label: t('Reductions', 'Réductions', 'Abschwächungen') },
+                  { value: 'neutral', label: t('Neutral', 'Neutre', 'Neutral') },
+                ]}
+                onValueChange={(value) => setImpactFilter(value ?? 'all')}
+                ariaLabel={t('Filter by impact', 'Filtrer par impact', 'Nach Auswirkung filtern')}
+              />
             </>
-          )}
-        </Paper>
+          ) },
+          { key: 'order', title: t('Order', 'Ordre', 'Reihenfolge'), children: (
+            <AppSelect
+              label={t('Sort by', 'Trier par', 'Sortieren nach')}
+              value={sortOption}
+              options={[
+                { value: 'status', label: t('Status', 'Statut', 'Status') },
+                { value: 'name', label: t('Name', 'Nom', 'Name') },
+                { value: 'type', label: t('Category', 'Catégorie', 'Kategorie') },
+              ]}
+              onValueChange={(value) => setSortOption(value ?? 'status')}
+              ariaLabel={t('Sort changes', 'Trier les changements', 'Änderungen sortieren')}
+            />
+          ) },
+        ]}
+      />
+
+      {loadedPair && (
+        filteredRows.length === 0 ? (
+          <SurfaceState
+            title={t('No differences match the selected filters.', 'Aucune différence ne correspond aux filtres sélectionnés.', 'Keine Unterschiede entsprechen den gewählten Filtern.')}
+          />
+        ) : (
+          <table className="changelog-table" aria-label={t('Dataset changes', 'Changements du dataset', 'Änderungen im Datensatz')}>
+            <thead>
+              <tr>
+                <th scope="col">{t('Name', 'Nom', 'Name')}</th>
+                <th scope="col" className="changelog-col-type">{t('Category', 'Catégorie', 'Kategorie')}</th>
+                <th scope="col">{t('Status', 'Statut', 'Status')}</th>
+                <th scope="col" className="changelog-col-summary">{t('Changes', 'Changements', 'Änderungen')}</th>
+                <th scope="col"><span className="if-visually-hidden">{t('Details', 'Détails', 'Details')}</span></th>
+              </tr>
+            </thead>
+            {filteredRows.map((row) => {
+              const open = expandedRows.has(row.id);
+              return (
+                <tbody key={row.id} data-open={open}>
+                  <tr className="changelog-row">
+                    <th scope="row"><ChangeIdentity row={row} imageUrl={rowImages.get(row.id)} /></th>
+                    <td className="changelog-col-type">{typeLabel(row.type, lang)}</td>
+                    <td><span className="changelog-status" data-status={row.status}>{statusLabel(row.status)}</span></td>
+                    <td className="changelog-col-summary">{summaryText(row)}</td>
+                    <td className="changelog-col-toggle">
+                      <button type="button" aria-expanded={open} aria-controls={`change-${row.id}`} onClick={() => toggleRow(row.id)}
+                        aria-label={`${open ? t('Hide details', 'Masquer les détails', 'Details ausblenden') : t('Show details', 'Afficher les détails', 'Details anzeigen')} — ${row.name}`}>
+                        <ChevronRightIcon sx={{ fontSize: 18 }} />
+                      </button>
+                    </td>
+                  </tr>
+                  {open && (
+                    <tr className="changelog-detail" id={`change-${row.id}`}>
+                      <td colSpan={5}>
+                        {row.detailItems.length === 0 ? <p>{row.details}</p> : (
+                          <div className="changelog-detail-grid">
+                            {row.detailItems.map((item) => (
+                              <div key={item.id} className="changelog-detail-card" data-tone={item.tone}>
+                                <span>{item.label}</span>
+                                {item.before && item.after ? (
+                                  <span className="changelog-before-after"><s>{item.before}</s><ArrowForwardIcon aria-hidden="true" sx={{ fontSize: 14 }} /><strong>{item.after}</strong></span>
+                                ) : <strong>{item.after ?? item.before ?? '—'}</strong>}
+                                {item.delta && <small>{item.delta}</small>}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              );
+            })}
+          </table>
+        )
       )}
     </PageLayout>
   );

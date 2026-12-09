@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from 'react';
 import { FONT_DISPLAY, FONT_MONO } from '../theme';
 import {
+  CheckIcon,
   CloudSyncOutlinedIcon,
   GroupsOutlinedIcon,
   HandymanOutlinedIcon,
@@ -26,7 +27,6 @@ import {
 } from './account/accountHelpers';
 import { useAccountController } from './account/useAccountController';
 import { AppButton } from './ui/controls';
-import { AppChip } from './ui/data-display/AppChip';
 import { AppAlert } from './ui/feedback';
 import { SurfaceState } from './ui/feedback/SurfaceState';
 import { PageHeader } from './ui/page/PageHeader';
@@ -43,7 +43,6 @@ export function AccountPage() {
     theme,
     activeTab,
     setActiveTab,
-    activeDataset,
     syncStatus,
     syncError,
     desktopAuthError,
@@ -110,7 +109,7 @@ export function AccountPage() {
               'Modifications en attente de synchronisation',
               'Änderungen warten auf Synchronisierung',
             )
-          : t('Cloud connected', 'Connecté au cloud', 'Mit der Cloud verbunden');
+          : t('Synced', 'Synchronisé', 'Synchronisiert');
 
   if (loading)
     return (
@@ -125,35 +124,16 @@ export function AccountPage() {
 
   return (
     <PageLayout sx={{ maxWidth: 1640, gap: 2.5 }}>
-      <PageHeader
-        title={t('Account', 'Compte', 'Konto')}
-        description={
-          user ? (
-            <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-              {t(
-                'Your collection. Your crew. Your way to craft.',
-                'Votre collection. Votre équipage. Votre façon de fabriquer.',
-                'Deine Sammlung. Deine Crew. Dein Crafting.',
-              )}
-            </Box>
-          ) : (
-            t(
-              'Take your crafting workspace with you.',
-              'Retrouvez votre espace de craft partout.',
-              'Dein Crafting-Arbeitsbereich, überall dabei.',
-            )
-          )
-        }
-        actions={
-          user ? (
-            <AppChip
-              label={`${(activeDataset.channel ?? 'live').toUpperCase()} · ${t('Account data', 'Données du compte', 'Kontodaten')}`}
-              outlined
-              size="sm"
-            />
-          ) : undefined
-        }
-      />
+      {!user && (
+        <PageHeader
+          title={t('Account', 'Compte', 'Konto')}
+          description={t(
+            'Take your crafting workspace with you.',
+            'Retrouvez votre espace de craft partout.',
+            'Dein Crafting-Arbeitsbereich, überall dabei.',
+          )}
+        />
+      )}
 
       {model.urlAuthError && (
         <AppAlert severity="error">
@@ -179,8 +159,6 @@ export function AccountPage() {
               gap: { xs: 1.25, sm: 2 },
               alignItems: 'center',
               flexWrap: 'wrap',
-              borderTop: '3px solid',
-              borderTopColor: 'primary.main',
             }}
           >
             <Avatar
@@ -199,7 +177,7 @@ export function AccountPage() {
             </Avatar>
             <Box sx={{ flex: 1, minWidth: 150 }}>
               <Typography
-                component="h2"
+                component="h1"
                 sx={{
                   fontFamily: FONT_DISPLAY,
                   fontSize: { xs: '1.05rem', sm: '1.35rem' },
@@ -207,10 +185,11 @@ export function AccountPage() {
                   overflowWrap: 'anywhere',
                 }}
               >
-                {user.displayName}
+                <span className="if-visually-hidden">{t('Account', 'Compte', 'Konto')} · </span>{user.displayName}
               </Typography>
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 @{user.username}
+                {account?.rsi?.handle ? ` · RSI ${account.rsi.handle}${account.rsi.verifiedAt ? t(', verified', ', vérifié', ', verifiziert') : ''}` : ''}
               </Typography>
             </Box>
             <Box
@@ -229,26 +208,28 @@ export function AccountPage() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: 0.75,
-                  color: syncError ? 'warning.main' : 'text.secondary',
+                  color: syncError || syncStatus === 'error' ? 'warning.main' : syncStatus === 'syncing' || syncStatus === 'pending' ? 'text.secondary' : 'success.main',
                   fontSize: '.75rem',
                   mr: { xs: 0, sm: 1 },
                   flex: { xs: '1 0 100%', sm: '0 1 auto' },
                 }}
               >
-                <CloudSyncOutlinedIcon sx={{ fontSize: 17 }} />
+                {syncError || syncStatus !== 'idle' ? <CloudSyncOutlinedIcon sx={{ fontSize: 17 }} /> : <CheckIcon sx={{ fontSize: 16 }} />}
                 {syncLabel}
               </Box>
               <AppButton
-                variant="secondary"
+                variant="ghost"
                 size="sm"
                 icon={<RefreshOutlinedIcon sx={{ fontSize: 16 }} />}
                 loading={sessionAction.busy}
                 disabled={syncStatus === 'syncing'}
+                ariaLabel={t('Refresh', 'Actualiser', 'Aktualisieren')}
+                title={t('Refresh', 'Actualiser', 'Aktualisieren')}
                 onClick={() => {
                   void handleRefresh();
                 }}
               >
-                {t('Refresh', 'Actualiser', 'Aktualisieren')}
+                <span className="if-visually-hidden">{t('Refresh', 'Actualiser', 'Aktualisieren')}</span>
               </AppButton>
               <AppButton
                 variant="ghost"

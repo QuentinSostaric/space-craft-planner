@@ -683,3 +683,6 @@ details[open] > summary ~ * { animation: workspace-enter var(--motion-state) var
   .contract-facts { grid-template-columns: minmax(0, 1fr); }
   .contract-facts > div { border-right: 0 !important; }
 }
+
+/* Account guest: localised schematic in place of screenshots. */
+.account-schematic { display: block; width: 100%; max-height: 340px; font-family: inherit; animation: workspace-enter var(--motion-state) var(--motion-ease) both; }
