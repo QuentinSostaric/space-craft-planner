@@ -1,15 +1,14 @@
-import { Box, Divider, Paper, Stack, Typography, alpha, useTheme, motion } from '../ui/system';
+import { Box, Stack, Typography, alpha, useTheme, motion } from '../ui/system';
 import { Card, Link } from './ui/primitives';
 import { AppProgressBar } from './ui/feedback';
 import { AppChip } from './ui/data-display/AppChip';
-import { BusinessOutlinedIcon, FilterListOffOutlinedIcon, FlagIcon, ImageNotSupportedOutlinedIcon, LeaderboardOutlinedIcon, MilitaryTechOutlinedIcon, PaidOutlinedIcon, ChevronRightIcon, OpenInNewIcon, PlaceOutlinedIcon, PublicOutlinedIcon, TravelExploreOutlinedIcon, VerifiedOutlinedIcon } from '../ui/icons';
+import { ExpandMoreIcon, FilterListOffOutlinedIcon, TuneIcon, FlagIcon, LeaderboardOutlinedIcon, MilitaryTechOutlinedIcon, PaidOutlinedIcon, ChevronRightIcon, OpenInNewIcon, PlaceOutlinedIcon, PublicOutlinedIcon, TravelExploreOutlinedIcon, VerifiedOutlinedIcon } from '../ui/icons';
 import { memo, startTransition, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getMainContentScrollRoot, useInfiniteScroll } from '../hooks/useInfiniteScroll';
 import { BlueprintCard } from './BlueprintGrid';
-import { AppGlyph } from './ui/AppGlyph';
-import { AppButton, AppSelect, AppTextField } from './ui/controls';
+import { AppButton, AppSelect, AppTextField, AppToggleGroup } from './ui/controls';
 import { SurfaceState } from './ui/feedback';
-import { PageHeader, PageLayout, ResponsiveFilters } from './ui/page';
+import { FilterSheet, PageHeader, PageLayout } from './ui/page';
 import { CategoryBadge } from './ui/Badge';
 import { DatasetTooOldNotice } from './ui/DatasetTooOldNotice';
 import { PageStatCard } from './ui/PageStatCard';
@@ -25,12 +24,12 @@ import {
   getMissionBlueprintDropChance,
   getMissionContractName,
   formatScaleLabel,
-  formatStandingLabel,
   ls,
   STANDING_OPTIONS,
 } from '../utils/crafting';
 import { missionPathFromSlug, missionSlugFromContract, missionSlugFromPathname, navigateToPath, toSlug } from '../utils/slug';
 import { shouldHandleInternalLinkClick } from '../utils/spaLinks';
+import { useBreadcrumb } from '../services/breadcrumb';
 import { sanitizeExternalHttpsUrl } from '../utils/urlSafety';
 import type {
   Blueprint,
@@ -47,7 +46,6 @@ import type {
 import { FONT_DISPLAY, FONT_MONO, TEXT_LABEL, TEXT_LABEL_LG, TEXT_LABEL_SM} from '../theme';
 import { MissionWorkspace } from './missions/MissionWorkspace';
 
-const FONT_HEADING = FONT_DISPLAY;
 
 const MISSION_SORT_OPTIONS: { value: MissionSort; label: LocalizedString }[] = [
   { value: 'name-asc', label: ls('Mission name', 'Nom de mission', 'Missionsname') },
@@ -284,9 +282,12 @@ function MissionFact({
 function MissionPayoutFact({
   contract,
   group,
+  bare = false,
 }: {
   contract: MissionContract;
   group: MissionRewardFactionGroup;
+  /** Render the value only, for a definition list that carries its own label. */
+  bare?: boolean;
 }) {
   const { t, lang } = useI18n();
   const explicitReward = contract.payout?.rewardUec ?? null;
@@ -294,14 +295,10 @@ function MissionPayoutFact({
   const employerRange = group.payoutRange ?? null;
 
   if (explicitReward === null && !difficulty && !employerRange) {
-    return null;
+    return bare ? <Typography variant="body2" sx={{ color: 'text.secondary' }}>{t('Calculated in game', 'Calculé en jeu', 'Im Spiel berechnet')}</Typography> : null;
   }
 
-  return (
-    <MissionFact
-      icon={<PaidOutlinedIcon fontSize="small" />}
-      label={t('Payout', 'Paiement', 'Auszahlung')}
-      value={
+  const value = (
         <Stack spacing={0.5}>
           {explicitReward !== null && explicitReward > 0 ? (
             <Typography variant="body2" sx={{ fontWeight: 700 }}>{formatUec(explicitReward)}</Typography>
@@ -320,11 +317,17 @@ function MissionPayoutFact({
             <Typography variant="caption" sx={{ color: 'text.disabled' }}>
               {t('This employer pays', 'Cet employeur paie', 'Dieser Auftraggeber zahlt')} {formatUec(employerRange.minRewardUec)}
               {' – '}{formatUec(employerRange.maxRewardUec)}
-              {' '}({t('across', 'sur', 'über')} {employerRange.missionCount} {t('missions', 'missions')})
+              {' '}({t('across', 'sur', 'über')} {employerRange.missionCount} {t('missions', 'missions', 'Missionen')})
             </Typography>
           )}
         </Stack>
-      }
+  );
+  if (bare) return value;
+  return (
+    <MissionFact
+      icon={<PaidOutlinedIcon fontSize="small" />}
+      label={t('Payout', 'Paiement', 'Auszahlung')}
+      value={value}
     />
   );
 }
@@ -487,284 +490,231 @@ function MissionsFilterBar({
   onSearchChange: (v: string) => void;
 }) {
   const { t, lang } = useI18n();
-  const theme = useTheme();
-  const hasActiveFilters =
-    locationFilter !== null ||
-    employerFilter !== null ||
-    legalityFilter !== 'all' ||
-    standingBucketFilter !== 'all' ||
-    rewardBlueprintFilter !== null ||
-    resourceObjectiveMode !== 'all';
-  const compactControlSx = { minHeight: 32, fontSize: TEXT_LABEL };
+  const [sheetOpen, setSheetOpen] = useState(false);
   const stringOptions = (options: string[]) => options.map((value) => ({ label: value, value }));
-  const resetFilters = () => {
-    onLocationChange(null);
-    onEmployerChange(null);
-    onLegalityChange('all');
-    onStandingBucketChange('all');
-    onRewardBlueprintChange(null);
-    onResourceObjectiveModeChange('all');
-  };
-
-  const advancedActiveCount = [employerFilter, locationFilter, rewardBlueprintFilter].filter(Boolean).length
-    + (standingBucketFilter !== 'all' ? 1 : 0)
-    + (resourceObjectiveMode !== 'all' ? 1 : 0);
-  const filters = (
-    <Paper
-      variant="outlined"
-      component="section"
-      aria-label={t('Mission filters', 'Filtres de mission')}
-      sx={{
-        p: { xs: 1.25, md: 1.5 },
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 1.25,
-        borderColor: alpha(theme.palette.primary.main, 0.14),
-        backgroundColor: alpha(theme.palette.background.default, 0.24),
-      }}
-    >
-      <Stack
-        direction={{ xs: 'column', xl: 'row' }}
-        spacing={1}
-        justifyContent="space-between"
-        alignItems={{ xs: 'stretch', xl: 'center' }}
-      >
-        <Typography component="h2" sx={{ fontSize: '0.875rem', fontWeight: 700 }}>
-          {t('Mission filters', 'Filtres des missions', 'Missionsfilter')}
-        </Typography>
-        {hasActiveFilters && (
-          <AppButton
-            variant="secondary"
-            size="sm"
-            icon={<FilterListOffOutlinedIcon />}
-            onClick={resetFilters}
-            ariaLabel={t('Reset mission filters', 'Réinitialiser les filtres de mission', 'Missionsfilter zurücksetzen')}
-            sx={{ whiteSpace: 'nowrap', alignSelf: { xs: 'flex-start', xl: 'center' } }}
-          >
-            {t('Reset filters', 'Réinitialiser', 'Filter zurücksetzen')}
-          </AppButton>
-        )}
-      </Stack>
-
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'minmax(0, 1fr) minmax(190px, 0.4fr)', xl: 'minmax(0, 1fr) minmax(190px, 0.35fr) auto' }, gap: 1, alignItems: 'center' }}>
-        <Box sx={{ position: 'relative' }}>
-          <Box sx={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', zIndex: 1, color: 'text.secondary', lineHeight: 0, pointerEvents: 'none' }}>
-            <AppGlyph name="search" size={18} />
-          </Box>
-          <AppTextField
-            type="search"
-            placeholder={t('Search contracts…', 'Rechercher des contrats…', 'Aufträge suchen…')}
-            value={search}
-            onValueChange={onSearchChange}
-            ariaLabel={t('Search missions', 'Rechercher des missions', 'Missionen durchsuchen')}
-            sx={{ ...compactControlSx, width: '100%', pl: 4 }}
-          />
-        </Box>
-        <AppSelect
-          value={sortBy}
-          options={MISSION_SORT_OPTIONS.map((option) => ({ value: option.value, label: loc(option.label, lang) }))}
-          onValueChange={(value) => { if (value) onSortChange(value); }}
-          ariaLabel={t('Sort missions', 'Trier les missions', 'Missionen sortieren')}
-          sx={compactControlSx}
-        />
-      <Box role="group" aria-label={t('Legality filter', 'Filtre de légalité', 'Legalitätsfilter')} sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
-        {[
-          { value: 'all', label: t('All', 'Tous', 'Alle') },
-          { value: 'lawful', label: t('Lawful', 'Légal', 'Legal') },
-          { value: 'unlawful', label: t('Unlawful', 'Illégal', 'Illegal') },
-        ].map((option) => (
-          <AppButton
-            key={option.value}
-            variant={legalityFilter === option.value ? 'primary' : 'secondary'}
-            size="sm"
-            ariaPressed={legalityFilter === option.value}
-            ariaLabel={`${t('Show', 'Afficher', 'Anzeigen:')} ${option.label.toLowerCase()}`}
-            onClick={() => onLegalityChange(option.value)}
-          >
-            {option.label}
-          </AppButton>
-        ))}
-      </Box>
-      </Box>
-
-      {/* Secondary filters fold away; the summary counts those in use. */}
-      <details className="workspace-disclosure mission-more-filters" open={advancedActiveCount > 0 || undefined}>
-        <summary>
-          <strong>{t('More filters', 'Plus de filtres', 'Weitere Filter')}</strong>
-          {advancedActiveCount > 0 && (
-            <span className="fabricator-disclosure-note">
-              {advancedActiveCount === 1
-                ? t('1 active', '1 actif', '1 aktiv')
-                : t(`${advancedActiveCount} active`, `${advancedActiveCount} actifs`, `${advancedActiveCount} aktiv`)}
-            </span>
-          )}
-        </summary>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(5, minmax(0, 1fr))' }, gap: 1, pt: 1 }}>
-        <AppSelect
-          value={employerFilter}
-          options={stringOptions(employers)}
-          onValueChange={onEmployerChange}
-          placeholder={t('Employer', 'Employeur', 'Auftraggeber')}
-          ariaLabel={t('Filter by employer', 'Filtrer par employeur', 'Nach Auftraggeber filtern')}
-          clearable
-          filterable
-          sx={compactControlSx}
-        />
-        <AppSelect
-          value={locationFilter}
-          options={stringOptions(locations)}
-          onValueChange={onLocationChange}
-          placeholder={t('Location', 'Lieu', 'Ort')}
-          ariaLabel={t('Filter by location', 'Filtrer par lieu', 'Nach Ort filtern')}
-          clearable
-          filterable
-          sx={compactControlSx}
-        />
-        <AppSelect
-          value={rewardBlueprintFilter}
-          options={stringOptions(rewardBlueprints)}
-          onValueChange={onRewardBlueprintChange}
-          placeholder={t('Reward blueprint', 'Blueprint en récompense', 'Belohnungs-Blueprint')}
-          ariaLabel={t('Filter by reward blueprint', 'Filtrer par blueprint récompense', 'Nach Belohnungs-Blueprint filtern')}
-          clearable
-          filterable
-          sx={compactControlSx}
-        />
-        <AppSelect
-          value={standingBucketFilter}
-          options={STANDING_OPTIONS.map((option) => ({ value: option.value, label: loc(option.label, lang) }))}
-          onValueChange={(value) => { if (value) onStandingBucketChange(value); }}
-          ariaLabel={t('Standing requirement', 'Réputation requise', 'Benötigter Ruf')}
-          sx={compactControlSx}
-        />
-        <AppSelect
-          value={resourceObjectiveMode}
-          options={RESOURCE_OBJECTIVE_OPTIONS.map((option) => ({ value: option.value, label: loc(option.label, lang) }))}
-          onValueChange={(value) => { if (value) onResourceObjectiveModeChange(value); }}
-          ariaLabel={t('Resource objective filter', 'Filtre d’objectif de ressource', 'Filter für Ressourcenziele')}
-          sx={compactControlSx}
-        />
-      </Box>
-      </details>
-    </Paper>
-  );
+  const chips = [
+    employerFilter && { key: 'employer', label: `${t('Employer', 'Employeur', 'Auftraggeber')} : ${employerFilter}`, clear: () => onEmployerChange(null) },
+    locationFilter && { key: 'location', label: `${t('Location', 'Lieu', 'Ort')} : ${locationFilter}`, clear: () => onLocationChange(null) },
+    rewardBlueprintFilter && { key: 'blueprint', label: `${t('Blueprint', 'Blueprint', 'Blueprint')} : ${rewardBlueprintFilter}`, clear: () => onRewardBlueprintChange(null) },
+    standingBucketFilter !== 'all' && { key: 'standing', label: `${t('Reputation', 'Réputation', 'Ruf')} : ${loc(STANDING_OPTIONS.find((option) => option.value === standingBucketFilter)?.label ?? STANDING_OPTIONS[0].label, lang)}`, clear: () => onStandingBucketChange('all') },
+    resourceObjectiveMode !== 'all' && { key: 'objective', label: loc(RESOURCE_OBJECTIVE_OPTIONS.find((option) => option.value === resourceObjectiveMode)?.label ?? RESOURCE_OBJECTIVE_OPTIONS[0].label, lang), clear: () => onResourceObjectiveModeChange('all') },
+  ].filter((chip): chip is { key: string; label: string; clear: () => void } => Boolean(chip));
+  const clearSheet = () => { for (const chip of chips) chip.clear(); };
 
   return (
-    <ResponsiveFilters
-      title={t('Mission filters and sort', 'Filtres et tri des missions', 'Missionsfilter und Sortierung')}
-      triggerLabel={t('Filters and sort', 'Filtres et tri', 'Filter und Sortierung')}
-      closeLabel={t('Show missions', 'Afficher les missions', 'Missionen anzeigen')}
-      dismissLabel={t('Close mission filters', 'Fermer les filtres de mission', 'Missionsfilter schließen')}
-      summary={hasActiveFilters ? t('Filters active', 'Filtres actifs', 'Filter aktiv') : t('All missions', 'Toutes les missions', 'Alle Missionen')}
-    >
-      {filters}
-    </ResponsiveFilters>
+    <Box component="section" aria-label={t('Mission filters', 'Filtres des missions', 'Missionsfilter')} sx={{ display: 'grid', gap: 1 }}>
+      <div className="bp-toolbar">
+        <AppTextField
+          type="search"
+          placeholder={t('Contract, employer, location, blueprint…', 'Contrat, employeur, lieu, blueprint…', 'Auftrag, Auftraggeber, Ort, Blueprint…')}
+          value={search}
+          onValueChange={onSearchChange}
+          ariaLabel={t('Search missions', 'Rechercher des missions', 'Missionen durchsuchen')}
+          fieldSx={{ flex: '1 1 280px', minWidth: 0 }}
+          sx={{ minHeight: 38 }}
+        />
+        <AppToggleGroup
+          value={legalityFilter}
+          options={[
+            { value: 'all', label: t('All', 'Tous', 'Alle') },
+            { value: 'lawful', label: t('Lawful', 'Légal', 'Legal') },
+            { value: 'unlawful', label: t('Unlawful', 'Illégal', 'Illegal') },
+          ]}
+          onValueChange={onLegalityChange}
+          ariaLabel={t('Legality filter', 'Filtre de légalité', 'Legalitätsfilter')}
+          partSx={{ button: { minHeight: 38, px: 1.5, fontSize: '0.8125rem' } }}
+        />
+        <AppButton
+          variant="secondary"
+          ariaPressed={sheetOpen}
+          ariaLabel={chips.length
+            ? t(`Filters, ${chips.length} active`, `Filtres, ${chips.length} actif${chips.length > 1 ? 's' : ''}`, `Filter, ${chips.length} aktiv`)
+            : t('Filters', 'Filtres', 'Filter')}
+          startIcon={<TuneIcon sx={{ fontSize: 16 }} />}
+          onClick={() => setSheetOpen(true)}
+          sx={{ minHeight: 38, flexShrink: 0, borderColor: chips.length ? 'primary.main' : undefined }}
+        >
+          {t('Filters', 'Filtres', 'Filter')}
+          {chips.length > 0 && <span className="bp-filter-count" aria-hidden="true">{chips.length}</span>}
+        </AppButton>
+      </div>
+      {chips.length > 0 && (
+        <div className="bp-active-filters" role="group" aria-label={t('Active filters', 'Filtres actifs', 'Aktive Filter')}>
+          {chips.map((chip) => (
+            <AppChip key={chip.key} label={chip.label} size="sm" tone="primary" onRemove={chip.clear}
+              removeLabel={t(`Remove filter ${chip.label}`, `Retirer le filtre ${chip.label}`, `Filter ${chip.label} entfernen`)} />
+          ))}
+          <AppButton variant="ghost" size="sm" startIcon={<FilterListOffOutlinedIcon sx={{ fontSize: 14 }} />} onClick={clearSheet}
+            ariaLabel={t('Reset mission filters', 'Réinitialiser les filtres de mission', 'Missionsfilter zurücksetzen')}>
+            {t('Clear all', 'Tout effacer', 'Alle löschen')}
+          </AppButton>
+        </div>
+      )}
+      <FilterSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        title={t('Mission filters', 'Filtres des missions', 'Missionsfilter')}
+        closeLabel={t('Close mission filters', 'Fermer les filtres de mission', 'Missionsfilter schließen')}
+        clearLabel={t('Clear all', 'Tout effacer', 'Alle löschen')}
+        showLabel={t('Show missions', 'Afficher les missions', 'Missionen anzeigen')}
+        canClear={chips.length > 0}
+        onClear={clearSheet}
+        groups={[
+          {
+            key: 'order',
+            title: t('Order', 'Ordre', 'Reihenfolge'),
+            children: (
+              <AppSelect
+                label={t('Sort by', 'Trier par', 'Sortieren nach')}
+                value={sortBy}
+                options={MISSION_SORT_OPTIONS.map((option) => ({ value: option.value, label: loc(option.label, lang) }))}
+                onValueChange={(value) => { if (value) onSortChange(value); }}
+                ariaLabel={t('Sort missions', 'Trier les missions', 'Missionen sortieren')}
+              />
+            ),
+          },
+          {
+            key: 'contract',
+            title: t('Contract', 'Contrat', 'Auftrag'),
+            children: (
+              <>
+                <AppSelect label={t('Employer', 'Employeur', 'Auftraggeber')} value={employerFilter} options={stringOptions(employers)} onValueChange={onEmployerChange}
+                  placeholder={t('Any employer', 'Tous les employeurs', 'Alle Auftraggeber')} ariaLabel={t('Filter by employer', 'Filtrer par employeur', 'Nach Auftraggeber filtern')} clearable filterable />
+                <AppSelect label={t('Location', 'Lieu', 'Ort')} value={locationFilter} options={stringOptions(locations)} onValueChange={onLocationChange}
+                  placeholder={t('Any location', 'Tous les lieux', 'Alle Orte')} ariaLabel={t('Filter by location', 'Filtrer par lieu', 'Nach Ort filtern')} clearable filterable />
+                <AppSelect label={t('Required reputation', 'Réputation requise', 'Benötigter Ruf')} value={standingBucketFilter} options={STANDING_OPTIONS.map((option) => ({ value: option.value, label: loc(option.label, lang) }))}
+                  onValueChange={(value) => { if (value) onStandingBucketChange(value); }} ariaLabel={t('Standing requirement', 'Réputation requise', 'Benötigter Ruf')} />
+                <AppSelect label={t('Resource objective', 'Objectif de ressource', 'Ressourcenziel')} value={resourceObjectiveMode} options={RESOURCE_OBJECTIVE_OPTIONS.map((option) => ({ value: option.value, label: loc(option.label, lang) }))}
+                  onValueChange={(value) => { if (value) onResourceObjectiveModeChange(value); }} ariaLabel={t('Resource objective filter', 'Filtre d’objectif de ressource', 'Filter für Ressourcenziele')} />
+              </>
+            ),
+          },
+          {
+            key: 'rewards',
+            title: t('Rewards', 'Récompenses', 'Belohnungen'),
+            children: (
+              <AppSelect label={t('Reward blueprint', 'Blueprint en récompense', 'Belohnungs-Blueprint')} value={rewardBlueprintFilter} options={stringOptions(rewardBlueprints)} onValueChange={onRewardBlueprintChange}
+                placeholder={t('Any blueprint', 'Tous les blueprints', 'Alle Blueprints')} ariaLabel={t('Filter by reward blueprint', 'Filtrer par blueprint récompense', 'Nach Belohnungs-Blueprint filtern')} clearable filterable />
+            ),
+          },
+        ]}
+      />
+    </Box>
   );
 }
 
-const ContractRow = memo(function ContractRow({
-  contract,
-  group,
-  onOpen,
-}: {
-  contract: MissionContract;
-  group: MissionRewardFactionGroup;
+type ContractRowEntry = { contract: MissionContract; group: MissionRewardFactionGroup };
+
+function getMissionStandingName(contract: MissionContract): string | null {
+  let best: MissionRequiredStanding | null = null;
+  for (const standing of contract.minimumRequiredStandings) {
+    if (!best || (standing.minReputation ?? 0) > (best.minReputation ?? 0)) best = standing;
+  }
+  return best && (best.minReputation ?? 0) > 0 ? best.standingName : null;
+}
+
+/** Sortable contract table, grouped by employer; each group folds. */
+function ContractTable({ rows, sortBy, onSortChange, onOpen }: {
+  rows: ContractRowEntry[];
+  sortBy: MissionSort;
+  onSortChange: (sort: MissionSort) => void;
   onOpen: (contract: MissionContract, group: MissionRewardFactionGroup) => void;
 }) {
-  const { lang, t } = useI18n();
-  const theme = useTheme();
-  const contractName = getMissionContractName(contract) ?? t('Unnamed contract', 'Contrat sans nom');
-  const employerName = getMissionEmployerName(contract, group);
-  const primaryLocation = getPrimaryMissionLocation(contract);
-  const blueprintCount = getMissionRewardedBlueprintCount(contract);
-  const dropChance = getMissionBlueprintDropChance(contract);
-  const isLawful = (group.faction?.factionType?.toLowerCase() ?? '') !== 'unlawful';
-  const scale = contract.availability.derivedScale;
-  const href = missionPathFromSlug(getMissionSlug(contract, group));
+  const { t, lang } = useI18n();
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+  const groups = useMemo(() => {
+    const byEmployer = new Map<string, { name: string; lawful: boolean; rows: ContractRowEntry[] }>();
+    for (const row of rows) {
+      const name = getMissionEmployerName(row.contract, row.group);
+      const entry = byEmployer.get(name) ?? { name, lawful: (row.group.faction?.factionType?.toLowerCase() ?? '') !== 'unlawful', rows: [] };
+      entry.rows.push(row);
+      byEmployer.set(name, entry);
+    }
+    return [...byEmployer.values()];
+  }, [rows]);
+  const columns: Array<{ key: string; label: string; sorts: MissionSort[]; className?: string }> = [
+    { key: 'contract', label: t('Contract', 'Contrat', 'Auftrag'), sorts: ['name-asc'] },
+    { key: 'location', label: t('Location', 'Lieu', 'Ort'), sorts: ['location-asc'], className: 'contract-col-location' },
+    { key: 'reputation', label: t('Reputation', 'Réputation', 'Ruf'), sorts: ['standing-asc', 'standing-desc'], className: 'contract-col-reputation' },
+    { key: 'blueprints', label: 'Blueprints', sorts: ['blueprint-count-desc', 'blueprint-count-asc'], className: 'contract-col-blueprints' },
+    { key: 'chance', label: t('Chance', 'Chance', 'Chance'), sorts: ['chance-desc'], className: 'contract-col-chance' },
+  ];
+  const toggleGroup = (name: string) => setCollapsed((previous) => {
+    const next = new Set(previous);
+    if (next.has(name)) next.delete(name); else next.add(name);
+    return next;
+  });
 
   return (
-    <Box
-      component="tr"
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: { xs: 'minmax(0, 1fr) auto', sm: 'minmax(0,1fr) minmax(0,0.5fr) minmax(0,0.5fr) 96px' },
-        alignItems: 'center',
-        gap: 1,
-        px: 2,
-        py: 1,
-        borderBottom: `1px solid ${theme.palette.ui.border}`,
-        '&:hover': { backgroundColor: alpha(theme.palette.primary.main, 0.04) },
-        transition: motion('background-color'),
-      }}
-    >
-      <Box component="td" sx={{ minWidth: 0 }}>
-        <Box
-          component="a"
-          href={href}
-          onClick={(event) => {
-            if (!shouldHandleInternalLinkClick(event)) return;
-            event.preventDefault();
-            onOpen(contract, group);
-          }}
-          aria-label={`${t('Open mission dossier', 'Ouvrir le dossier mission')}: ${contractName}`}
-          sx={{
-            display: 'inline-block',
-            maxWidth: '100%',
-            color: 'text.primary',
-            textDecoration: 'none',
-            '&:hover': { color: 'primary.main', textDecoration: 'underline' },
-            '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 2 },
-          }}
-        >
-          <Typography noWrap sx={{ fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: '0.875rem', color: 'inherit' }}>
-            {contractName}
-          </Typography>
-        </Box>
-        <Typography noWrap sx={{ fontSize: TEXT_LABEL, color: 'text.secondary' }}>
-          {employerName}{primaryLocation ? ` · ${primaryLocation}` : ''}
-        </Typography>
-      </Box>
-
-      <Box component="td" sx={{ display: { xs: 'none', sm: 'flex' }, flexDirection: 'column', gap: 0.25, minWidth: 0 }}>
-        {scale && (
-          <Typography sx={{ fontSize: TEXT_LABEL, color: 'text.secondary', whiteSpace: 'nowrap' }}>
-            {formatScaleLabel(scale, lang)}
-          </Typography>
-        )}
-        <Typography sx={{ fontSize: TEXT_LABEL, color: isLawful ? 'success.main' : 'warning.main' }}>
-          {isLawful ? t('Lawful', 'Légal') : t('Unlawful', 'Illégal')}
-        </Typography>
-      </Box>
-
-      <Box component="td" sx={{ display: { xs: 'none', sm: 'block' }, minWidth: 0 }}>
-        <Typography sx={{ fontSize: TEXT_LABEL, color: 'text.secondary' }}>
-          {blueprintCount} bp
-        </Typography>
-      </Box>
-
-      <Box component="td" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.75, flexShrink: 0 }}>
-        {dropChance > 0 && (
-          <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.78rem', fontWeight: 700, color: 'primary.main' }}>
-            {formatProbabilityPercent(dropChance)}
-          </Typography>
-        )}
-        <Box
-          component="a"
-          href={href}
-          onClick={(event) => {
-            if (!shouldHandleInternalLinkClick(event)) return;
-            event.preventDefault();
-            onOpen(contract, group);
-          }}
-          aria-label={`${t('Open mission dossier', 'Ouvrir le dossier mission')}: ${contractName}`}
-          sx={{ display: 'inline-flex', color: 'text.secondary', p: 0.5, borderRadius: 1 }}
-        >
-          <ChevronRightIcon sx={{ fontSize: '1rem' }} />
-        </Box>
-      </Box>
-    </Box>
+    <table className="contract-table" aria-label={t('Contract list', 'Liste des contrats', 'Auftragsliste')}>
+      <thead>
+        <tr>
+          {columns.map((column) => {
+            const active = column.sorts.indexOf(sortBy);
+            const ariaSort = active < 0 ? 'none' : sortBy.endsWith('desc') ? 'descending' : 'ascending';
+            return (
+              <th key={column.key} scope="col" aria-sort={ariaSort} className={column.className}>
+                <button type="button" onClick={() => onSortChange(column.sorts[active < 0 ? 0 : (active + 1) % column.sorts.length])}>
+                  {column.label}
+                  {active >= 0 && <ExpandMoreIcon aria-hidden="true" className="contract-sort-mark" data-dir={sortBy.endsWith('desc') ? 'desc' : 'asc'} sx={{ fontSize: 14 }} />}
+                </button>
+              </th>
+            );
+          })}
+        </tr>
+      </thead>
+      {groups.map((group) => {
+        const open = !collapsed.has(group.name);
+        return (
+          <tbody key={group.name} className="contract-group" data-open={open}>
+            <tr className="contract-group-head">
+              <th scope="rowgroup" colSpan={5}>
+                <button type="button" aria-expanded={open} onClick={() => toggleGroup(group.name)}>
+                  <ChevronRightIcon aria-hidden="true" className="contract-group-chevron" sx={{ fontSize: 16 }} />
+                  <span className="contract-group-mark" aria-hidden="true">{getEmployerInitials(group.name)}</span>
+                  <strong>{group.name}</strong>
+                  <span className="contract-legality" data-lawful={group.lawful}>{group.lawful ? t('Lawful', 'Légal', 'Legal') : t('Unlawful', 'Illégal', 'Illegal')}</span>
+                  <span className="contract-group-count">{group.rows.length === 1 ? t('1 contract', '1 contrat', '1 Auftrag') : t(`${group.rows.length} contracts`, `${group.rows.length} contrats`, `${group.rows.length} Aufträge`)}</span>
+                </button>
+              </th>
+            </tr>
+            {open && group.rows.map(({ contract, group: faction }) => {
+              const name = getMissionContractName(contract) ?? t('Unnamed contract', 'Contrat sans nom', 'Unbenannter Auftrag');
+              const href = missionPathFromSlug(getMissionSlug(contract, faction));
+              const chance = getMissionBlueprintDropChance(contract);
+              const count = getMissionRewardedBlueprintCount(contract);
+              const scale = contract.availability.derivedScale;
+              const subline = [scale ? formatScaleLabel(scale, lang) : null, contract.difficulty ? loc(contract.difficulty.label, lang) : null].filter(Boolean).join(' · ');
+              return (
+                <tr key={getContractKey(contract)} className="contract-row">
+                  <td>
+                    <a href={href} onClick={(event) => {
+                      if (!shouldHandleInternalLinkClick(event)) return;
+                      event.preventDefault();
+                      onOpen(contract, faction);
+                    }} aria-label={`${t('Open mission dossier', 'Ouvrir le dossier mission', 'Missionsakte öffnen')}: ${name}`}>{name}</a>
+                    {subline && <small>{subline}</small>}
+                  </td>
+                  <td className="contract-col-location">{getPrimaryMissionLocation(contract) ?? '—'}</td>
+                  <td className="contract-col-reputation">{getMissionStandingName(contract) ?? t('None', 'Aucune', 'Keiner')}</td>
+                  <td className="contract-col-blueprints">{count === 1 ? '1 blueprint' : `${count} blueprints`}</td>
+                  <td className="contract-col-chance">
+                    {chance > 0 ? (
+                      <span className="contract-chance">
+                        <span className="contract-chance-bar" aria-hidden="true"><span style={{ width: `${Math.round(chance * 100)}%` }} /></span>
+                        {formatProbabilityPercent(chance)}
+                      </span>
+                    ) : '—'}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        );
+      })}
+    </table>
   );
-});
+}
 
 const ContractCard = memo(function ContractCard({
   contract,
@@ -1165,139 +1115,12 @@ const ContractCard = memo(function ContractCard({
   );
 });
 
-function MissionHero({
-  contract,
-  group,
-}: {
-  contract: MissionContract;
-  group: MissionRewardFactionGroup;
-}) {
-  const { lang, t } = useI18n();
-  const theme = useTheme();
-  const employer = getMissionEmployer(contract, group);
-  const heroAsset = getMissionHeroAsset(contract, group);
-  const factionType = contract.faction?.factionType?.toLowerCase() ?? group.faction?.factionType?.toLowerCase() ?? '';
-  const isUnlawful = factionType === 'unlawful';
-  const locations = getMissionLocalities(contract);
-  const primaryLocation = locations[0] ?? t('Unknown theater', 'Théâtre inconnu');
-
-  return (
-    <Paper
-      variant="outlined"
-      sx={{
-        position: 'relative',
-        minHeight: { xs: 240, md: 320 },
-        overflow: 'hidden',
-        p: { xs: 2, md: 3 },
-        background: isUnlawful
-          ? `linear-gradient(135deg, ${alpha(theme.palette.error.main, 0.2)} 0%, ${alpha(theme.palette.background.paper, 0.96)} 48%, ${alpha(theme.palette.background.default, 0.98)} 100%)`
-          : `linear-gradient(135deg, ${alpha(theme.palette.secondary.main, 0.18)} 0%, ${alpha(theme.palette.primary.main, 0.12)} 42%, ${alpha(theme.palette.background.paper, 0.96)} 100%)`,
-        borderColor: theme.palette.ui.borderStrong,
-      }}
-    >
-      <Box
-        sx={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: `
-            radial-gradient(circle at top right, ${alpha(theme.palette.primary.main, 0.2)}, transparent 35%),
-            radial-gradient(circle at bottom left, ${alpha(theme.palette.secondary.main, 0.16)}, transparent 32%)
-          `,
-          pointerEvents: 'none',
-        }}
-      />
-
-      {heroAsset ? (
-        <Box
-          component="img"
-          src={heroAsset}
-          alt={employer?.displayName ?? primaryLocation}
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          sx={{
-            position: 'absolute',
-            right: { xs: -20, md: -8 },
-            bottom: { xs: -20, md: -12 },
-            width: { xs: 140, md: 220 },
-            height: { xs: 140, md: 220 },
-            objectFit: 'contain',
-            opacity: 0.18,
-            filter: 'drop-shadow(0 16px 32px rgba(0,0,0,0.35))',
-            pointerEvents: 'none',
-          }}
-        />
-      ) : (
-        <Box
-          sx={{
-            position: 'absolute',
-            right: 18,
-            bottom: 18,
-            color: alpha(theme.palette.text.primary, 0.12),
-            pointerEvents: 'none',
-          }}
-        >
-          <ImageNotSupportedOutlinedIcon sx={{ fontSize: 96 }} />
-        </Box>
-      )}
-
-      <Stack sx={{ position: 'relative', zIndex: 1, height: '100%', justifyContent: 'space-between' }}>
-        <Stack spacing={1.25}>
-          <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center' }}>
-            <ScaleBadge scale={contract.availability.derivedScale} label={formatScaleLabel(contract.availability.derivedScale, lang)} />
-            <AppChip
-              label={factionType === 'unlawful' ? t('Unlawful', 'Illégal') : t('Lawful', 'Légal')}
-              size="small"
-              color={factionType === 'unlawful' ? 'error' : 'success'}
-              variant="outlined"
-            />
-          </Box>
-          <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.14em' }}>
-            {t('Mission theater', 'Théâtre de mission')}
-          </Typography>
-          <Typography variant="h2" sx={{ lineHeight: 0.95 }}>
-            {primaryLocation}
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 420 }}>
-            {getMissionContractName(contract)}
-          </Typography>
-        </Stack>
-
-        <Stack spacing={1.25}>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-              {locations.map((location) => {
-                const iconName = getLocationIconName(location);
-                return (
-                  <AppChip
-                    key={location}
-                    label={location}
-                    size="small"
-                    variant="outlined"
-                    icon={iconName ? <StarCitizenLicensedIcon name={iconName} size={14} dimmed /> : undefined}
-                  />
-                );
-              })}
-            </Box>
-          <Box>
-              <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.12em' }}>
-                {t('Employer', 'Employeur')}
-              </Typography>
-              <Typography sx={{ fontFamily: FONT_HEADING, fontWeight: 700, fontSize: '1.25rem', lineHeight: 1, mt: 0.5 }}>
-                {employer?.displayName ?? group.contractorDisplayName}
-            </Typography>
-          </Box>
-        </Stack>
-      </Stack>
-    </Paper>
-  );
-}
-
 function MissionDetail({
   selection,
   blueprints,
   favoriteIds,
   inventoryIds,
   resources,
-  onBack,
   onBlueprintOpen,
   onToggleFavorite,
   onToggleInventory,
@@ -1307,13 +1130,11 @@ function MissionDetail({
   favoriteIds: string[];
   inventoryIds: string[];
   resources: Resource[];
-  onBack: () => void;
   onBlueprintOpen: (blueprintId: string) => void;
   onToggleFavorite: (blueprintId: string) => void;
   onToggleInventory: (blueprintId: string) => void;
 }) {
   const { t, lang } = useI18n();
-  const theme = useTheme();
   const { contract, group } = selection;
   const employer = getMissionEmployer(contract, group);
   const employerAssetUrl = getMissionEmployerAssetUrl(employer);
@@ -1322,280 +1143,159 @@ function MissionDetail({
   const missionBlueprints = useMemo(() => dedupeMissionBlueprints(contract, blueprints), [contract, blueprints]);
   const blueprintDropChance = getMissionBlueprintDropChance(contract);
 
+  const employerName = employer?.displayName ?? group.contractorDisplayName ?? t('Unknown employer', 'Employeur inconnu', 'Unbekannter Auftraggeber');
+  const factionType = contract.faction?.factionType?.toLowerCase() ?? group.faction?.factionType?.toLowerCase() ?? '';
+  const lawful = factionType !== 'unlawful';
+  const contractName = getMissionContractName(contract) ?? t('Unnamed contract', 'Contrat sans nom', 'Unbenannter Auftrag');
+  useBreadcrumb([
+    { label: t('Reputation', 'Réputation', 'Ruf'), href: '/missions' },
+    { label: t('All contracts', 'Tous les contrats', 'Alle Aufträge'), href: '/missions?view=contracts' },
+    { label: contractName },
+  ]);
+  const reputationTracks = group.reputationScopes
+    .filter((scope, index, all) => scope.standings && scope.standings.length > 0
+      && all.findIndex((candidate) => (candidate.displayName ?? candidate.scopeName) === (scope.displayName ?? scope.scopeName)) === index);
+  const standingText = (standing: MissionRequiredStanding) => {
+    const scope = standing.scopeName?.trim() || employerName;
+    const rank = standing.standingName?.trim();
+    const minimum = standing.minReputation != null && standing.minReputation > 0
+      ? ` (${standing.minReputation.toLocaleString(lang === 'fr' ? 'fr-FR' : lang === 'de' ? 'de-DE' : 'en-US')})`
+      : '';
+    return `${scope}${rank ? ` · ${rank}` : ''}${minimum}`;
+  };
+
   return (
     <>
       <PageHeader
         variant="compact"
-        eyebrow={t('Mission dossier', 'Dossier de mission')}
-        title={getMissionContractName(contract)}
-        description={`${employer?.displayName ?? group.contractorDisplayName}${localities[0] ? ` · ${localities[0]}` : ''}`}
+        title={contractName}
+        description={`${employerName}${localities[0] ? ` · ${localities[0]}` : ''}`}
         actions={(
-          <AppButton
-            variant="secondary"
-            size="sm"
-            icon={<AppGlyph name="arrow-left" size={18} />}
-            onClick={onBack}
-            ariaLabel={t('Back to missions', 'Retour aux missions')}
-          >
-            {t('Back to missions', 'Retour aux missions')}
-          </AppButton>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
+            <ScaleBadge scale={contract.availability.derivedScale} label={formatScaleLabel(contract.availability.derivedScale, lang)} />
+            <span className="contract-legality" data-lawful={lawful}>{lawful ? t('Lawful', 'Légal', 'Legal') : t('Unlawful', 'Illégal', 'Illegal')}</span>
+          </Box>
         )}
       />
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '300px minmax(0, 1fr)' }, gap: 'var(--workspace-gap)', alignItems: 'start' }}>
-        <Stack spacing={2}>
-          <MissionHero contract={contract} group={group} />
 
-        <Paper variant="outlined" sx={{ p: 2.5 }}>
-          <Stack spacing={2.25} divider={<Divider flexItem />}>
-            <MissionFact icon={<BusinessOutlinedIcon fontSize="small" />} label={t('Mission name', 'Mission')} value={getMissionContractName(contract)} />
-            <MissionPayoutFact contract={contract} group={group} />
-              <MissionFact
-                icon={<VerifiedOutlinedIcon fontSize="small" />}
-                label={t('Employer', 'Employeur')}
-                value={
-                  <Stack spacing={0.5}>
-                    <Stack direction="row" spacing={1.25} alignItems="center">
-                      {employerAssetUrl && (
-                        <Box
-                          component="img"
-                          src={employerAssetUrl}
-                          alt=""
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          sx={{
-                            width: 44,
-                            height: 44,
-                            p: 0.75,
-                            objectFit: 'contain',
-                            borderRadius: 'var(--sc-radius-panel)',
-                            border: (theme) => `1px solid ${theme.palette.divider}`,
-                            backgroundColor: (theme) => alpha(theme.palette.common.white, theme.palette.mode === 'dark' ? 0.03 : 0.75),
-                            flexShrink: 0,
-                          }}
-                        />
-                      )}
-                      <Typography variant="body2">{employer?.displayName ?? group.contractorDisplayName}</Typography>
-                    </Stack>
-                    {employerSourceUrl && (
-                      <Link
-                        href={employerSourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        underline="hover"
-                        sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: TEXT_LABEL }}
-                      >
-                        {t('Open source page', 'Ouvrir la source')}
-                        <OpenInNewIcon sx={{ fontSize: '0.9rem' }} />
-                      </Link>
-                    )}
-                </Stack>
-              }
-            />
-            <MissionFact
-              icon={<PublicOutlinedIcon fontSize="small" />}
-              label={t('Jurisdiction', 'Juridiction')}
-              value={
-                <Stack spacing={0.5}>
-                  <Typography variant="body2">
-                    {group.faction?.displayName ?? t('Unknown faction', 'Faction inconnue')}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                    {formatScaleLabel(contract.availability.derivedScale, lang)}
-                  </Typography>
-                </Stack>
-              }
-            />
-            {group.reputationScopes.length > 0 && group.reputationScopes.some((scope) => scope.standings && scope.standings.length > 0) && (
-              <MissionFact
-                icon={<LeaderboardOutlinedIcon fontSize="small" />}
-                label={t('Reputation tracks', 'Voies de réputation', 'Reputationswege')}
-                value={
-                  <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap">
-                    {group.reputationScopes
-                      .filter((scope, index, arr) =>
-                        scope.standings && scope.standings.length > 0 &&
-                        arr.findIndex((s) => (s.displayName ?? s.scopeName) === (scope.displayName ?? scope.scopeName)) === index,
-                      )
-                      .map((scope) => (
-                        <Stack key={scope.guid ?? scope.scopeName} spacing={0.25} sx={{ minWidth: 140 }}>
-                          <Typography
-                            variant="caption"
-                            sx={{
-                              fontWeight: 700,
-                              color: 'primary.light',
-                              fontSize: TEXT_LABEL,
-                            }}
-                          >
-                            {scope.displayName ?? scope.scopeName}
-                          </Typography>
-                          {scope.standings!
-                            .filter((tier) => (tier.minReputation ?? 0) >= 0)
-                            .sort((a, b) => (a.minReputation ?? 0) - (b.minReputation ?? 0))
-                            .map((tier, ti) => (
-                              <Typography
-                                key={tier.guid ?? ti}
-                                variant="body2"
-                                sx={{
-                                  fontSize: TEXT_LABEL,
-                                  color: 'text.secondary',
-                                  lineHeight: 1.5,
-                                }}
-                              >
-                                {tier.displayName}
-                              </Typography>
-                            ))}
-                        </Stack>
-                      ))}
-                  </Stack>
-                }
-              />
+      <dl className="contract-facts">
+        <div>
+          <dt><VerifiedOutlinedIcon aria-hidden="true" />{t('Employer', 'Employeur', 'Auftraggeber')}</dt>
+          <dd>
+            <span className="contract-employer">
+              {employerAssetUrl && <img src={employerAssetUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />}
+              {employerName}
+            </span>
+            {employerSourceUrl && (
+              <Link href={employerSourceUrl} target="_blank" rel="noopener noreferrer" underline="hover" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: TEXT_LABEL }}>
+                {t('Open source page', 'Ouvrir la source', 'Quellseite öffnen')}
+                <OpenInNewIcon sx={{ fontSize: '0.9rem' }} />
+              </Link>
             )}
-            <MissionFact
-              icon={<PlaceOutlinedIcon fontSize="small" />}
-              label={t('Locations', 'Lieux')}
-              value={
-                <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
-                  {localities.length > 0 ? localities.map((location) => {
-                    const iconName = getLocationIconName(location);
-                    return (
-                      <AppChip
-                        key={location}
-                        label={location}
-                        size="small"
-                        variant="outlined"
-                        icon={iconName ? <StarCitizenLicensedIcon name={iconName} size={14} dimmed /> : undefined}
-                      />
-                    );
-                  }) : (
-                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                      {t('No locality data', 'Aucune localisation')}
-                    </Typography>
-                  )}
-                </Stack>
-              }
-            />
-            <MissionFact
-              icon={<MilitaryTechOutlinedIcon fontSize="small" />}
-              label={t('Standing requirements', 'Conditions de réputation')}
-              value={
-                contract.minimumRequiredStandings.length > 0 ? (
-                  <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
-                    {contract.minimumRequiredStandings.map((standing: MissionRequiredStanding, index) => (
-                      <AppChip
-                        key={`${standing.factionName ?? 'standing'}-${index}`}
-                        label={formatStandingLabel(standing, lang)}
-                        size="small"
-                        variant="outlined"
-                      />
-                    ))}
-                  </Stack>
-                ) : (
-                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                    {t('No standing gate', 'Aucune restriction')}
-                  </Typography>
-                )
-              }
-            />
-            {contract.rewardedBlueprints.length > 0 && (
-              <MissionFact
-                icon={<VerifiedOutlinedIcon fontSize="small" />}
-                label={t('Blueprint chance', 'Chance blueprint', 'Blueprint-Chance')}
-                value={formatProbabilityPercent(blueprintDropChance)}
-              />
-            )}
-            {(contract.resourceObjectives.length > 0 || contract.itemAwards.length > 0) && (
-              <MissionFact
-                icon={<TravelExploreOutlinedIcon fontSize="small" />}
-                label={t('Operational notes', 'Notes opérationnelles')}
-                value={
-                  <Stack spacing={0.75}>
-                    {contract.resourceObjectives.length > 0 && (
-                      <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
-                        {contract.resourceObjectives.map((objective) => (
-                          <AppChip
-                            key={`${objective.resourceId}-${objective.minScu}-${objective.maxScu}`}
-                            label={`${objective.displayName} ${objective.minScu}-${objective.maxScu} SCU`}
-                            size="small"
-                            variant="outlined"
-                          />
-                        ))}
-                      </Stack>
-                    )}
-                    {contract.itemAwards.length > 0 && (
-                      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                        {contract.itemAwards.length} {t('item awards', 'récompenses d’objet')}
-                      </Typography>
-                    )}
-                  </Stack>
-                }
-              />
-            )}
-          </Stack>
-        </Paper>
-      </Stack>
-
-      <Stack spacing={2}>
-        <Paper
-          variant="outlined"
-          sx={{
-            p: 2.5,
-            background: `linear-gradient(180deg, ${alpha(theme.palette.primary.main, 0.06)} 0%, ${alpha(theme.palette.background.paper, 0.98)} 100%)`,
-          }}
-        >
-          <Stack spacing={1}>
-            <Typography variant="caption" sx={{ color: 'text.secondary', letterSpacing: '0.14em' }}>
-              {t('Blueprint rewards', 'Récompenses blueprint')}
-            </Typography>
-            <Typography variant="h4" sx={{ lineHeight: 0.95 }}>
-              {getMissionContractName(contract)}
-            </Typography>
-            <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 720 }}>
-              {t(
-                'Loot table view for this contract. Click any blueprint card to jump to the craft workspace.',
-                'Blueprints obtenables avec ce contrat. Cliquez sur une carte pour l’ouvrir dans l’atelier.',
+          </dd>
+        </div>
+        <div>
+          <dt><PublicOutlinedIcon aria-hidden="true" />{t('Jurisdiction', 'Juridiction', 'Zuständigkeit')}</dt>
+          <dd>
+            {group.faction?.displayName ?? employerName}
+            <small>{formatScaleLabel(contract.availability.derivedScale, lang)}</small>
+          </dd>
+        </div>
+        <div>
+          <dt><PaidOutlinedIcon aria-hidden="true" />{t('Payout', 'Paiement', 'Auszahlung')}</dt>
+          <dd><MissionPayoutFact contract={contract} group={group} bare /></dd>
+        </div>
+        <div>
+          <dt><PlaceOutlinedIcon aria-hidden="true" />{t('Locations', 'Lieux', 'Orte')}</dt>
+          <dd>
+            {localities.length > 0 ? (
+              <span className="contract-fact-chips">
+                {localities.map((location) => {
+                  const iconName = getLocationIconName(location);
+                  return <AppChip key={location} label={location} size="small" variant="outlined" icon={iconName ? <StarCitizenLicensedIcon name={iconName} size={14} dimmed /> : undefined} />;
+                })}
+              </span>
+            ) : <small>{t('No locality data', 'Aucune localisation', 'Keine Ortsdaten')}</small>}
+          </dd>
+        </div>
+        <div>
+          <dt><MilitaryTechOutlinedIcon aria-hidden="true" />{t('Standing requirements', 'Conditions de réputation', 'Rufvoraussetzungen')}</dt>
+          <dd>
+            {contract.minimumRequiredStandings.length > 0
+              ? contract.minimumRequiredStandings.map((standing, index) => <span key={`${standing.standingKey ?? 'standing'}-${index}`} className="contract-fact-line">{standingText(standing)}</span>)
+              : <small>{t('No standing gate', 'Aucune restriction', 'Keine Rufschwelle')}</small>}
+          </dd>
+        </div>
+        {contract.rewardedBlueprints.length > 0 && (
+          <div>
+            <dt><LeaderboardOutlinedIcon aria-hidden="true" />{t('Blueprint chance', 'Chance de blueprint', 'Blueprint-Chance')}</dt>
+            <dd>
+              <span className="contract-chance">
+                <span className="contract-chance-bar" aria-hidden="true"><span style={{ width: `${Math.round(blueprintDropChance * 100)}%` }} /></span>
+                {formatProbabilityPercent(blueprintDropChance)}
+              </span>
+            </dd>
+          </div>
+        )}
+        {reputationTracks.length > 0 && (
+          <div className="contract-facts-wide">
+            <dt><LeaderboardOutlinedIcon aria-hidden="true" />{t('Reputation tracks', 'Voies de réputation', 'Rufwege')}</dt>
+            <dd className="contract-tracks">
+              {reputationTracks.map((scope) => (
+                <span key={scope.guid ?? scope.scopeName}>
+                  <strong>{scope.displayName ?? scope.scopeName}</strong>
+                  {scope.standings!
+                    .filter((tier) => (tier.minReputation ?? 0) >= 0)
+                    .sort((a, b) => (a.minReputation ?? 0) - (b.minReputation ?? 0))
+                    .map((tier) => tier.displayName)
+                    .join(' → ')}
+                </span>
+              ))}
+            </dd>
+          </div>
+        )}
+        {(contract.resourceObjectives.length > 0 || contract.itemAwards.length > 0) && (
+          <div className="contract-facts-wide">
+            <dt><TravelExploreOutlinedIcon aria-hidden="true" />{t('Operational notes', 'Notes opérationnelles', 'Einsatzhinweise')}</dt>
+            <dd>
+              {contract.resourceObjectives.length > 0 && (
+                <span className="contract-fact-chips">
+                  {contract.resourceObjectives.map((objective) => (
+                    <AppChip key={`${objective.resourceId}-${objective.minScu}-${objective.maxScu}`} label={`${objective.displayName} ${objective.minScu}–${objective.maxScu} SCU`} size="small" variant="outlined" />
+                  ))}
+                </span>
               )}
-            </Typography>
-            <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
-              <AppChip label={`${missionBlueprints.length} ${t('lootable blueprints', 'blueprints récupérables')}`} size="small" />
-              <AppChip
-                label={`${formatProbabilityPercent(blueprintDropChance)} ${t('blueprint chance', 'chance blueprint', 'Blueprint-Chance')}`}
-                size="small"
-                variant="outlined"
-              />
-              <AppChip label={formatScaleLabel(contract.availability.derivedScale, lang)} size="small" variant="outlined" />
-              {localities[0] && (() => {
-                const iconName = getLocationIconName(localities[0]);
-                return (
-                  <AppChip
-                    label={localities[0]}
-                    size="small"
-                    variant="outlined"
-                    icon={iconName ? <StarCitizenLicensedIcon name={iconName} size={14} dimmed /> : undefined}
-                  />
-                );
-              })()}
-            </Stack>
-          </Stack>
-        </Paper>
+              {contract.itemAwards.length > 0 && (
+                <small>{contract.itemAwards.length === 1 ? t('1 item award', '1 récompense d’objet', '1 Gegenstandsbelohnung') : t(`${contract.itemAwards.length} item awards`, `${contract.itemAwards.length} récompenses d’objet`, `${contract.itemAwards.length} Gegenstandsbelohnungen`)}</small>
+              )}
+            </dd>
+          </div>
+        )}
+      </dl>
 
+      <Box component="section" aria-labelledby="contract-blueprints-title" sx={{ display: 'grid', gap: 1.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
+          <Typography id="contract-blueprints-title" component="h2" sx={{ fontFamily: FONT_DISPLAY, fontSize: '1.0625rem', fontWeight: 700 }}>
+            {t('Blueprints to earn', 'Blueprints à obtenir', 'Erhältliche Blueprints')}
+            <Box component="span" sx={{ ml: 1, fontFamily: FONT_MONO, fontSize: '0.75rem', color: 'text.secondary', fontWeight: 500 }}>{missionBlueprints.length}</Box>
+          </Typography>
+          <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
+            {t('Open a blueprint to simulate it in the workbench.', 'Ouvrez un blueprint pour le simuler dans l’atelier.', 'Öffne einen Blueprint, um ihn in der Werkbank zu simulieren.')}
+          </Typography>
+        </Box>
         {missionBlueprints.length === 0 ? (
-          <Paper variant="outlined" sx={{ p: 4, textAlign: 'center' }}>
-            <Typography sx={{ color: 'text.secondary' }}>
-              {t(
-                'No blueprint rewards are linked to this mission in the current dataset.',
-                'Aucune récompense blueprint n’est liée à cette mission dans le dataset actuel.',
-              )}
-            </Typography>
-          </Paper>
+          <SurfaceState
+            title={t(
+              'No blueprint rewards are linked to this mission in the current dataset.',
+              'Aucune récompense blueprint n’est liée à cette mission dans le dataset actuel.',
+              'Mit dieser Mission sind im aktuellen Datensatz keine Blueprint-Belohnungen verknüpft.',
+            )}
+          />
         ) : (
           <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)', xl: 'repeat(4, 1fr)' },
-              gap: 3,
-            }}
+            sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(var(--workspace-card-width), 100%), 1fr))', gap: 'var(--workspace-gap)' }}
             role="list"
-            aria-label={t('Lootable blueprint list', 'Liste des blueprints récupérables')}
+            aria-label={t('Lootable blueprint list', 'Liste des blueprints récupérables', 'Liste der erhältlichen Blueprints')}
           >
             {missionBlueprints.map((blueprint) => (
               <BlueprintCard
@@ -1612,7 +1312,6 @@ function MissionDetail({
             ))}
           </Box>
         )}
-        </Stack>
       </Box>
     </>
   );
@@ -1969,10 +1668,6 @@ function MissionCatalog() {
           resources={resources}
           onToggleFavorite={toggleFavorite}
           onToggleInventory={toggleInventory}
-          onBack={() => {
-            setSelectedMissionSlug(null);
-            navigateToPath('/missions', { mainView: 'missions' });
-          }}
           onBlueprintOpen={handleBlueprintClick}
         />
       ) : (
@@ -1995,11 +1690,6 @@ function MissionCatalog() {
               )}
             />
           )}
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 1 }}>
-            <Typography component="h2" sx={{ fontFamily: FONT_DISPLAY, fontSize: '1.25rem', fontWeight: 650 }}>{t('Quests & contracts', 'Quêtes & contrats', 'Quests & Aufträge')}</Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>{t('Select a quest to view its contracts and blueprints.', 'Sélectionnez une quête pour voir ses contrats et blueprints.', 'Wähle eine Quest, um ihre Aufträge und Blueprints zu sehen.')}</Typography>
-          </Box>
-
           {/* Filter bar */}
           <MissionsFilterBar
             locations={allLocations}
@@ -2026,30 +1716,22 @@ function MissionCatalog() {
           {/* Results count + view toggle */}
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
             <Typography
-              variant="caption"
-              sx={{ color: 'text.secondary', fontFamily: FONT_MONO }}
+              variant="body2"
+              sx={{ color: 'text.primary', fontWeight: 600 }}
               aria-live="polite"
             >
               {contractCountLabel}
             </Typography>
-            <Box role="group" aria-label={t('View mode', 'Mode d’affichage', 'Ansicht')} sx={{ display: 'flex', gap: 0.75 }}>
-              <AppButton
-                variant={missionView === 'cards' ? 'primary' : 'secondary'}
-                size="sm"
-                ariaPressed={missionView === 'cards'}
-                onClick={() => setMissionView('cards')}
-              >
-                {t('Cards', 'Cartes', 'Karten')}
-              </AppButton>
-              <AppButton
-                variant={missionView === 'rows' ? 'primary' : 'secondary'}
-                size="sm"
-                ariaPressed={missionView === 'rows'}
-                onClick={() => setMissionView('rows')}
-              >
-                {t('Rows', 'Lignes', 'Zeilen')}
-              </AppButton>
-            </Box>
+            <AppToggleGroup
+              value={missionView}
+              options={[
+                { value: 'rows', label: t('Table', 'Tableau', 'Tabelle') },
+                { value: 'cards', label: t('Cards', 'Cartes', 'Karten') },
+              ]}
+              onValueChange={(value) => setMissionView(value)}
+              ariaLabel={t('View mode', 'Mode d’affichage', 'Ansicht')}
+              partSx={{ button: { minHeight: 34, px: 1.5, fontSize: '0.8125rem' } }}
+            />
           </Box>
 
           {/* Contract grid / rows */}
@@ -2086,23 +1768,12 @@ function MissionCatalog() {
                   ))}
                 </Box>
               ) : (
-                <Box
-                  component="table"
-                  sx={{ width: '100%', borderCollapse: 'collapse' }}
-                  role="list"
-                  aria-label={t('Contract list', 'Liste des contrats')}
-                >
-                  <Box component="tbody">
-                    {filteredContracts.slice(0, visibleCount).map(({ contract, group }) => (
-                      <ContractRow
-                        key={getContractKey(contract)}
-                        contract={contract}
-                        group={group}
-                        onOpen={handleSelectContract}
-                      />
-                    ))}
-                  </Box>
-                </Box>
+                <ContractTable
+                  rows={filteredContracts.slice(0, visibleCount)}
+                  sortBy={sortBy}
+                  onSortChange={setSortBy}
+                  onOpen={handleSelectContract}
+                />
               )}
               {visibleCount < filteredContracts.length && (
                 <div ref={sentinelRef} style={{ height: 1 }} aria-hidden="true" />
