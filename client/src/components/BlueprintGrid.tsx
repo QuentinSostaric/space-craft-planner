@@ -1,10 +1,11 @@
 import { Box, Typography, alpha, useTheme, motion } from '../ui/system';
 import { Avatar, Card, CardActionArea, CardMedia } from './ui/primitives';
-import { AppButton } from './ui/controls';
+import { AppButton, AppSelect, AppToggleGroup } from './ui/controls';
 import { AppTooltip } from './ui/overlays';
 import { AppProgressSpinner } from './ui/feedback';
-import { CheckIcon, AccessTimeIcon, GroupsIcon, GroupsOutlinedIcon, Inventory2OutlinedIcon, PlaylistAddIcon, StarBorderIcon, StarIcon, TravelExploreIcon, SyncIcon, DownloadOutlinedIcon } from '../ui/icons';
-import { memo, startTransition, useCallback, useDeferredValue, useMemo, useState, type ReactNode } from 'react';
+import { AccessTimeIcon, ArrowForwardIcon, DifferenceOutlinedIcon, GroupsIcon, GroupsOutlinedIcon, Inventory2OutlinedIcon, PlaylistAddIcon, StarBorderIcon, StarIcon, SyncIcon, DownloadOutlinedIcon } from '../ui/icons';
+import { memo, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { calcProjectedStats, calcQualityScore } from '../hooks/useCraftSimulator';
 
 import { useCraft, DEFAULT_INVENTORY_IDS } from '../store/CraftContext';
 import { useFilters } from '../store/FilterContext';
@@ -18,7 +19,8 @@ import { compareBlueprintRecency } from '../utils/blueprintRecency';
 import { BlueprintExplorer } from './BlueprintExplorer';
 import { ShipComponentCard } from './ShipComponentCard';
 import { SurfaceState } from './ui/feedback';
-import { PageHeader, PageLayout } from './ui/page';
+import { HeaderStats, PageHeader, PageLayout } from './ui/page';
+import { BLUEPRINT_SORT_OPTIONS } from '../utils/blueprintSortOptions';
 import { useAuth } from '../auth/AuthContext';
 import { isTauriRuntime } from '../services/apiBaseUrl';
 import { navigateToPath } from '../utils/slug';
@@ -209,7 +211,8 @@ function compareNumberDesc(left: number | null | undefined, right: number | null
   return rightValue - leftValue;
 }
 
-function QuickActionBtn({
+/** Square icon action of a blueprint card: the label is the accessible name and the tooltip. */
+function CardIconAction({
   active,
   label,
   icon,
@@ -232,40 +235,38 @@ function QuickActionBtn({
     <Box
       component="button"
       type="button"
+      className="blueprint-card-icon"
       disabled={disabled}
       aria-label={ariaLabel ?? label}
       aria-pressed={active}
+      title={label}
       onClick={(e: { stopPropagation: () => void }) => { e.stopPropagation(); onClick(); }}
       sx={{
-        '& svg': { fontSize: 14 },
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 0.75,
+        '& svg': { fontSize: 16 },
+        display: 'inline-grid',
+        placeItems: 'center',
+        width: 32,
+        height: 32,
+        flexShrink: 0,
         border: '1px solid',
-        borderColor: active ? alpha(resolvedColor, 0.6) : 'divider',
-        bgcolor: active ? alpha(resolvedColor, 0.13) : 'transparent',
+        borderColor: active ? alpha(resolvedColor, 0.55) : 'transparent',
+        bgcolor: active ? alpha(resolvedColor, 0.14) : 'transparent',
         color: active ? resolvedColor : 'text.secondary',
-        borderRadius: 1,
-        px: 1.25,
-        py: 0.75,
-        fontSize: TEXT_LABEL,
-        fontWeight: 600,
+        borderRadius: 'var(--sc-radius-control)',
+        p: 0,
         cursor: 'pointer',
-        fontFamily: 'inherit',
-        flex: 1,
-        minHeight: 32,
         transition: motion(['border-color', 'background-color', 'color']),
         '&:hover': {
-          bgcolor: active ? alpha(resolvedColor, 0.18) : alpha(theme.palette.text.primary, 0.04),
+          bgcolor: active ? alpha(resolvedColor, 0.2) : alpha(theme.palette.text.primary, 0.06),
           color: active ? resolvedColor : 'text.primary',
-          borderColor: active ? alpha(resolvedColor, 0.8) : 'text.secondary',
         },
+        '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 1 },
+        '&[aria-pressed="true"] svg': { animation: 'sc-pop var(--motion-state) var(--motion-ease)' },
         '&:disabled': { cursor: 'not-allowed', opacity: 0.55 },
+        '@media (pointer: coarse)': { width: 44, height: 44 },
       }}
     >
       {icon}
-      {label}
     </Box>
   );
 }
@@ -290,6 +291,7 @@ export const BlueprintCard = memo(function BlueprintCard({
   isFavorite,
   isInInventory,
   isObtainable,
+  isCompared = false,
   organizationShareAction,
   extraQuickActions,
   resources,
@@ -298,6 +300,7 @@ export const BlueprintCard = memo(function BlueprintCard({
   onSelect,
   onToggleFavorite,
   onToggleInventory,
+  onToggleCompare,
   onAddToPlanner,
 }: {
   blueprint: Blueprint;
@@ -305,6 +308,8 @@ export const BlueprintCard = memo(function BlueprintCard({
   isFavorite: boolean;
   isInInventory: boolean;
   isObtainable?: boolean;
+  /** The blueprint sits in the comparison tray. */
+  isCompared?: boolean;
   organizationShareAction?: {
     selected: boolean;
     busy?: boolean;
@@ -321,6 +326,7 @@ export const BlueprintCard = memo(function BlueprintCard({
   onSelect: (bp: Blueprint | null) => void;
   onToggleFavorite: (blueprintId: string) => void;
   onToggleInventory?: (blueprintId: string) => void;
+  onToggleCompare?: (blueprint: Blueprint) => void;
   onAddToPlanner?: (blueprintId: string) => void;
 }) {
   const { t, lang } = useI18n();
@@ -329,13 +335,14 @@ export const BlueprintCard = memo(function BlueprintCard({
   const [imgError, setImgError] = useState(false);
   const showImage = thumbUrl && !imgError;
   const blueprintHref = `/item/${toSlug(blueprint.name)}`;
-  const cardHref = blueprintHref;
+  const slotCount = blueprint.slotCount ?? blueprint.slots.length;
 
   return (
     <Card
       className="blueprint-card"
       role="listitem"
       sx={{
+        position: 'relative',
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
@@ -343,7 +350,7 @@ export const BlueprintCard = memo(function BlueprintCard({
         // scrolled off-screen. contain-intrinsic-size reserves an estimated box
         // so the scrollbar stays stable ('auto' reuses the last measured size).
         contentVisibility: 'auto',
-        containIntrinsicSize: 'auto 340px',
+        containIntrinsicSize: 'auto 300px',
         borderColor: isActive ? 'primary.main' : (isInInventory ? alpha(theme.palette.primary.main, 0.42) : 'ui.border'),
         backgroundColor: 'ui.surface',
         transition: motion(['border-color', 'transform', 'box-shadow'], 'state'),
@@ -351,15 +358,17 @@ export const BlueprintCard = memo(function BlueprintCard({
         borderRadius: 'var(--sc-radius-panel)',
         '&:hover': {
           borderColor: 'brand.accentBorder',
-          transform: 'none',
-          boxShadow: `0 6px 18px ${alpha('#000', theme.palette.mode === 'dark' ? 0.35 : 0.08)}`,
+          transform: 'translateY(-2px)',
+          boxShadow: `0 8px 22px ${alpha('#000', theme.palette.mode === 'dark' ? 0.38 : 0.1)}`,
         },
+        '@media (prefers-reduced-motion: reduce)': { '&:hover': { transform: 'none' } },
       }}
     >
+      {/* The whole card opens the item; the actions below sit outside the link. */}
       <CardActionArea
         className="blueprint-card-link"
         component="a"
-        href={cardHref}
+        href={blueprintHref}
         onClick={(event) => {
           if (!shouldHandleInternalLinkClick(event)) return;
           event.preventDefault();
@@ -373,13 +382,14 @@ export const BlueprintCard = memo(function BlueprintCard({
         )}
         sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}
       >
-        {/* Top Section: Image with overlays */}
         <Box
           className="blueprint-card-preview"
           sx={{
             position: 'relative',
-            height: 184,
-            backgroundColor: theme.palette.mode === 'dark' ? alpha(theme.palette.background.default, 0.46) : alpha(theme.palette.primary.main, 0.02),
+            height: 124,
+            background: theme.palette.mode === 'dark'
+              ? `radial-gradient(ellipse at 50% 60%, ${alpha(theme.palette.primary.main, 0.16)}, ${alpha(theme.palette.background.default, 0.5)} 70%)`
+              : `radial-gradient(ellipse at 50% 60%, ${alpha(theme.palette.primary.main, 0.08)}, ${alpha(theme.palette.primary.main, 0.02)} 70%)`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -387,23 +397,14 @@ export const BlueprintCard = memo(function BlueprintCard({
             borderBottom: `1px solid ${theme.palette.divider}`,
           }}
         >
-          {/* Top-left slot is reserved for rarity only, so its position stays learnable.
-              The category is already shown in the meta line under the name. */}
+          {/* Top-left slot is reserved for rarity only, so its position stays learnable. */}
           {blueprint.rarity && (
-            <Box sx={{ position: 'absolute', top: 12, left: 12, zIndex: 1 }}>
+            <Box sx={{ position: 'absolute', top: 8, left: 8, zIndex: 1 }}>
               <RarityBadge rarity={blueprint.rarity} />
             </Box>
           )}
 
-          {(isFavorite || isInInventory) && (
-            <span className="blueprint-card-state">
-              {isFavorite && <span aria-label={t('Favorite', 'Favori', 'Favorit')} title={t('Favorite', 'Favori', 'Favorit')}><StarIcon sx={{ fontSize: 13, color: 'warning.main' }} /></span>}
-              {isInInventory && <span aria-label={t('In inventory', 'En inventaire', 'Im Inventar')} title={t('In inventory', 'En inventaire', 'Im Inventar')}><CheckIcon sx={{ fontSize: 13 }} /></span>}
-            </span>
-          )}
-
-          {/* Large Image / Icon */}
-          <Box sx={{ width: '100%', height: '100%', p: 0.75, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Box sx={{ width: '100%', height: '100%', p: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {showImage ? (
               <CardMedia
                 component="img"
@@ -417,85 +418,57 @@ export const BlueprintCard = memo(function BlueprintCard({
                 sx={{
                   width: '100%',
                   height: '100%',
-                  maxHeight: thumbMode === 'logo' ? 88 : '100%',
-                  maxWidth: thumbMode === 'logo' ? 100 : '100%',
+                  maxHeight: thumbMode === 'logo' ? 72 : '100%',
+                  maxWidth: thumbMode === 'logo' ? 96 : '100%',
                   objectFit: 'contain',
                   filter: thumbMode === 'item' ? (theme.palette.mode === 'dark' ? 'drop-shadow(0 8px 16px rgba(0,0,0,0.6))' : 'drop-shadow(0 8px 16px rgba(0,0,0,0.1))') : 'none',
-                  p: thumbMode === 'logo' ? 2 : 0,
+                  p: thumbMode === 'logo' ? 1.5 : 0,
                   transition: motion('transform', 'state'),
-                  '.blueprint-card-link:hover &': {
-                    transform: 'scale(1.05)',
-                  },
+                  '.blueprint-card:hover &': { transform: 'scale(1.05)' },
                 }}
               />
             ) : (
-              <GameIcon name={CAT_ICON[blueprint.category]} size={56} shimmer={false} />
+              <GameIcon name={CAT_ICON[blueprint.category]} size={40} shimmer={false} />
             )}
           </Box>
         </Box>
 
-        {/* Bottom Section: Content */}
-        <Box className="blueprint-card-details" sx={{ p: { xs: 1.5, md: 1.65 }, display: 'flex', flexDirection: 'column', gap: 1, flex: 1 }}>
-          {/* Name & Manufacturer */}
+        <Box className="blueprint-card-details" sx={{ p: 1.5, display: 'flex', flexDirection: 'column', gap: 0.75, flex: 1 }}>
           <Box>
             <Typography
               sx={{
                 fontFamily: FONT_HEADING,
                 fontWeight: 700,
-                fontSize: { xs: '1rem', md: '1.05rem' },
-                lineHeight: 1.2,
+                fontSize: '0.9375rem',
+                lineHeight: 1.25,
                 color: 'text.primary',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 display: '-webkit-box',
                 WebkitLineClamp: 2,
                 WebkitBoxOrient: 'vertical',
-                minHeight: '1.2em',
               }}
             >
               {blueprint.name}
             </Typography>
             <Typography
-              variant="caption"
-              sx={{
-                color: 'secondary.main',
-                fontSize: TEXT_LABEL,
-                fontWeight: 500,
-                letterSpacing: 0,
-                mt: 0.5,
-                display: 'block',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
+              sx={{ color: 'text.secondary', fontSize: '0.75rem', mt: 0.375, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
             >
               {blueprint.manufacturer} · {loc(CAT_LABEL[blueprint.category], lang)}
             </Typography>
           </Box>
 
-          {/* Meta line — plain mono text, no chips: only badges that carry state earn a border */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mt: 0.5, color: 'text.secondary', minWidth: 0 }}>
-            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, minWidth: 0 }}>
-              <AccessTimeIcon sx={{ fontSize: 13, flexShrink: 0 }} />
-              <Typography
-                component="span"
-                sx={{ fontFamily: FONT_MONO, fontSize: TEXT_LABEL, lineHeight: 1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
-              >
-                {formatCraftTime(blueprint.craftTimeSecs)} · {blueprint.slotCount ?? blueprint.slots.length} {(blueprint.slotCount ?? blueprint.slots.length) === 1 ? t('slot', 'slot', 'Slot') : t('slots', 'slots', 'Slots')}
-              </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 1.25, rowGap: 0.25, color: 'text.secondary', fontFamily: FONT_MONO, fontSize: TEXT_LABEL, fontVariantNumeric: 'tabular-nums' }}>
+            <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, whiteSpace: 'nowrap' }}>
+              <AccessTimeIcon aria-hidden="true" sx={{ fontSize: 12 }} />
+              {formatCraftTime(blueprint.craftTimeSecs)}
             </Box>
-            {isObtainable && (
-              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'secondary.main' }}>
-                <TravelExploreIcon sx={{ fontSize: 13, flexShrink: 0 }} />
-                <Typography component="span" sx={{ fontFamily: FONT_MONO, fontSize: TEXT_LABEL, lineHeight: 1, whiteSpace: 'nowrap' }}>
-                  Mission
-                </Typography>
-              </Box>
-            )}
+            <span>{slotCount === 1 ? t('1 slot', '1 emplacement', '1 Slot') : t(`${slotCount} slots`, `${slotCount} emplacements`, `${slotCount} Slots`)}</span>
+            {isObtainable && <Box component="span" sx={{ color: 'secondary.main' }}>{t('Mission', 'Mission', 'Mission')}</Box>}
           </Box>
 
           {blueprint.introducedInBuild && (
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: TEXT_LABEL, mt: 0.5 }}>
+            <Typography sx={{ color: 'text.disabled', fontSize: TEXT_LABEL }}>
               {blueprint.introductionIsBaseline
                 ? t('Observed by build', 'Présent dès la build', 'Seit Build beobachtet')
                 : t('Catalogue since build', 'Catalogue depuis la build', 'Im Katalog seit Build')}
@@ -503,8 +476,7 @@ export const BlueprintCard = memo(function BlueprintCard({
             </Typography>
           )}
 
-          {/* Materials */}
-          <Box sx={{ mt: 'auto', pt: 0.75 }}>
+          <Box sx={{ mt: 'auto', pt: 0.5 }}>
             <MaterialChips
               slots={blueprint.slots}
               resources={resources}
@@ -517,47 +489,84 @@ export const BlueprintCard = memo(function BlueprintCard({
       <Box
         className="blueprint-card-actions"
         sx={{
-          display: 'grid',
-          gridTemplateColumns: `repeat(${2 + (onToggleInventory ? 1 : 0) + (organizationShareAction ? 1 : 0) + (extraQuickActions?.length ?? 0)}, minmax(0, 1fr))`,
-          gap: 0.75,
-          px: 1.25,
-          py: 1.125,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.25,
+          px: 1,
+          py: 0.75,
           borderTop: `1px solid ${theme.palette.divider}`,
-          backgroundColor: alpha(theme.palette.background.default, 0.08),
           // On pointer devices the quick actions rest at 60 % so they stay
           // discoverable, and reach full strength on hover/focus. Touch devices
           // (no hover) always show them at full strength.
           '@media (hover: hover) and (pointer: fine)': {
-            opacity: actionsAlwaysVisible ? 1 : 0.6,
-            transition: motion('opacity'),
-            '.blueprint-card:hover &, .blueprint-card:focus-within &': { opacity: 1 },
+            '& .blueprint-card-icon:not([aria-pressed="true"])': {
+              opacity: actionsAlwaysVisible ? 1 : 0.6,
+              transition: motion('opacity'),
+            },
+            '.blueprint-card:hover & .blueprint-card-icon, .blueprint-card:focus-within & .blueprint-card-icon': { opacity: 1 },
           },
         }}
       >
-        <QuickActionBtn
+        <Box
+          component="button"
+          type="button"
+          aria-label={onAddToPlanner ? t('Planner', 'Planificateur', 'Planer') : t('Simulate', 'Simuler', 'Simulieren')}
+          onClick={() => onAddToPlanner ? onAddToPlanner(blueprint.id) : onSelect(blueprint)}
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 0.5,
+            minHeight: 32,
+            px: 0.75,
+            mr: 'auto',
+            border: 0,
+            borderRadius: 'var(--sc-radius-control)',
+            bgcolor: 'transparent',
+            color: 'primary.main',
+            fontFamily: 'inherit',
+            fontSize: '0.8125rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+            transition: motion('background-color'),
+            '& .sc-arrow': { transition: motion('transform') },
+            '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.1) },
+            '&:hover .sc-arrow, .blueprint-card:hover & .sc-arrow': { transform: 'translateX(3px)' },
+            '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 1 },
+            '@media (pointer: coarse)': { minHeight: 44 },
+          }}
+        >
+          {onAddToPlanner ? <PlaylistAddIcon aria-hidden="true" sx={{ fontSize: 16 }} /> : null}
+          {onAddToPlanner ? t('Planner', 'Planificateur', 'Planer') : t('Simulate', 'Simuler', 'Simulieren')}
+          {!onAddToPlanner && <ArrowForwardIcon className="sc-arrow" aria-hidden="true" sx={{ fontSize: 14 }} />}
+        </Box>
+        <CardIconAction
           active={isFavorite}
           onClick={() => onToggleFavorite(blueprint.id)}
           label={t('Favorite', 'Favori', 'Favorit')}
           icon={isFavorite ? <StarIcon /> : <StarBorderIcon />}
-          color={isFavorite ? theme.palette.warning.main : undefined}
+          color={theme.palette.warning.main}
         />
         {onToggleInventory && (
-          <QuickActionBtn
+          <CardIconAction
             active={isInInventory}
             onClick={() => onToggleInventory(blueprint.id)}
             label={t('Inventory', 'Inventaire', 'Inventar')}
-            icon={isInInventory ? <CheckIcon /> : <Inventory2OutlinedIcon />}
+            icon={<Inventory2OutlinedIcon />}
+            color={theme.palette.success.main}
           />
         )}
-        <QuickActionBtn
-          onClick={() => onAddToPlanner ? onAddToPlanner(blueprint.id) : onSelect(blueprint)}
-          label={onAddToPlanner ? t('Planner', 'Planificateur', 'Planer') : t('Simulate', 'Simuler', 'Simulieren')}
-          icon={onAddToPlanner ? <PlaylistAddIcon /> : <GameIcon name="calculator" size={14} shimmer={false} />}
-        />
+        {onToggleCompare && (
+          <CardIconAction
+            active={isCompared}
+            onClick={() => onToggleCompare(blueprint)}
+            label={t('Compare', 'Comparer', 'Vergleichen')}
+            icon={<DifferenceOutlinedIcon />}
+          />
+        )}
         {organizationShareAction && (
           <AppTooltip content={organizationShareAction.tooltip}>
-            <Box sx={{ display: 'flex', flex: 1 }}>
-              <QuickActionBtn
+            <span>
+              <CardIconAction
                 active={organizationShareAction.selected}
                 disabled={organizationShareAction.disabled || organizationShareAction.busy}
                 onClick={() => organizationShareAction.onToggle(blueprint.id)}
@@ -573,13 +582,13 @@ export const BlueprintCard = memo(function BlueprintCard({
                   )
                 }
               />
-            </Box>
+            </span>
           </AppTooltip>
         )}
         {(extraQuickActions ?? []).map((action) => (
           <AppTooltip key={action.key} content={action.tooltip}>
-            <Box sx={{ display: 'flex', flex: 1 }}>
-              <QuickActionBtn
+            <span>
+              <CardIconAction
                 active={Boolean(action.selected)}
                 disabled={action.disabled || action.busy}
                 onClick={() => action.onClick(blueprint.id)}
@@ -592,7 +601,7 @@ export const BlueprintCard = memo(function BlueprintCard({
                     <Avatar
                       src={action.avatarSrc}
                       alt={action.avatarAlt ?? action.label}
-                      sx={{ width: 14, height: 14 }}
+                      sx={{ width: 16, height: 16 }}
                     >
                       {(action.avatarAlt ?? action.label).charAt(0).toUpperCase()}
                     </Avatar>
@@ -601,7 +610,7 @@ export const BlueprintCard = memo(function BlueprintCard({
                   )
                 }
               />
-            </Box>
+            </span>
           </AppTooltip>
         ))}
       </Box>
@@ -614,6 +623,8 @@ export const BlueprintCard = memo(function BlueprintCard({
   prev.isInInventory === next.isInInventory &&
   prev.actionsAlwaysVisible === next.actionsAlwaysVisible &&
   prev.isObtainable === next.isObtainable &&
+  prev.isCompared === next.isCompared &&
+  prev.onToggleCompare === next.onToggleCompare &&
   prev.organizationShareAction?.selected === next.organizationShareAction?.selected &&
   prev.organizationShareAction?.busy === next.organizationShareAction?.busy &&
   prev.organizationShareAction?.disabled === next.organizationShareAction?.disabled &&
@@ -629,7 +640,7 @@ export const BlueprintCard = memo(function BlueprintCard({
 );
 
 export function BlueprintGrid() {
-  const [catalogueView, setCatalogueView] = useState<'rows' | 'cards'>('rows');
+  const [catalogueView, setCatalogueView] = useState<'rows' | 'cards'>('cards');
   const shipComponentBlueprintsEnabled = useFlag('ship-component-blueprints');
   const {
     activeBlueprint,
@@ -642,6 +653,10 @@ export function BlueprintGrid() {
     missionRewards,
     missionRewardsLoading,
     activeDataset,
+    comparisonItems,
+    addToComparison,
+    removeFromComparison,
+    ensureBlueprintDetailLoaded,
   } = useCraft();
   const {
     categoryFilter,
@@ -667,9 +682,10 @@ export function BlueprintGrid() {
     acquisitionScaleFilter,
     acquisitionStandingFilter,
     blueprintSort,
+    setBlueprintSort,
     setSearchQuery,
   } = useFilters();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const isDesktop = isTauriRuntime();
 
@@ -705,6 +721,35 @@ export function BlueprintGrid() {
     },
     [inventoryIdSet, toggleInventory],
   );
+
+  const libraryStats = useMemo(() => ({
+    blueprints: allBlueprints.length,
+    manufacturers: new Set(allBlueprints.map((blueprint) => blueprint.manufacturer).filter(Boolean)).size,
+    missionLinked: missionRewards?.blueprintAcquisitionGraph.length ?? 0,
+  }), [allBlueprints, missionRewards]);
+
+  // Cards compare at the neutral 500 baseline; a blueprint whose recipe is not
+  // loaded yet joins the tray once its detail arrives.
+  const comparedIds = useMemo(() => new Set(comparisonItems.map((item) => item.blueprintId)), [comparisonItems]);
+  const [pendingCompareId, setPendingCompareId] = useState<string | null>(null);
+  const compareAtBaseline = useCallback((blueprint: Blueprint) => {
+    const assignments = Object.fromEntries(blueprint.slots.map((slot) => [slot.id, 500])) as Record<string, number | undefined>;
+    addToComparison(calcQualityScore(blueprint, assignments), calcProjectedStats(blueprint, assignments), { blueprint, slotAssignments: assignments });
+  }, [addToComparison]);
+  const handleToggleCompare = useCallback((blueprint: Blueprint) => {
+    const existing = comparisonItems.find((item) => item.blueprintId === blueprint.id);
+    if (existing) { removeFromComparison(existing.id); return; }
+    if (blueprint.detailsLoaded) { compareAtBaseline(blueprint); return; }
+    setPendingCompareId(blueprint.id);
+    void ensureBlueprintDetailLoaded(blueprint.id);
+  }, [comparisonItems, compareAtBaseline, ensureBlueprintDetailLoaded, removeFromComparison]);
+  useEffect(() => {
+    if (!pendingCompareId) return;
+    const blueprint = allBlueprints.find((candidate) => candidate.id === pendingCompareId);
+    if (!blueprint?.detailsLoaded) return;
+    setPendingCompareId(null);
+    compareAtBaseline(blueprint);
+  }, [allBlueprints, compareAtBaseline, pendingCompareId]);
 
   // Stabilized sets for the filteredBlueprints memo: only change when the
   // corresponding library segment is active, preventing a full grid reset
@@ -1041,26 +1086,53 @@ export function BlueprintGrid() {
       sx={{ flex: '1 0 auto', minHeight: 0, animation: 'if-fade-in 280ms ease both' }}
     >
       <PageHeader
-        title={t('Blueprints', 'Blueprints')}
+        title={t('Blueprints', 'Blueprints', 'Blueprints')}
         description={t(
-          'Browse craftable items, simulate quality builds and plan your material runs.',
-          'Parcourez les objets fabricables, simulez la qualité de vos builds et planifiez la collecte des matériaux.',
+          'Browse craftable items, simulate their quality and prepare your materials.',
+          'Parcourez les objets fabricables, simulez leur qualité et préparez vos matériaux.',
+          'Durchsuche herstellbare Objekte, simuliere ihre Qualität und bereite deine Materialien vor.',
+        )}
+        actions={(
+          <HeaderStats
+            label={t('Library summary', 'Résumé de la bibliothèque', 'Bibliotheksübersicht')}
+            items={[
+              { value: libraryStats.blueprints, label: libraryStats.blueprints === 1 ? 'blueprint' : 'blueprints' },
+              { value: libraryStats.manufacturers, label: libraryStats.manufacturers === 1 ? t('manufacturer', 'fabricant', 'Hersteller') : t('manufacturers', 'fabricants', 'Hersteller') },
+              { value: libraryStats.missionLinked, label: t('mission-linked', 'liés à des missions', 'mit Missionsbezug') },
+            ]}
+          />
         )}
       />
 
       <BlueprintExplorer />
 
-      {/* Counts and presentation are one toolbar, directly above the results. */}
+      {/* Counts, order and presentation are one toolbar, directly above the results. */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
-        <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600 }} aria-live="polite">
-            <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{filteredBlueprints.length}</strong>{' '}
-            {t('blueprints', 'blueprints')}
-            {!shipComponentFiltersBlocked ? ` • ${filteredShipComponents.length} ${t('ship components', 'composants de vaisseau')}` : ''}
+        <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }} aria-live="polite">
+            <span style={{ fontVariantNumeric: 'tabular-nums' }}>{filteredBlueprints.length}</span>{' '}
+            {filteredBlueprints.length === 1 ? 'blueprint' : 'blueprints'}
+            {!shipComponentFiltersBlocked ? ` · ${filteredShipComponents.length} ${t('ship components', 'composants de vaisseau', 'Schiffskomponenten')}` : ''}
         </Typography>
-        <Box role="group" aria-label={t('Catalogue presentation', 'Présentation du catalogue', 'Katalogdarstellung')} sx={{ display: 'flex', gap: 0.75 }}>
-        <AppButton size="sm" variant={catalogueView === 'rows' ? 'primary' : 'secondary'} ariaPressed={catalogueView === 'rows'} onClick={() => setCatalogueView('rows')}>{t('Register', 'Registre', 'Register')}</AppButton>
-        <AppButton size="sm" variant={catalogueView === 'cards' ? 'primary' : 'secondary'} ariaPressed={catalogueView === 'cards'} onClick={() => setCatalogueView('cards')}>{t('Cards', 'Cartes', 'Karten')}</AppButton>
-      </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+          <AppSelect
+            value={blueprintSort}
+            options={BLUEPRINT_SORT_OPTIONS.map((option) => ({ value: option.value, label: loc(option.label, lang) }))}
+            onValueChange={(value) => { if (value) setBlueprintSort(value); }}
+            ariaLabel={t('Sort blueprints', 'Trier les blueprints', 'Blueprints sortieren')}
+            fieldSx={{ minWidth: 170 }}
+            partSx={{ root: { minHeight: 34 } }}
+          />
+          <AppToggleGroup
+            value={catalogueView}
+            options={[
+              { value: 'cards', label: t('Cards', 'Cartes', 'Karten') },
+              { value: 'rows', label: t('Register', 'Registre', 'Register') },
+            ]}
+            onValueChange={(value) => setCatalogueView(value)}
+            ariaLabel={t('Catalogue presentation', 'Présentation du catalogue', 'Katalogdarstellung')}
+            partSx={{ button: { minHeight: 34, px: 1.5, fontSize: '0.8125rem' } }}
+          />
+        </Box>
       </Box>
 
       {/* ── Grid area — IntersectionObserver root ── */}
@@ -1094,11 +1166,13 @@ export function BlueprintGrid() {
                         isFavorite={favoriteIdSet.has(blueprint.id)}
                         isInInventory={inventoryIdSet.has(blueprint.id)}
                         isObtainable={obtainableIds.has(blueprint.id)}
+                        isCompared={comparedIds.has(blueprint.id)}
                         resources={resources}
                         priority={index < initialCount}
                         onSelect={handleSelectBlueprint}
                         onToggleFavorite={toggleFavorite}
                         onToggleInventory={handleToggleInventory}
+                        onToggleCompare={handleToggleCompare}
                       />
                     ))}
                   </Box>

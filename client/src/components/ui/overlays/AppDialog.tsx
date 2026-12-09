@@ -20,6 +20,8 @@ export interface AppDialogProps {
   dismissable?: boolean;
   modal?: boolean;
   width?: string;
+  /** 'right' docks the dialog as a full-height side sheet that slides in from the edge. */
+  position?: 'center' | 'right';
   className?: string;
   sx?: SxValue;
   partSx?: PrimePartStyles<AppDialogPart>;
@@ -36,6 +38,7 @@ export function AppDialog({
   dismissable = true,
   modal = true,
   width = 'min(36rem, calc(100vw - 2rem))',
+  position = 'center',
   className,
   sx,
   partSx,
@@ -81,8 +84,9 @@ export function AppDialog({
       ariaCloseIconLabel={closeLabel}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
-      className={compilePrimeRootClass(theme, sx, className)}
-      style={{ width }}
+      position={position}
+      className={compilePrimeRootClass(theme, sx, [className, position === 'right' ? 'app-dialog-sheet' : null].filter(Boolean).join(' ') || undefined)}
+      style={position === 'right' ? { width, height: '100dvh', maxHeight: '100dvh', margin: 0, borderRadius: 0 } : { width }}
       pt={compiledParts}
     >
       {description ? <p id={descriptionId}>{description}</p> : null}
