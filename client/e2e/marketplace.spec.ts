@@ -233,7 +233,7 @@ test('Resource selection stays accessible after many blueprints and published ow
   await page.goto('/marketplace?tab=listings');
   const panel = page.getByRole('tabpanel', { name: 'My listings', exact: true });
   await panel.getByRole('checkbox', { name: 'Account Rifle', exact: true }).check();
-  await panel.getByRole('button', { name: /^Resources ·/ }).click();
+  await panel.getByRole('button', { name: /^Resources \d/ }).click();
   await expect(panel.getByRole('checkbox', { name: 'Iron', exact: true })).toBeVisible();
   await panel.getByRole('checkbox', { name: 'Iron', exact: true }).check();
   expect(state.publicationWrites).toEqual([]);

@@ -163,7 +163,7 @@ test('Settings export both account scopes and apply local language and appearanc
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sc-craft-theme')!))).toBe(nextTheme);
   await chooseOption(page, panel.getByRole('button', { name: 'Language', exact: true }), 'Français');
   await expect(panel.getByRole('heading', { name: 'Paramètres', exact: true })).toBeVisible();
-  await expect(panel.getByRole('button', { name: 'Télécharger mes données personnelles', exact: true })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Exporter mes données', exact: true })).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sc-craft-lang')!))).toBe('fr');
   expect(state.mutations).toEqual([]);
   expect(state.errors).toEqual([]);
