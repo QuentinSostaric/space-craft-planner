@@ -56,3 +56,4 @@
   .operation-unlock-step-points { margin-left: 36px; }
   .operation-unlock-footer { align-items: start; flex-direction: column; }
 }
+.operation-unlock-choice > .operation-unlock-scope { margin: 8px 0 0; }

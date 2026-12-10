@@ -1,7 +1,8 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { useI18n } from '../../i18n/I18nContext';
+import { loc, useI18n } from '../../i18n/I18nContext';
 import type { MissionOperation } from '../../types/missionOperations';
 import type { OperationEditorial } from './operationEditorial';
+import { operationStepImages } from './operationStepImages';
 import { useOperationText } from './operationText';
 import type { StepState } from './useOperationProgress';
 
@@ -34,11 +35,13 @@ function useStepStatus() {
 }
 
 /** One selectable step. Its accessible name is the step title; state is described separately. */
-function StepButton({ state, selected, onSelect, mark, className, children }: {
+function StepButton({ state, selected, onSelect, mark, eyebrow, className, children }: {
   state: StepState;
   selected: boolean;
   onSelect: (index: number) => void;
   mark: ReactNode;
+  /** A short line above the title (QV Breaker level); not part of the accessible name. */
+  eyebrow?: string;
   className?: string;
   children?: ReactNode;
 }) {
@@ -57,8 +60,8 @@ function StepButton({ state, selected, onSelect, mark, className, children }: {
       data-optional={state.step.optional}
       onClick={() => onSelect(state.index)}
     >
-      <span className="op-step-mark" aria-hidden="true">{state.done ? <i className="pi pi-check" /> : mark}</span>
-      <span className="op-step-title">{text(state.step.title)}</span>
+      <span className="op-step-mark" aria-hidden="true">{state.done ? <svg className="op-step-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} /></svg> : mark}</span>
+      <span className="op-step-title">{eyebrow && <span className="op-step-level" aria-hidden="true">{eyebrow}</span>}{text(state.step.title)}</span>
       {state.step.optional && <span className="op-step-tag" aria-hidden="true">{t('Optional', 'Facultative', 'Optional')}</span>}
       {children}
     </button>
@@ -68,12 +71,35 @@ function StepButton({ state, selected, onSelect, mark, className, children }: {
 
 const pad = (index: number) => String(index + 1).padStart(2, '0');
 
+/** Required objectives first; optional ones go under « Going further ». */
+function splitOptional(states: StepState[]): [StepState[], StepState[]] {
+  return [states.filter((state) => !state.step.optional), states.filter((state) => state.step.optional)];
+}
+
+function Further({ count, children }: { count: number; children: ReactNode }) {
+  const { t } = useI18n();
+  const titleId = useId();
+  if (!count) return null;
+  return <section className="op-further" aria-labelledby={titleId}>
+    <h3 id={titleId} className="op-further-title">{t('Going further', 'Pour aller plus loin', 'Darüber hinaus')}</h3>
+    {children}
+  </section>;
+}
+
 /** QV Breaker: levels of a drilling shaft; the beam fills as levels are restored. */
-function ShaftJourney({ states, activeStep, onSelect }: JourneyProps) {
+function ShaftJourney({ operation, states, activeStep, onSelect }: JourneyProps) {
+  const { t, lang } = useI18n();
   const required = states.filter((state) => !state.step.optional);
   const ratio = required.length ? required.filter((state) => state.done).length / required.length : 0;
+  const level = (state: StepState) => {
+    const name = operationStepImages[operation.id]?.[state.step.id]?.level;
+    const number = pad(state.index);
+    if (!name) return undefined;
+    const place = loc(name, lang);
+    return t(`Level ${number} · ${place}`, `Niv. ${number} · ${place}`, `Ebene ${number} · ${place}`);
+  };
   return <ol className="op-journey op-journey--shaft" style={{ ['--op-beam' as string]: ratio }}>
-    {states.map((state) => <li key={state.step.id}><StepButton state={state} selected={state.index === activeStep} onSelect={onSelect} mark={pad(state.index)} /></li>)}
+    {states.map((state) => <li key={state.step.id}><StepButton state={state} selected={state.index === activeStep} onSelect={onSelect} mark={pad(state.index)} eyebrow={level(state)} /></li>)}
   </ol>;
 }
 
@@ -131,13 +157,19 @@ function DossierJourney({ states, activeStep, onSelect, editorial }: JourneyProp
         </button>;
       })}
     </div>
-    <ol key={shown} className="op-dossier-files">
-      {states.filter((state) => phaseOf(state.step.id) === shown).map((state) => <li key={state.step.id}>
-        <StepButton state={state} selected={state.index === activeStep} onSelect={onSelect} mark={/^p\dm\d$/.test(state.step.id) ? state.step.id.toUpperCase() : `P${shown}·${String.fromCharCode(65 + states.filter((candidate) => phaseOf(candidate.step.id) === shown).indexOf(state))}`}>
+    {(() => {
+      const inPhase = states.filter((state) => phaseOf(state.step.id) === shown);
+      const [main, extra] = splitOptional(inPhase);
+      const file = (state: StepState) => <li key={state.step.id}>
+        <StepButton state={state} selected={state.index === activeStep} onSelect={onSelect} mark={/^p\dm\d$/.test(state.step.id) ? state.step.id.toUpperCase() : `P${shown}·${String.fromCharCode(65 + inPhase.indexOf(state))}`}>
           {state.done && <span className="op-dossier-stamp" aria-hidden="true">{t('REVIEWED', 'CONSULTÉ', 'GESICHTET')}</span>}
         </StepButton>
-      </li>)}
-    </ol>
+      </li>;
+      return <div key={shown}>
+        {main.length > 0 && <ol className="op-dossier-files">{main.map(file)}</ol>}
+        <Further count={extra.length}><ol className="op-dossier-files op-dossier-files--further">{extra.map(file)}</ol></Further>
+      </div>;
+    })()}
   </div>;
 }
 
@@ -155,17 +187,27 @@ function RadarJourney({ states, activeStep, onSelect, editorial }: JourneyProps)
       </div>
       <p className="op-journey-note">{t('Schematic positions, not a map', 'Positions schématiques, pas une carte', 'Schematische Positionen, keine Karte')}</p>
     </div>
-    <ol className="op-radar-list">
-      {states.map((state) => <li key={state.step.id}><StepButton state={state} selected={state.index === activeStep} onSelect={onSelect} mark={String.fromCharCode(65 + state.index)} /></li>)}
-    </ol>
+    <div className="op-radar-steps">
+      {(() => {
+        const [main, extra] = splitOptional(states);
+        const echo = (state: StepState) => <li key={state.step.id}><StepButton state={state} selected={state.index === activeStep} onSelect={onSelect} mark={String.fromCharCode(65 + state.index)} /></li>;
+        return <>
+          <ol className="op-radar-list">{main.map(echo)}</ol>
+          <Further count={extra.length}><ol className="op-radar-list">{extra.map(echo)}</ol></Further>
+        </>;
+      })()}
+    </div>
   </div>;
 }
 
 /** Hathor: separate site mechanics in any order, shown as cards. */
 function CardsJourney({ states, activeStep, onSelect }: JourneyProps) {
-  return <ol className="op-journey op-journey--cards">
-    {states.map((state) => <li key={state.step.id}><StepButton state={state} selected={state.index === activeStep} onSelect={onSelect} mark={pad(state.index)} /></li>)}
-  </ol>;
+  const [main, extra] = splitOptional(states);
+  const card = (state: StepState) => <li key={state.step.id}><StepButton state={state} selected={state.index === activeStep} onSelect={onSelect} mark={pad(state.index)} /></li>;
+  return <div className="op-journey op-journey-cards-wrap">
+    <ol className="op-journey--cards">{main.map(card)}</ol>
+    <Further count={extra.length}><ol className="op-journey--cards">{extra.map(card)}</ol></Further>
+  </div>;
 }
 
 /** Jumptown: two sides, lawful or Ruto, then the same run. */

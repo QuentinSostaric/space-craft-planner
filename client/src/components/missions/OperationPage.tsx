@@ -2,10 +2,12 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import { loc, useI18n } from '../../i18n/I18nContext';
 import type { MissionOperation, OperationContract, OperationEvidence } from '../../types/missionOperations';
 import { useBreadcrumb } from '../../services/breadcrumb';
+import { NOUNS, countLabel } from '../../utils/plural';
 import { navigateToPath } from '../../utils/slug';
 import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
 import { AppButton } from '../ui/controls';
 import { OperationBlueprintRewards } from './OperationBlueprintRewards';
+import { OperationDecor } from './OperationDecor';
 import { OperationJourney } from './OperationJourney';
 import { OperationShot } from './OperationScene';
 import { OperationUnlockPanel } from './OperationUnlockPanel';
@@ -40,6 +42,7 @@ function Header({ operation }: { operation: MissionOperation }) {
   const titleHead = words.join(' ');
   return <header className="op-header">
     <div className="op-header-copy">
+      <OperationDecor operationId={operation.id} />
       <div className="op-badges">
         <KindBadge kind={operation.kind} />
         <span className="op-badge"><i aria-hidden="true" className="op-dot" />{noContract ? t('No contract in this build', 'Aucun contrat dans ce build', 'Kein Auftrag in diesem Build') : t('Server availability not verified', 'Disponibilité serveur non vérifiée', 'Serververfügbarkeit nicht geprüft')}</span>
@@ -108,7 +111,7 @@ function ContractRow({ contract }: { contract: OperationContract }) {
       {pools.length > 0 && <small>{pools.length === 1 ? t('1 blueprint list', '1 liste de blueprints', '1 Blueprint-Liste') : t(`${pools.length} blueprint lists`, `${pools.length} listes de blueprints`, `${pools.length} Blueprint-Listen`)}</small>}
     </span>
     <span className="op-contract-fee">{contract.buyInAmount ? t(`${number(contract.buyInAmount)} aUEC buy-in`, `${number(contract.buyInAmount)} aUEC d’accès`, `${number(contract.buyInAmount)} aUEC Zugang`) : t('Payout in game', 'Paiement en jeu', 'Auszahlung im Spiel')}</span>
-    <span className="op-contract-count">{blueprintCount === 1 ? '1 blueprint' : `${blueprintCount} blueprints`}</span>
+    <span className="op-contract-count">{countLabel(lang, blueprintCount, NOUNS.blueprint)}</span>
   </li>;
 }
 
@@ -186,6 +189,7 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
   const shot = (current && operationStepImages[operation.id]?.[current.step.id]) ?? operationImages[operation.id];
   const showFinished = progress.complete && !inspecting;
 
+  // The journey draws the check on the finished step; the next objective slides in (keyed on its id).
   const complete = () => {
     if (!current) return;
     progress.completeStep(current.step.id);

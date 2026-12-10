@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react';
-import { useI18n } from '../../i18n/I18nContext';
+import { loc, useI18n } from '../../i18n/I18nContext';
 import { useMissionSnapshot } from '../../hooks/useMissionSnapshot';
 import type { MissionIntelligenceData, MissionIntelligenceMission, MissionIntelligenceTrack, MissionRouteInput } from '../../types/missionIntelligence';
 import type { MissionOperation, OperationText } from '../../types/missionOperations';
@@ -7,7 +7,7 @@ import { getMissionRouteCandidates } from '../../utils/missionRoutePlanner';
 import { planOperationUnlockRoute } from '../../utils/operationUnlockPlanner';
 import { navigateToPath } from '../../utils/slug';
 import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
-import { AppButton, AppCheckbox, AppSelect, AppTextField } from '../ui/controls';
+import { AppButton, AppCheckbox, AppSelect, AppTextField, AppToggleGroup } from '../ui/controls';
 import { useOperationText } from './operationText';
 import './operation-unlock.css';
 
@@ -141,8 +141,20 @@ function AccessRoute({ operation, goal, track, data }: { operation: MissionOpera
   </>;
 }
 
+/** Short names for an operation's two accesses, shown as a two-way switch. */
+const GOAL_SHORT_LABELS: Record<string, { en: string; fr: string; de: string }[]> = {
+  'qv-breaker': [
+    { en: 'Shared', fr: 'Partagés', de: 'Geteilt' },
+    { en: 'Exclusive', fr: 'Exclusifs', de: 'Exklusiv' },
+  ],
+  hathor: [
+    { en: 'Rayari gems', fr: 'Gemmes Rayari', de: 'Rayari-Edelsteine' },
+    { en: 'Carinite only', fr: 'Carinite seule', de: 'Nur Carinite' },
+  ],
+};
+
 function OperationAccessData({ operation, buildNumber }: { operation: MissionOperation; buildNumber: string }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const text = useOperationText();
   const [goalIndex, setGoalIndex] = useState(0);
   const { data, loading, error, retry } = useMissionSnapshot<MissionIntelligenceData>('intelligence');
@@ -154,7 +166,15 @@ function OperationAccessData({ operation, buildNumber }: { operation: MissionOpe
   const track = data.tracks.find((candidate) => candidate.factionGuid === goal?.factionReputationGuid && candidate.scopeGuid === goal?.scopeGuid);
   if (!goal || !track) return <p className="operation-unlock-help">{t('The reputation associated with this access is not available.', 'La réputation associée à cet accès n’est pas disponible.', 'Der zu diesem Zugang gehörende Ruf ist nicht verfügbar.')}</p>;
   return <>
-    {goals.length > 1 ? <div className="operation-unlock-choice"><AppSelect label={t('Access to unlock', 'Accès à débloquer', 'Freizuschaltender Zugang')} value={goalIndex} options={goals.map((entry, index) => ({ value: index, label: text(entry.title) }))} onValueChange={(value) => { if (value !== null) setGoalIndex(value); }} /></div> : operation.id !== 'tactical-strike-groups' && <p className="operation-unlock-scope">{text(goal.title)}</p>}
+    {goals.length === 2 && GOAL_SHORT_LABELS[operation.id]?.length === 2 ? <div className="operation-unlock-choice">
+      <AppToggleGroup
+        value={String(goalIndex)}
+        options={goals.map((entry, index) => ({ value: String(index), label: loc(GOAL_SHORT_LABELS[operation.id][index], lang), text: text(entry.title) }))}
+        onValueChange={(value) => setGoalIndex(Number(value))}
+        ariaLabel={t('Access to unlock', 'Accès à débloquer', 'Freizuschaltender Zugang')}
+      />
+      <p className="operation-unlock-scope">{text(goal.title)}</p>
+    </div> : goals.length > 1 ? <div className="operation-unlock-choice"><AppSelect label={t('Access to unlock', 'Accès à débloquer', 'Freizuschaltender Zugang')} value={goalIndex} options={goals.map((entry, index) => ({ value: index, label: text(entry.title) }))} onValueChange={(value) => { if (value !== null) setGoalIndex(value); }} /></div> : operation.id !== 'tactical-strike-groups' && <p className="operation-unlock-scope">{text(goal.title)}</p>}
     <AccessRoute key={`${data.build.buildNumber}:${track.id}:${goal.targetReputation}`} operation={operation} goal={goal} track={track} data={data} />
   </>;
 }

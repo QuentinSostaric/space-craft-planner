@@ -254,6 +254,32 @@ describe('operation guidance', () => {
     expect(screen.getByRole('button', { name: 'Complete step' })).toBeEnabled();
   });
 
+  it('shows an armour set as a piece by variant matrix and keeps other rewards as pictures', () => {
+    const data = operations();
+    data.operations[0].contracts = [{
+      id: 'qv-contract', debugName: 'QV', title: 'Breaker run', description: '',
+      notForRelease: false, workInProgress: false, recordPath: 'test.xml', templateId: null,
+      blueprintRewards: [{
+        chance: 0.25, poolId: 'qv-rewards', poolName: 'QV reward pool',
+        blueprints: [
+          { id: 'mh-d', name: 'Monde Helmet Delta Camo' }, { id: 'mc-d', name: 'Monde Core Delta Camo' },
+          { id: 'mh-h', name: 'Monde Helmet Hemlock Camo' }, { id: 'ml-h', name: 'Monde Legs Hemlock Camo' },
+          { id: 'r97', name: 'R97 Shotgun' },
+        ],
+      }],
+      prerequisites: [],
+    }];
+    snapshots.operations = data;
+    renderWithProviders(<MissionOperationsPanel />);
+
+    const matrix = screen.getByRole('table', { name: 'Monde' });
+    expect(within(matrix).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Piece', 'Delta Camo', 'Hemlock Camo']);
+    expect(within(matrix).getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual(['Helmet', 'Core', 'Legs']);
+    expect(within(matrix).getByText('Monde Legs Hemlock Camo')).toBeInTheDocument();
+    expect(within(matrix).getAllByText('Not in this list')).toHaveLength(2);
+    expect(screen.getByText('R97 Shotgun').closest('table')).toBeNull();
+  });
+
   it('keeps the active objective usable if the location image fails to load', () => {
     const data = operations();
     data.operations[0] = operation('qv-breaker', 'QV Breaker Stations');

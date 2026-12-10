@@ -11,6 +11,43 @@ function RewardArtwork({ url }: { url?: string | null }) {
   return <div className="operation-blueprint-art">{url && !failed ? <img src={url} alt="" loading="lazy" onError={() => setFailed(true)} /> : <i className="pi pi-box" aria-hidden="true" />}</div>;
 }
 
+type Piece = 'Helmet' | 'Core' | 'Arms' | 'Legs';
+const PIECES: Piece[] = ['Helmet', 'Core', 'Arms', 'Legs'];
+const ARMOUR_NAME = /^(.+?) (?:Armor )?(Helmet|Core|Arms|Legs)(?: (.+))?$/;
+
+interface ArmourSet {
+  name: string;
+  variants: string[];
+  pieces: Piece[];
+  cells: Map<string, { id: string; name: string }>;
+}
+
+/**
+ * Armour pieces of one set across its colour variants. A set becomes a matrix
+ * (piece × variant) when it has at least two pieces in at least two variants;
+ * everything else stays in the picture grid.
+ */
+function splitArmour(items: { id: string; name: string | null }[]) {
+  const sets = new Map<string, ArmourSet>();
+  for (const item of items) {
+    const match = item.name ? ARMOUR_NAME.exec(item.name) : null;
+    if (!match) continue;
+    const [, setName, piece, variant = ''] = match;
+    const set: ArmourSet = sets.get(setName) ?? { name: setName, variants: [], pieces: [], cells: new Map() };
+    if (!set.variants.includes(variant)) set.variants.push(variant);
+    if (!set.pieces.includes(piece as Piece)) set.pieces.push(piece as Piece);
+    set.cells.set(`${piece}|${variant}`, { id: item.id, name: item.name! });
+    sets.set(setName, set);
+  }
+  const matrices = [...sets.values()].filter((set) => set.pieces.length >= 2 && set.variants.length >= 2);
+  for (const set of matrices) {
+    set.pieces.sort((a, b) => PIECES.indexOf(a) - PIECES.indexOf(b));
+    set.variants.sort((a, b) => (a === '' ? -1 : b === '' ? 1 : a.localeCompare(b)));
+  }
+  const inMatrix = new Set(matrices.flatMap((set) => [...set.cells.values()].map((cell) => cell.id)));
+  return { matrices, rest: items.filter((item) => !inMatrix.has(item.id)) };
+}
+
 interface PoolGroup {
   poolId: string;
   chance: number | null;
@@ -39,6 +76,17 @@ export function OperationBlueprintRewards({ operation, buildNumber }: { operatio
     }
   }
   const pools = [...groups.values()].sort((a, b) => (b.chance ?? 0) - (a.chance ?? 0));
+  const pieceLabel: Record<Piece, string> = {
+    Helmet: t('Helmet', 'Casque', 'Helm'),
+    Core: t('Core', 'Torse', 'Torso'),
+    Arms: t('Arms', 'Bras', 'Arme'),
+    Legs: t('Legs', 'Jambes', 'Beine'),
+  };
+  const linkFor = (item: { id: string; name: string | null }) => {
+    if (!sameBuild || !item.name || item.name.startsWith('BP_')) return undefined;
+    const blueprint = blueprints.find((candidate) => candidate.id === item.id || candidate.name === item.name);
+    return `/item/${toSlug(blueprint?.name ?? item.name)}`;
+  };
   const unique = new Set(pools.flatMap((pool) => pool.blueprints.map((blueprint) => blueprint.id))).size;
   const percent = (chance: number) => new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : lang === 'de' ? 'de-DE' : 'en-US', { style: 'percent', maximumFractionDigits: 0 }).format(chance);
 
@@ -52,6 +100,7 @@ export function OperationBlueprintRewards({ operation, buildNumber }: { operatio
       {pools.map((pool) => {
         const key = `${pool.poolId}:${pool.chance}`;
         const open = expanded.includes(key);
+        const { matrices, rest } = splitArmour(pool.blueprints);
         return <div key={key} className="op-pool">
           <div className="op-pool-heading">
             <strong title={pool.contracts.length > 2 ? pool.contracts.join(' · ') : undefined}>
@@ -63,7 +112,26 @@ export function OperationBlueprintRewards({ operation, buildNumber }: { operatio
               ? t('List chance: [not established]', 'Chance de la liste : [non établie]', 'Chance der Liste: [nicht ermittelt]')
               : t(`List chance: ${percent(pool.chance)}`, `Chance de la liste : ${percent(pool.chance)}`, `Chance der Liste: ${percent(pool.chance)}`)}</span>
           </div>
-          <div className="operation-blueprint-grid">{pool.blueprints.slice(0, open ? undefined : 6).map((item) => {
+          {matrices.map((set) => <div key={set.name} className="op-armour-wrap">
+            <table className="op-armour">
+              <caption>{set.name}</caption>
+              <thead><tr>
+                <th scope="col"><span className="if-visually-hidden">{t('Piece', 'Pièce', 'Teil')}</span></th>
+                {set.variants.map((variant) => <th key={variant} scope="col">{variant || t('Standard', 'Standard', 'Standard')}</th>)}
+              </tr></thead>
+              <tbody>{set.pieces.map((piece) => <tr key={piece}>
+                <th scope="row">{pieceLabel[piece]}</th>
+                {set.variants.map((variant) => {
+                  const cell = set.cells.get(`${piece}|${variant}`);
+                  if (!cell) return <td key={variant} className="op-armour-none"><span aria-hidden="true">—</span><span className="if-visually-hidden">{t('Not in this list', 'Absent de cette liste', 'Nicht in dieser Liste')}</span></td>;
+                  const href = linkFor(cell);
+                  const mark = <><i className="pi pi-check" aria-hidden="true" /><span className="if-visually-hidden">{cell.name}</span></>;
+                  return <td key={variant}>{href ? <a href={href} title={cell.name}>{mark}</a> : <span title={cell.name}>{mark}</span>}</td>;
+                })}
+              </tr>)}</tbody>
+            </table>
+          </div>)}
+          {rest.length > 0 && <div className="operation-blueprint-grid">{rest.slice(0, open ? undefined : 6).map((item) => {
             const known = item.name && !item.name.startsWith('BP_');
             const name = known ? item.name! : t('Unidentified blueprint', 'Blueprint non identifié', 'Nicht identifizierter Blueprint');
             const blueprint = sameBuild ? blueprints.find((candidate) => candidate.id === item.id || candidate.name === item.name) : undefined;
@@ -71,9 +139,9 @@ export function OperationBlueprintRewards({ operation, buildNumber }: { operatio
             const url = media?.image?.imageUrl ?? (media?.primaryVisual?.imageUrl !== media?.manufacturerLogo?.imageUrl ? media?.primaryVisual?.imageUrl : null);
             const content = <><RewardArtwork url={url} /><span>{name}</span></>;
             return known && sameBuild ? <a className="operation-blueprint" key={item.id} href={`/item/${toSlug(blueprint?.name ?? item.name!)}`}>{content}</a> : <div className="operation-blueprint" key={item.id}>{content}</div>;
-          })}</div>
-          {pool.blueprints.length > 6 && <AppButton size="sm" variant="ghost" onClick={() => setExpanded(open ? expanded.filter((value) => value !== key) : [...expanded, key])}>
-            {open ? t('Show less', 'Réduire', 'Weniger anzeigen') : `${t('Show all blueprints', 'Voir tous les blueprints', 'Alle Blueprints anzeigen')} (${pool.blueprints.length})`}
+          })}</div>}
+          {rest.length > 6 && <AppButton size="sm" variant="ghost" onClick={() => setExpanded(open ? expanded.filter((value) => value !== key) : [...expanded, key])}>
+            {open ? t('Show less', 'Réduire', 'Weniger anzeigen') : `${t('Show all blueprints', 'Voir tous les blueprints', 'Alle Blueprints anzeigen')} (${rest.length})`}
           </AppButton>}
         </div>;
       })}
