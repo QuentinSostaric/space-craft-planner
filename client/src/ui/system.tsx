@@ -818,7 +818,7 @@ export const Skeleton = fixedForwardRef<SkeletonProps>(function Skeleton(
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   if (!skeletonKeyframesInjected) {
     skeletonKeyframesInjected = true;
-    injectCss('@keyframes if-skeleton-pulse{0%{opacity:1}50%{opacity:0.45}100%{opacity:1}}');
+    injectCss('@keyframes if-skeleton-shimmer{from{background-position:150% 0}to{background-position:-50% 0}}');
   }
   const radius = variant === 'circular' ? '50%' : variant === 'rounded' ? 1 : variant === 'text' ? 0.5 : 0.5;
   return (
@@ -829,7 +829,13 @@ export const Skeleton = fixedForwardRef<SkeletonProps>(function Skeleton(
         borderRadius: radius,
         width: width ?? '100%',
         height: height ?? (variant === 'text' ? '1.2em' : 'auto'),
-        animation: animation && !reduceMotion ? 'if-skeleton-pulse 1.6s ease-in-out infinite' : 'none',
+        // A light band sweeps across, left to right, in a steady 1.4 s loop.
+        backgroundImage: animation && !reduceMotion
+          ? (t: Theme) => `linear-gradient(90deg, transparent 0%, ${alphaColor(t.palette.text.primary, 0.07)} 50%, transparent 100%)`
+          : 'none',
+        backgroundSize: '200% 100%',
+        backgroundRepeat: 'no-repeat',
+        animation: animation && !reduceMotion ? 'if-skeleton-shimmer 1.4s linear infinite' : 'none',
         display: 'block',
       }, sx]}
       {...rest}

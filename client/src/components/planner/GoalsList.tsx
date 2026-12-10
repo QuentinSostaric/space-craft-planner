@@ -32,6 +32,14 @@ export function GoalsList() {
       .filter((goal): goal is NonNullable<typeof goal> => Boolean(goal));
   }, [goalIds, goalOrder, goals]);
 
+  // A removed craft folds away first (the next rows move up), then leaves the queue;
+  // the undo message comes from removeGoal itself.
+  const [leavingId, setLeavingId] = useState<string | null>(null);
+  const removeWithFold = useCallback((goalId: string) => {
+    setLeavingId(goalId);
+    window.setTimeout(() => { removeGoal(goalId); setLeavingId(null); }, 220);
+  }, [removeGoal]);
+
   // "Done" is a local mark on this device: it dims the craft without removing it from the queue.
   const [doneIds, setDoneIds] = useLocalPersist<string[]>('itemfab:planner-done', []);
   const doneSet = useMemo(() => new Set(doneIds), [doneIds]);
@@ -111,13 +119,13 @@ export function GoalsList() {
         </p>
       )}
       {orderedGoals.map((goal) => (
+        <div key={goal.id} className="sc-collapse" data-leaving={leavingId === goal.id}>
         <GoalCard
-          key={goal.id}
           goal={goal}
           isActive={activeBlueprint?.id === goal.blueprintId}
           done={doneSet.has(goal.id)}
           onDoneChange={(done) => setDone(goal.id, done)}
-          onRemove={() => removeGoal(goal.id)}
+          onRemove={() => removeWithFold(goal.id)}
           onQtyChange={(qty) => updateGoalQuantity(goal.id, qty)}
           onEdit={() => setEditingGoalId(goal.id)}
           onSelect={() => { selectGoalBlueprint(goal.id); navigateToPath(`/item/${toSlug(goal.blueprintName)}?goal=${encodeURIComponent(goal.id)}`, { mainView: 'fabricator' }); }}
@@ -132,6 +140,7 @@ export function GoalsList() {
             onDragEnd: handleDragEnd,
           }}
         />
+        </div>
       ))}
       {editingGoal && (
         <GoalEditModal goal={editingGoal} onClose={() => setEditingGoalId(null)} />

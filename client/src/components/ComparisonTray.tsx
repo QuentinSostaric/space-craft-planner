@@ -16,7 +16,8 @@ export function ComparisonTray() {
   return (
     <section className="comparison-tray" aria-label={t('Comparison', 'Comparaison', 'Vergleich')}>
       <strong style={{ whiteSpace: 'nowrap' }}>{t('Compare', 'Comparer', 'Vergleichen')}</strong>
-      <span style={{ whiteSpace: 'nowrap', fontFamily: FONT_MONO, fontSize: 12, color: 'var(--sc-text-secondary)' }}>
+      {/* Re-keyed on the count so it pulses each time a build is added or removed. */}
+      <span key={comparisonItems.length} className="sc-pulse" style={{ whiteSpace: 'nowrap', fontFamily: FONT_MONO, fontSize: 12, color: 'var(--sc-text-secondary)' }}>
         {comparisonItems.length}/4
       </span>
       <div className="comparison-tray-items">
