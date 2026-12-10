@@ -1,4 +1,5 @@
 import { Box, Stack, Typography, alpha, useTheme, motion } from '../ui/system';
+import { countLabel, NOUNS } from '../utils/plural';
 import { Card, Link } from './ui/primitives';
 import { AppProgressBar } from './ui/feedback';
 import { AppChip } from './ui/data-display/AppChip';
@@ -1358,7 +1359,7 @@ function MissionCatalog() {
     toggleInventory,
     activeDataset,
   } = useCraft();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
 
   useEffect(() => {
     void ensureMissionRewardsLoaded();
@@ -1622,13 +1623,13 @@ function MissionCatalog() {
   const shownCount = filteredContracts.length;
   const contractCountLabel = !allFactionsLoaded && totalContractCount > shownCount
     ? t(
-        `${shownCount} of ${totalContractCount} contracts loaded · more load as you scroll`,
-        `${shownCount} contrats chargés sur ${totalContractCount} · la suite arrive au défilement`,
+        `${shownCount} of ${countLabel(lang, totalContractCount, NOUNS.contract)} loaded · more load as you scroll`,
+        `${shownCount} sur ${countLabel(lang, totalContractCount, NOUNS.contract)} chargés · la suite arrive au défilement`,
         `${shownCount} von ${totalContractCount} Aufträgen geladen · weitere beim Scrollen`,
       )
     : shownCount === 1
       ? t('1 contract', '1 contrat', '1 Auftrag')
-      : t(`${shownCount} contracts`, `${shownCount} contrats`, `${shownCount} Aufträge`);
+      : countLabel(lang, shownCount, NOUNS.contract);
 
   if (missionRewardsLoading) {
     return (

@@ -142,7 +142,7 @@ test('Settings export both account scopes and apply local language and appearanc
   await page.goto('/account?section=settings');
   const panel = page.locator('#account-tabpanel-settings');
   const downloadPromise = page.waitForEvent('download');
-  await panel.getByRole('button', { name: 'Download my personal data', exact: true }).click();
+  await panel.getByRole('button', { name: 'Download my data', exact: true }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^sc-craft-personal-data-\d{4}-\d{2}-\d{2}\.json$/);
   const downloadPath = testInfo.outputPath(download.suggestedFilename());

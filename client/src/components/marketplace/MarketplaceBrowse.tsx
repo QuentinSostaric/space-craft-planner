@@ -4,6 +4,8 @@ import { Box, Paper, Stack, Typography } from "../../ui/system";
 import { navigateToPath, resourcePathFromSlug } from "../../utils/slug";
 import { AppButton, AppSelect, AppTextField } from "../ui/controls";
 import { AppAlert, SurfaceState } from "../ui/feedback";
+import { AppMenu } from "../ui/overlays";
+import { BlockOutlinedIcon, FlagOutlinedIcon, MoreHorizIcon } from "../../ui/icons";
 import { SharedOfferOwnerIdentity } from "../organizations/SharedOfferOwner";
 import {
   SharedBlueprintOfferCard,
@@ -69,31 +71,44 @@ export function MarketplaceBrowse({ model }: { model: MarketplaceController }) {
     "Marketplace communautaire",
     "Community-Marktplatz",
   );
+  // Moderation stays one step away from the offer's own actions, in a "More actions" menu.
   const safetyActions = (handle: string) =>
     currentHandle === handle.toLowerCase() ? null : (
-      <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+      <AppMenu
+        items={[
+          {
+            key: `report-${handle}`,
+            label: t("Report", "Signaler", "Melden"),
+            icon: <FlagOutlinedIcon sx={{ fontSize: 16 }} />,
+            disabled: model.busy,
+            onSelect: () => {
+              model.setReportError(null);
+              model.setReportHandle(handle);
+            },
+          },
+          {
+            key: `block-${handle}`,
+            label: t("Block player", "Bloquer ce joueur", "Spieler blockieren"),
+            icon: <BlockOutlinedIcon sx={{ fontSize: 16 }} />,
+            disabled: model.busy,
+            onSelect: () => {
+              void model.block(handle, true);
+            },
+          },
+        ]}
+        partSx={{ action: { minHeight: 40, gap: 1 } }}
+      >
         <AppButton
           size="sm"
           variant="ghost"
           disabled={model.busy}
-          onClick={() => {
-            model.setReportError(null);
-            model.setReportHandle(handle);
-          }}
+          ariaLabel={t(`More actions for ${handle}`, `Plus d’actions pour ${handle}`, `Weitere Aktionen für ${handle}`)}
+          title={t("More actions", "Plus d’actions", "Weitere Aktionen")}
+          icon={<MoreHorizIcon sx={{ fontSize: 18 }} />}
         >
-          {t("Report", "Signaler", "Melden")}
+          <span className="if-visually-hidden">{t("More actions", "Plus d’actions", "Weitere Aktionen")}</span>
         </AppButton>
-        <AppButton
-          size="sm"
-          variant="ghost"
-          disabled={model.busy}
-          onClick={() => {
-            void model.block(handle, true);
-          }}
-        >
-          {t("Block player", "Bloquer ce joueur", "Spieler blockieren")}
-        </AppButton>
-      </Stack>
+      </AppMenu>
     );
   return (
     <Stack spacing={2.5}>

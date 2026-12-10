@@ -334,7 +334,7 @@ export function summarizeAssignedQualities(
 ): string {
   if (qualityValues.length === 0) {
     return unassignedSlotCount > 0
-      ? (lang === 'fr' ? 'Aucune qualite selectionnee' : lang === 'de' ? 'Keine Qualitat gewahlt' : 'No quality selected')
+      ? (lang === 'fr' ? 'Aucune qualité sélectionnée' : lang === 'de' ? 'Keine Qualität gewählt' : 'No quality selected')
       : (lang === 'fr' ? 'Aucune' : lang === 'de' ? 'Keine' : 'None');
   }
 
@@ -344,8 +344,8 @@ export function summarizeAssignedQualities(
   const baseLabel = min === max ? formatQualityToken(min) : `${formatQualityToken(min)}-${formatQualityToken(max)}`;
 
   if (unassignedSlotCount > 0) {
-    if (lang === 'fr') return `${baseLabel} (+${unassignedSlotCount} sans qualite)`;
-    if (lang === 'de') return `${baseLabel} (+${unassignedSlotCount} ohne Qualitat)`;
+    if (lang === 'fr') return `${baseLabel} (+${unassignedSlotCount} sans qualité)`;
+    if (lang === 'de') return `${baseLabel} (+${unassignedSlotCount} ohne Qualität)`;
     return `${baseLabel} (+${unassignedSlotCount} no quality)`;
   }
 

@@ -804,7 +804,7 @@ export function FabricatorPage() {
                       display: 'grid',
                       placeItems: 'center',
                       padding: '3px',
-                      borderRadius: '8px',
+                      borderRadius: 'var(--sc-radius-overlay)',
                       border: `1px solid ${theme.palette.ui.border}`,
                       backgroundColor: 'ui.bgElev',
                       overflow: 'hidden',
@@ -860,7 +860,7 @@ export function FabricatorPage() {
                       maxWidth: '100%',
                       maxHeight: '58vh',
                       objectFit: 'contain',
-                      borderRadius: '8px',
+                      borderRadius: 'var(--sc-radius-overlay)',
                       backgroundColor: 'ui.bgElev',
                     }}
                   />
@@ -936,7 +936,7 @@ export function FabricatorPage() {
               <Box
                 role="group"
                 aria-label={t('Craft quantity', 'Quantité à fabriquer', 'Fertigungsmenge')}
-                sx={{ display: 'flex', alignItems: 'center', border: `1px solid ${theme.palette.ui.border}`, borderRadius: '7px' }}
+                sx={{ display: 'flex', alignItems: 'center', border: `1px solid ${theme.palette.ui.border}`, borderRadius: 'var(--sc-radius-panel)' }}
               >
                 <IconButton size="small" aria-label={t('Decrease quantity', 'Réduire la quantité', 'Menge verringern')} onClick={() => setQty((q) => Math.max(1, q - 1))} sx={{ minWidth: 34, minHeight: 34 }}>
                   <RemoveIcon sx={{ fontSize: 14 }} />

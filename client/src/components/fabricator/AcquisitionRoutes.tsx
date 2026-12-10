@@ -335,7 +335,7 @@ function GrindRow({ contract }: { contract: MissionContract }) {
       sx={{
         display: 'flex',
         alignItems: 'stretch',
-        borderRadius: '7px',
+        borderRadius: 'var(--sc-radius-panel)',
         border: '1px solid transparent',
         overflow: 'hidden',
         transition: motion(['border-color', 'transform']),
@@ -468,7 +468,7 @@ function TargetRow({
       sx={{
         display: 'flex',
         alignItems: 'stretch',
-        borderRadius: '7px',
+        borderRadius: 'var(--sc-radius-panel)',
         border: `1px solid ${alpha(blue, 0.4)}`,
         backgroundColor: alpha(blue, 0.09),
         boxShadow: `inset 2px 0 0 0 ${blue}`,
@@ -678,7 +678,7 @@ export function AcquisitionRoutes({
                 gap: 0.25,
                 px: 1.125,
                 py: 0.75,
-                borderRadius: '7px',
+                borderRadius: 'var(--sc-radius-panel)',
                 border: `1px solid ${active ? alpha(magenta, 0.45) : theme.palette.ui.borderStrong}`,
                 backgroundColor: active ? alpha(magenta, 0.13) : 'transparent',
               }}
@@ -747,7 +747,7 @@ export function AcquisitionRoutes({
                   width: 268,
                   display: 'flex',
                   flexDirection: 'column',
-                  borderRadius: '9px',
+                  borderRadius: 'var(--sc-radius-panel)',
                   backgroundColor: 'ui.surface',
                   overflow: 'hidden',
                   maxHeight: { xs: 300, lg: 336 },

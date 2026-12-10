@@ -83,6 +83,7 @@ export const PushPinOutlinedIcon = makeIcon('pi-thumbtack', 'PushPinOutlinedIcon
 export const DescriptionOutlinedIcon = makeIcon('pi-file', 'DescriptionOutlinedIcon');
 export const FlagIcon = makeIcon('pi-flag-fill', 'FlagIcon');
 export const FlagOutlinedIcon = makeIcon('pi-flag', 'FlagOutlinedIcon');
+export const BlockOutlinedIcon = makeIcon('pi-ban', 'BlockOutlinedIcon');
 export const ScienceOutlinedIcon = makeIcon('pi-sparkles', 'ScienceOutlinedIcon');
 export const PlaceOutlinedIcon = makeIcon('pi-map-marker', 'PlaceOutlinedIcon');
 export const PublicOutlinedIcon = makeIcon('pi-globe', 'PublicOutlinedIcon');

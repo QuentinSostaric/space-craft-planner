@@ -1,4 +1,5 @@
 import { AppAlert, AppProgressSpinner } from './ui/feedback';
+import { countLabel, NOUNS } from '../utils/plural';
 import { AppButton } from './ui/controls';
 import { AppDialog, AppTooltip } from './ui/overlays';
 import { SyncIcon, CheckCircleOutlineIcon, ErrorOutlineIcon } from '../ui/icons';
@@ -24,7 +25,7 @@ export function SyncBlueprintsButton({
   variant = 'outlined',
   size = 'small',
 }: SyncBlueprintsButtonProps) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const { sync } = useScLog();
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -113,7 +114,7 @@ export function SyncBlueprintsButton({
       {(['live', 'ptu'] as const).map(scope => {
         const result = sync[scope];
         if (!result?.scanned || result.pendingCatalog) return null;
-        return <p key={scope}>{scope.toUpperCase()} — {t(`${result.matchedIds.length} blueprints recognized.`, `${result.matchedIds.length} blueprints reconnus.`, `${result.matchedIds.length} Blueprints erkannt.`)}</p>;
+        return <p key={scope}>{scope.toUpperCase()} — {t(`${countLabel(lang, result.matchedIds.length, NOUNS.blueprint)} recognized.`, `${countLabel(lang, result.matchedIds.length, NOUNS.blueprint)} ${result.matchedIds.length > 1 ? 'reconnus' : 'reconnu'}.`, `${countLabel(lang, result.matchedIds.length, NOUNS.blueprint)} erkannt.`)}</p>;
       })}
       {isDone && <AppAlert severity="success">{t('Synchronization complete.', 'Synchronisation terminée.', 'Synchronisierung abgeschlossen.')}</AppAlert>}
       {pendingScopes.map(scope => <AppAlert key={scope} severity="warning">

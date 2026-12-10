@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import rsiLogoOfficial from "../../assets/rsi-logo-official.jpg";
 import { useThemeMode } from "../../hooks/ThemeContext";
 import { useI18n } from "../../i18n/I18nContext";
-import { FONT_MONO } from "../../theme";
+import { FONT_DISPLAY, FONT_MONO } from "../../theme";
 import { Box, Divider, Paper, Stack, Typography, alpha } from "../../ui/system";
 import { sanitizeExternalHttpsUrl } from "../../utils/urlSafety";
 import { CitizenIdSignInButton } from "../CitizenIdBrand";
@@ -36,7 +36,7 @@ function SettingsSection({
     >
       <Stack spacing={2}>
         <Box>
-          <Typography component="h3" variant="h6">
+          <Typography component="h3" sx={{ fontFamily: FONT_DISPLAY, fontSize: '1rem', fontWeight: 700, lineHeight: 1.3 }}>
             {title}
           </Typography>
           {description && (
@@ -290,7 +290,7 @@ export function AccountSettingsPanel({ model }: { model: AccountController }) {
             justifyContent="space-between"
           >
             <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, fontSize: '0.9375rem' }}>
                 {t(
                   "Download a copy",
                   "Télécharger une copie",
@@ -316,9 +316,9 @@ export function AccountSettingsPanel({ model }: { model: AccountController }) {
               disabled={!account || model.exportAction.busy}
             >
               {t(
-                "Download my personal data",
-                "Télécharger mes données personnelles",
-                "Meine persönlichen Daten herunterladen",
+                "Download my data",
+                "Exporter mes données",
+                "Meine Daten exportieren",
               )}
             </Button>
           </Stack>
@@ -353,7 +353,7 @@ export function AccountSettingsPanel({ model }: { model: AccountController }) {
             justifyContent="space-between"
           >
             <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, fontSize: '0.9375rem' }}>
                 {t(
                   "Import from this device",
                   "Importer depuis cet appareil",
@@ -409,7 +409,7 @@ export function AccountSettingsPanel({ model }: { model: AccountController }) {
               justifyContent="space-between"
             >
               <Box>
-                <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 700, fontSize: '0.9375rem' }}>
                   {t(
                     "Copy LIVE data to PTU",
                     "Copier les données LIVE vers PTU",
