@@ -7,6 +7,7 @@ import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
 import { ArrowForwardIcon } from '../../ui/icons';
 import { HeaderStats } from '../ui/page/HeaderStats';
 import { GoalsList } from './GoalsList';
+import { useTabIndicator } from '../ui/controls/useTabIndicator';
 import { ResourcesList } from './ResourcesList';
 import { PlannerTodoBoard } from './PlannerTodoBoard';
 
@@ -26,6 +27,7 @@ export function PlannerSavedWork() {
     }
   }, [goalBlueprintIds, blueprints, ensureBlueprintDetailLoaded]);
 
+  const tabIndicator = useTabIndicator([view]);
   const tabs: Array<{ id: WorkView; label: string; count: number }> = [
     { id: 'goals', label: t('Queue', 'File', 'Warteschlange'), count: goals.length },
     { id: 'resources', label: t('Materials', 'Matériaux', 'Materialien'), count: aggregated.length },
@@ -39,7 +41,7 @@ export function PlannerSavedWork() {
 
   return <section className="planner-saved-work" id="planner-production" aria-label={t('Crafts & collection', 'Fabrications et collecte', 'Fertigungen & Sammlung')}>
     <div className="planner-work-tabs">
-      <div role="tablist" aria-label={t('Saved work to display', 'Travail enregistré à afficher', 'Gespeicherte Arbeit anzeigen')}>
+      <div ref={tabIndicator.hostRef} role="tablist" className="planner-tablist" aria-label={t('Saved work to display', 'Travail enregistré à afficher', 'Gespeicherte Arbeit anzeigen')}>
         {tabs.map((tab) => (
           <button key={tab.id} type="button" role="tab" id={`planner-tab-${tab.id}`} aria-controls={`planner-panel-${tab.id}`} aria-selected={view === tab.id} tabIndex={view === tab.id ? 0 : -1}
             onClick={() => setView(tab.id)}
@@ -53,6 +55,7 @@ export function PlannerSavedWork() {
             {tab.label}{' '}<span className="planner-tab-count">{tab.count}</span>
           </button>
         ))}
+        {tabIndicator.indicator}
       </div>
       <a className="planner-work-add" href="/blueprints" onClick={openWorkbench}>
         {t('Add from the workbench', 'Ajouter depuis l’atelier', 'Aus der Werkbank hinzufügen')}<ArrowForwardIcon className="sc-arrow" aria-hidden="true" sx={{ fontSize: 14 }} />

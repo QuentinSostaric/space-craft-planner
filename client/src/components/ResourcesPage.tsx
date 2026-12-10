@@ -1,5 +1,6 @@
 import { Box, Divider, Paper, Stack, Typography, alpha, useTheme } from '../ui/system';
 import { useBreadcrumb } from '../services/breadcrumb';
+import { useTabIndicator } from './ui/controls/useTabIndicator';
 import { Card, CardActionArea, CardMedia } from './ui/primitives';
 import { AppChip } from './ui/data-display/AppChip';
 import { AppAlert } from './ui/feedback';
@@ -465,6 +466,7 @@ function ResourcePreviewPanel({ resource, insight, providers, linkedBlueprints, 
 }) {
   const { t, lang } = useI18n();
   const [tab, setTab] = useState<'sources' | 'usages' | 'missions'>('sources');
+  const tabIndicator = useTabIndicator([tab, resource?.id]);
   if (!resource) return null;
   const sortedProviders = [...providers].sort((left, right) =>
     (getMaterialProviderProbabilityPct(right) ?? -1) - (getMaterialProviderProbabilityPct(left) ?? -1)
@@ -495,7 +497,7 @@ function ResourcePreviewPanel({ resource, insight, providers, linkedBlueprints, 
           <small>{systems.join(', ') || t('Location unknown', 'Lieu inconnu', 'Ort unbekannt')}</small>
         </div>
       </div>
-      <div className="resource-inspector-tabs" role="tablist" aria-label={t('Resource preview', 'Aperçu de la ressource', 'Ressourcenvorschau')}>
+      <div ref={tabIndicator.hostRef} className="resource-inspector-tabs" role="tablist" aria-label={t('Resource preview', 'Aperçu de la ressource', 'Ressourcenvorschau')}>
         {tabs.map((entry) => (
           <button key={entry.id} type="button" role="tab" id={`resource-tab-${entry.id}`} aria-controls={`resource-panel-${entry.id}`} aria-selected={tab === entry.id} tabIndex={tab === entry.id ? 0 : -1}
             onClick={() => setTab(entry.id)}
@@ -509,6 +511,7 @@ function ResourcePreviewPanel({ resource, insight, providers, linkedBlueprints, 
             {entry.label}{' '}<span className="resource-tab-count">{entry.count}</span>
           </button>
         ))}
+        {tabIndicator.indicator}
       </div>
       <div className="resource-inspector-panel" role="tabpanel" id={`resource-panel-${tab}`} aria-labelledby={`resource-tab-${tab}`}>
         {tab === 'sources' && (sortedProviders.length ? <div className="resource-shortlist">{sortedProviders.slice(0, 5).map((provider, index) => {
@@ -612,7 +615,7 @@ function ResourceSourcesSection({ providers, hasMaterialSourceData }: { provider
         {list.map((provider, index) => {
           const icon = getMaterialProviderIconName(provider.providerType, provider.providerDisplayName, provider.system);
           const share = getMaterialProviderProbabilityPct(provider);
-          return <details className="resource-source-row" key={`${provider.providerId ?? provider.providerDisplayName}-${index}`}>
+          return <details className="resource-source-row sc-own-marker" key={`${provider.providerId ?? provider.providerDisplayName}-${index}`}>
             <summary>
               <span className="resource-source-icon">{icon ? <StarCitizenLicensedIcon name={icon} size={28} /> : <ScienceOutlinedIcon />}</span>
               <span className="resource-source-name"><strong>{provider.providerDisplayName}</strong><small>{[provider.system, provider.sourceMethod && formatMaterialSourceMethod(provider.sourceMethod, lang)].filter(Boolean).join(' · ')}</small></span>

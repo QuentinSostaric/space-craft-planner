@@ -8,6 +8,7 @@ import { useI18n } from '../i18n/I18nContext';
 import { useCraft } from '../store/CraftContext';
 import { FONT_BODY, FONT_MONO, TEXT_LABEL_SM } from '../theme';
 import { shouldHandleInternalLinkClick } from '../utils/spaLinks';
+import { useSlidingIndicator } from './ui/controls/useSlidingIndicator';
 
 export type MainView =
   | 'fabricator'
@@ -70,19 +71,6 @@ function NavItem({ active, label, icon, href, onNavigate }: NavItemProps) {
         textAlign: 'left',
         transition: motion(['background-color', 'color']),
         color: active ? 'primary.main' : 'text.secondary',
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          left: 0,
-          top: 6,
-          bottom: 6,
-          width: 3,
-          backgroundColor: 'primary.main',
-          borderRadius: '0 3px 3px 0',
-          transform: active ? 'scaleX(1)' : 'scaleX(0)',
-          transformOrigin: 'left',
-          transition: motion('transform', 'state'),
-        },
         backgroundColor: active ? (theme) => alpha(theme.palette.primary.main, 0.08) : 'transparent',
         '&:hover': {
           backgroundColor: active
@@ -237,6 +225,8 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
   const { plannerTodoItems } = useCraft();
   const theme = useTheme();
   const isCompactLayout = useMediaQuery(theme.breakpoints.down('md'));
+  // One bar for the whole rail, gliding to the current page instead of appearing on it.
+  const railIndicator = useSlidingIndicator<HTMLDivElement>('a[aria-current="page"]', [mainView, isCompactLayout]);
   // Only open tasks: an actionable number, unlike the old goals+tasks+resources
   // aggregate whose meaning was impossible to read from the badge alone.
   const plannerBadgeCount = useMemo(
@@ -482,7 +472,9 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
       }}
     >
       <Box
+        ref={railIndicator.hostRef}
         sx={{
+          position: 'relative',
           display: 'flex',
           flexDirection: 'column',
           gap: 0.5,
@@ -494,6 +486,13 @@ export function NavRail({ mainView, onChangeView }: NavRailProps) {
           overflowX: 'hidden',
         }}
       >
+        {railIndicator.style && (
+          <span
+            aria-hidden="true"
+            className="sc-rail-indicator"
+            style={{ height: Math.max(0, Number(railIndicator.style.height ?? 0) - 12), transform: `translateY(${Number(railIndicator.style.top ?? 0) + 6}px)`, transition: railIndicator.animated ? undefined : 'none' }}
+          />
+        )}
         <NavSectionLabel>{t('Craft', 'Fabrication', 'Fertigung')}</NavSectionLabel>
         <NavItem
           active={mainView === 'fabricator'}
