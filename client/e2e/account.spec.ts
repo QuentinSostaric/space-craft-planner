@@ -142,7 +142,7 @@ test('Settings export both account scopes and apply local language and appearanc
   await page.goto('/account?section=settings');
   const panel = page.locator('#account-tabpanel-settings');
   const downloadPromise = page.waitForEvent('download');
-  await panel.getByRole('button', { name: 'Download my personal data', exact: true }).click();
+  await panel.getByRole('button', { name: 'Download my data', exact: true }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^sc-craft-personal-data-\d{4}-\d{2}-\d{2}\.json$/);
   const downloadPath = testInfo.outputPath(download.suggestedFilename());
@@ -163,7 +163,7 @@ test('Settings export both account scopes and apply local language and appearanc
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sc-craft-theme')!))).toBe(nextTheme);
   await chooseOption(page, panel.getByRole('button', { name: 'Language', exact: true }), 'Français');
   await expect(panel.getByRole('heading', { name: 'Paramètres', exact: true })).toBeVisible();
-  await expect(panel.getByRole('button', { name: 'Télécharger mes données personnelles', exact: true })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Exporter mes données', exact: true })).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sc-craft-lang')!))).toBe('fr');
   expect(state.mutations).toEqual([]);
   expect(state.errors).toEqual([]);

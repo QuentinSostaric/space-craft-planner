@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from "react";
+import { useTabIndicator } from './ui/controls/useTabIndicator';
 import { useI18n } from "../i18n/I18nContext";
-import { Box, ButtonBase, Paper, Stack, Typography } from "../ui/system";
+import { Box, Paper, Stack, Typography } from "../ui/system";
 import { CitizenIdSignInButton } from "./CitizenIdBrand";
 import { AppButton } from "./ui/controls";
 import { AppAlert, SurfaceState } from "./ui/feedback";
@@ -62,6 +63,7 @@ export function MarketplacePage() {
     ["blueprints", "resources", "contributors"].includes(id)
       ? navigate({ tab: "browse", type: id as OfferType, assetId: "" })
       : navigate({ tab: id as MarketplaceTab });
+  const tabIndicator = useTabIndicator([currentTab, tabs.length]);
   const moveFocus = (event: KeyboardEvent<HTMLButtonElement>, id: Section) => {
     const index = tabs.findIndex((tab) => tab.id === id);
     const target =
@@ -256,24 +258,19 @@ export function MarketplacePage() {
             {model.notice && (
               <AppAlert severity="success">{model.notice}</AppAlert>
             )}
-            <Box
+            <div
+              ref={tabIndicator.hostRef}
               role="tablist"
+              className="sc-underline-tabs"
               aria-label={t(
                 "Marketplace sections",
                 "Sections de la marketplace",
                 "Marktplatz-Bereiche",
               )}
-              sx={{
-                display: "flex",
-                gap: 0.75,
-                overflowX: "auto",
-                borderBottom: "1px solid",
-                borderColor: "divider",
-                pb: 1,
-              }}
             >
               {tabs.map((tab) => (
-                <ButtonBase
+                <button
+                  type="button"
                   key={tab.id}
                   id={`marketplace-tab-${tab.id}`}
                   role="tab"
@@ -282,31 +279,12 @@ export function MarketplacePage() {
                   tabIndex={currentTab === tab.id ? 0 : -1}
                   onClick={() => selectTab(tab.id)}
                   onKeyDown={(event) => moveFocus(event, tab.id)}
-                  sx={{
-                    px: 2,
-                    py: 1.25,
-                    flexShrink: 0,
-                    fontWeight: 650,
-                    fontSize: "0.875rem",
-                    borderRadius: 1,
-                    backgroundColor:
-                      currentTab === tab.id ? "ui.surface2" : "transparent",
-                    color:
-                      currentTab === tab.id ? "primary.main" : "text.secondary",
-                    border: "1px solid",
-                    borderColor:
-                      currentTab === tab.id ? "primary.main" : "divider",
-                    "&:focus-visible": {
-                      outline: "2px solid",
-                      outlineColor: "primary.main",
-                      outlineOffset: 2,
-                    },
-                  }}
                 >
                   {tab.label}
-                </ButtonBase>
+                </button>
               ))}
-            </Box>
+              {tabIndicator.indicator}
+            </div>
             <Box
               role="tabpanel"
               id="marketplace-panel-browse"

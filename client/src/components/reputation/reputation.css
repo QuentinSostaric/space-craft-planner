@@ -173,6 +173,3 @@ a.rep-blueprint:hover { border-color: var(--sc-border-accent); }
   .rep-org-side { position: static; order: -1; }
   .rep-entry-list label { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .rep-card { transition: none; }
-}

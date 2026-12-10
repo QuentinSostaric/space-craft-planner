@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Box, Paper, Stack, Typography } from '../../ui/system';
 import { OpenInNewIcon, SmartToyOutlinedIcon } from '../../ui/icons';
 import { type AccountSyncStatus, type OptimisticAccountState } from '../../auth/accountMutations';
@@ -61,6 +61,22 @@ function normalizeSearch(value: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
+}
+
+/** The status chip pulses once when the request changes status (not on first display). */
+function StatusChip({ status, label, tone }: { status: AccountCraftRequestStatus; label: string; tone: AppChipTone }) {
+  const previous = useRef(status);
+  const [changes, setChanges] = useState(0);
+  useEffect(() => {
+    if (previous.current === status) return;
+    previous.current = status;
+    setChanges((count) => count + 1);
+  }, [status]);
+  return (
+    <span key={changes} className={changes ? 'sc-pulse' : undefined} style={{ display: 'inline-flex' }}>
+      <AppChip size="sm" label={label} tone={tone} />
+    </span>
+  );
 }
 
 function statusMeta(t: TranslateFn, status: AccountCraftRequestStatus): { label: string; tone: AppChipTone } {
@@ -516,7 +532,7 @@ export function CraftRequestsPanel({
                           }
                           outlined
                         />
-                        <AppChip size="sm" label={meta.label} tone={meta.tone} />
+                        <StatusChip status={request.status} label={meta.label} tone={meta.tone} />
                         {isPending && (
                           <AppChip
                             size="sm"

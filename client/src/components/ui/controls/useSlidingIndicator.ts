@@ -22,12 +22,13 @@ export function useSlidingIndicator<T extends HTMLElement = HTMLSpanElement>(sel
       }
       const hostRect = host.getBoundingClientRect();
       const rect = target.getBoundingClientRect();
+      // Offsets are taken in the host's content box, so a scrolled host keeps the indicator on its item.
       setStyle({
-        top: rect.top - hostRect.top,
+        top: rect.top - hostRect.top + host.scrollTop,
         left: 0,
         height: rect.height,
         width: rect.width,
-        transform: `translateX(${rect.left - hostRect.left}px)`,
+        transform: `translateX(${rect.left - hostRect.left + host.scrollLeft}px)`,
       });
     };
 

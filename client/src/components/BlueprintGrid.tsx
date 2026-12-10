@@ -30,6 +30,8 @@ import {
   isDisplayableShipComponent,
 } from '../utils/shipComponents';
 import { useFlag } from '../hooks/useFeatureFlag';
+import { useCountUp } from '../hooks/useCountUp';
+import { NOUNS, countLabel, pluralWord } from '../utils/plural';
 import type {
   AcquisitionGraphEntry,
   Blueprint,
@@ -361,7 +363,6 @@ export const BlueprintCard = memo(function BlueprintCard({
           transform: 'translateY(-2px)',
           boxShadow: `0 8px 22px ${alpha('#000', theme.palette.mode === 'dark' ? 0.38 : 0.1)}`,
         },
-        '@media (prefers-reduced-motion: reduce)': { '&:hover': { transform: 'none' } },
       }}
     >
       {/* The whole card opens the item; the actions below sit outside the link. */}
@@ -1079,6 +1080,13 @@ export function BlueprintGrid() {
   const hasVisibleBlueprints = filteredBlueprints.length > 0;
   const hasVisibleShipComponents = filteredShipComponents.length > 0;
   const isCompletelyEmpty = !hasVisibleBlueprints && !hasVisibleShipComponents;
+  const shownBlueprintCount = useCountUp(filteredBlueprints.length);
+  const shipCountText = !shipComponentFiltersBlocked
+    ? ` · ${filteredShipComponents.length} ${t('ship components', 'composants de vaisseau', 'Schiffskomponenten')}`
+    : '';
+  // A new result set (filters, order or presentation) enters in a short stagger;
+  // loading the next batch while scrolling keeps the same key, so nothing replays.
+  const resultsKey = `${catalogueView}|${blueprintSort}|${filteredBlueprints.length}|${filteredBlueprints[0]?.id ?? ''}|${filteredBlueprints[filteredBlueprints.length - 1]?.id ?? ''}`;
 
   return (
     <PageLayout
@@ -1108,10 +1116,12 @@ export function BlueprintGrid() {
 
       {/* Counts, order and presentation are one toolbar, directly above the results. */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
-        <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }} aria-live="polite">
-            <span style={{ fontVariantNumeric: 'tabular-nums' }}>{filteredBlueprints.length}</span>{' '}
-            {filteredBlueprints.length === 1 ? 'blueprint' : 'blueprints'}
-            {!shipComponentFiltersBlocked ? ` · ${filteredShipComponents.length} ${t('ship components', 'composants de vaisseau', 'Schiffskomponenten')}` : ''}
+        <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+          <span aria-hidden="true">
+            <span style={{ fontVariantNumeric: 'tabular-nums' }}>{shownBlueprintCount.toLocaleString(lang === 'fr' ? 'fr-FR' : lang === 'de' ? 'de-DE' : 'en-US')}</span>{' '}
+            {pluralWord(lang, filteredBlueprints.length, NOUNS.blueprint)}{shipCountText}
+          </span>
+          <span className="if-visually-hidden" aria-live="polite">{countLabel(lang, filteredBlueprints.length, NOUNS.blueprint)}{shipCountText}</span>
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
           <AppSelect
@@ -1149,14 +1159,15 @@ export function BlueprintGrid() {
               {hasVisibleBlueprints && (
                 <Box>
                   <Box
+                    key={resultsKey}
                     sx={{
                       display: 'grid',
                       gridTemplateColumns: catalogueView === 'rows' ? 'repeat(auto-fill, minmax(min(470px, 100%), 1fr))' : 'repeat(auto-fill, minmax(min(var(--workspace-card-width), 100%), 1fr))',
                       gap: 'var(--workspace-gap)',
                     }}
                     role="list"
-                    aria-label={t('Blueprint list', 'Liste des blueprints')}
-                    className={catalogueView === 'rows' ? 'workspace-blueprint-register' : undefined}
+                    aria-label={t('Blueprint list', 'Liste des blueprints', 'Blueprint-Liste')}
+                    className={catalogueView === 'rows' ? 'workspace-blueprint-register sc-stagger' : 'sc-stagger'}
                   >
                     {filteredBlueprints.slice(0, visibleCount).map((blueprint, index) => (
                       <BlueprintCard
@@ -1195,12 +1206,13 @@ export function BlueprintGrid() {
                       letterSpacing: '-0.008em',
                     }}
                   >
-                    {t('Ship Components', 'Composants de vaisseau')}
+                    {t('Ship Components', 'Composants de vaisseau', 'Schiffskomponenten')}
                   </Typography>
                   <Typography variant="body2" sx={{ mb: 1.5, color: 'text.secondary' }}>
                     {t(
                       'Prepared card profiles for future blueprint support. These entries are currently informational.',
                       'Cartes préparées pour les futurs blueprints. Ces entrées sont pour l’instant informatives.',
+                      'Vorbereitete Karten für künftige Blueprints. Diese Einträge dienen vorerst nur zur Information.',
                     )}
                   </Typography>
                   <Box
@@ -1216,7 +1228,7 @@ export function BlueprintGrid() {
                       gap: { xs: 1.5, sm: 2, lg: 3 },
                     }}
                     role="list"
-                    aria-label={t('Ship component list', 'Liste des composants de vaisseau')}
+                    aria-label={t('Ship component list', 'Liste des composants de vaisseau', 'Schiffskomponenten-Liste')}
                   >
                     {filteredShipComponents.map((component, index) => (
                       <ShipComponentCard

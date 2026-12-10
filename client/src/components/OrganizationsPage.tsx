@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { countLabel, NOUNS } from '../utils/plural';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import { useCraft } from '../store/CraftContext';
@@ -69,7 +70,7 @@ export function OrganizationsPage() {
           <Paper sx={{ p: { xs: 2, md: 2.5 }, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
             <Box sx={{ flex: '1 1 240px' }}>
               <Typography component="h2" sx={{ fontSize: '1.15rem', fontWeight: 700 }}>{t('Your organization directory', 'Votre annuaire d’organisations', 'Dein Organisationsverzeichnis')}</Typography>
-              <Typography variant="body2" sx={{ mt: .75, color: 'text.secondary' }}>{t(`${accessible.length} accessible organizations · ${(activeDataset.channel ?? 'live').toUpperCase()} data`, `${accessible.length} organisations accessibles · données ${(activeDataset.channel ?? 'live').toUpperCase()}`, `${accessible.length} verfügbare Organisationen · ${(activeDataset.channel ?? 'live').toUpperCase()}-Daten`)}</Typography>
+              <Typography variant="body2" sx={{ mt: .75, color: 'text.secondary' }}>{countLabel(lang, accessible.length, NOUNS.accessibleOrganization)}{t(` · ${(activeDataset.channel ?? 'live').toUpperCase()} data`, ` · données ${(activeDataset.channel ?? 'live').toUpperCase()}`, ` · ${(activeDataset.channel ?? 'live').toUpperCase()}-Daten`)}</Typography>
             </Box>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
               <AppButton variant="secondary" icon={<RefreshOutlinedIcon fontSize="small" />} loading={refreshBusy} disabled={refreshBusy} onClick={() => { void refresh(); }}>{t('Refresh directory', 'Actualiser l’annuaire', 'Verzeichnis aktualisieren')}</AppButton>
@@ -85,7 +86,7 @@ export function OrganizationsPage() {
                 { value: 'role', label: t('Organizations I administer first', 'Mes organisations administrées en premier', 'Von mir verwaltete Organisationen zuerst') },
               ]} />
             </Box>
-            <Typography variant="body2" role="status" aria-live="polite" sx={{ color: 'text.secondary' }}>{t(`${organizations.length} of ${accessible.length} organizations`, `${organizations.length} organisations sur ${accessible.length}`, `${organizations.length} von ${accessible.length} Organisationen`)}</Typography>
+            <Typography variant="body2" role="status" aria-live="polite" sx={{ color: 'text.secondary' }}>{t(`${organizations.length} of ${countLabel(lang, accessible.length, NOUNS.organization)}`, `${organizations.length} sur ${countLabel(lang, accessible.length, NOUNS.organization)}`, `${organizations.length} von ${countLabel(lang, accessible.length, NOUNS.organization)}`)}</Typography>
           </>}
           {organizations.length ? <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 290px), 1fr))', gap: 2 }}>
             {organizations.map(organization => <Box component="li" key={organization.sid} sx={{ minWidth: 0 }}><Paper component="article" aria-label={organization.name} sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5, height: '100%' }}>

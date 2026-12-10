@@ -3,8 +3,8 @@ import { useI18n } from "../../i18n/I18nContext";
 import type { StoredAccount } from "../../services/authService";
 import type { MarketplacePublication } from "../../services/marketplaceService";
 import { useCraft } from "../../store/CraftContext";
-import { Box, Paper, Stack, Typography } from "../../ui/system";
-import { AppButton, AppCheckbox, AppTextField } from "../ui/controls";
+import { Box, Paper, Stack, Typography, motion } from "../../ui/system";
+import { AppButton, AppCheckbox, AppTextField, AppToggleGroup } from "../ui/controls";
 import { AppAlert, SurfaceState } from "../ui/feedback";
 import {
   SharedBlueprintOfferCard,
@@ -208,34 +208,20 @@ export function MarketplacePublications({
           · {activeDataset.channel.toUpperCase()}
         </Typography>
       </Paper>
-      <Box
-        role="group"
-        aria-label={t("Listing type", "Type d’annonce", "Angebotstyp")}
-        sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}
-      >
-        <AppButton
-          variant={type === "blueprints" ? "primary" : "secondary"}
-          ariaPressed={type === "blueprints"}
-          onClick={() => {
-            setType("blueprints");
-            setSearch("");
-          }}
-        >
-          {t("Blueprints", "Blueprints", "Blueprints")} ·{" "}
-          {account.inventoryBlueprintIds.length}
-        </AppButton>
-        <AppButton
-          variant={type === "resources" ? "primary" : "secondary"}
-          ariaPressed={type === "resources"}
-          onClick={() => {
-            setType("resources");
-            setSearch("");
-          }}
-        >
-          {t("Resources", "Ressources", "Ressourcen")} ·{" "}
-          {account.inventoryResources.length}
-        </AppButton>
-      </Box>
+      <AppToggleGroup
+        value={type}
+        options={[
+          { value: "blueprints", label: <>{t("Blueprints", "Blueprints", "Blueprints")} <span className="sc-tab-count">{account.inventoryBlueprintIds.length}</span></> },
+          { value: "resources", label: <>{t("Resources", "Ressources", "Ressourcen")} <span className="sc-tab-count">{account.inventoryResources.length}</span></> },
+        ]}
+        onValueChange={(next) => {
+          setType(next);
+          setSearch("");
+        }}
+        ariaLabel={t("Listing type", "Type d’annonce", "Angebotstyp")}
+        sx={{ alignSelf: "flex-start" }}
+        partSx={{ button: { minHeight: 38, px: 1.5, fontSize: "0.8125rem", gap: 0.75 } }}
+      />
       <Paper sx={{ p: 2 }}>
         <Stack
           direction="row"
@@ -342,11 +328,27 @@ export function MarketplacePublications({
             type === "resources"
               ? account.inventoryResources.find((item) => item.id === entry.id)
               : null;
+          const checked = validDraft[field].includes(entry.id);
+          // The box sits inside the card; a selected card takes the accent border and tint.
           return (
-            <Stack key={entry.id} spacing={1}>
+            <Box
+              key={entry.id}
+              className="publication-choice"
+              data-selected={checked}
+              sx={{
+                display: "grid",
+                gap: 1,
+                p: 1,
+                border: "1px solid",
+                borderColor: checked ? "primary.main" : "divider",
+                borderRadius: "var(--sc-radius-panel)",
+                backgroundColor: checked ? "var(--sc-primary-soft)" : "transparent",
+                transition: motion(["border-color", "background-color"]),
+              }}
+            >
               <AppCheckbox
                 label={entry.name}
-                checked={validDraft[field].includes(entry.id)}
+                checked={checked}
                 disabled={busy || !verified}
                 onCheckedChange={(checked) => toggle(entry.id, checked)}
               />
@@ -375,7 +377,7 @@ export function MarketplacePublications({
                   </Typography>
                 </Paper>
               )}
-            </Stack>
+            </Box>
           );
         })}
       </Box>

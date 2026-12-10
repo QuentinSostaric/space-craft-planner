@@ -90,9 +90,6 @@ export function installGlobalStyles(theme: Theme) {
       }
     }
     /* The global reduced-motion guard lives in ui/workspace.css. */
-    @media (prefers-reduced-motion: reduce) {
-      .if-appear { animation: none !important; }
-    }
   `);
   injectGlobalCss(`
     html[data-theme='${theme.mode}'] ::selection { background: ${alphaColor(p.primary.main, 0.25)}; }

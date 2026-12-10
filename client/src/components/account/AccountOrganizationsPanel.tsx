@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { countLabel, NOUNS } from '../../utils/plural';
 import discordSymbol from '../../assets/discord-symbol.svg';
 import { Box, Divider, Paper, Stack, Typography, alpha } from '../../ui/system';
 import { sanitizeExternalHttpsUrl } from '../../utils/urlSafety';
@@ -15,6 +16,7 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
   const [search, setSearch] = useState('');
   const {
     t,
+    lang,
     account,
     theme,
     citizenIdRsiLinkEnabled,
@@ -108,9 +110,9 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
           )}
           <Typography variant="body2" aria-live="polite" sx={{ color: 'text.secondary' }}>
             {t(
-              `${visibleOrganizations.length} of ${linkedOrganizations.length} organizations`,
-              `${visibleOrganizations.length} sur ${linkedOrganizations.length} organisations`,
-              `${visibleOrganizations.length} von ${linkedOrganizations.length} Organisationen`,
+              `${visibleOrganizations.length} of ${countLabel(lang, linkedOrganizations.length, NOUNS.organization)}`,
+              `${visibleOrganizations.length} sur ${countLabel(lang, linkedOrganizations.length, NOUNS.organization)}`,
+              `${visibleOrganizations.length} von ${countLabel(lang, linkedOrganizations.length, NOUNS.organization)}`,
             )}
           </Typography>
 
@@ -250,11 +252,7 @@ export function AccountOrganizationsPanel({ model }: { model: AccountController 
                         {t('Your shared items', 'Vos éléments partagés', 'Deine Freigaben')}
                       </Typography>
                       <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.25 }}>
-                        {t(
-                          `${blueprintCount} blueprints · ${resourceCount} resource batches`,
-                          `${blueprintCount} blueprints · ${resourceCount} lots de ressources`,
-                          `${blueprintCount} Blueprints · ${resourceCount} Ressourcenposten`,
-                        )}
+                        {`${countLabel(lang, blueprintCount, NOUNS.blueprint)} · ${countLabel(lang, resourceCount, NOUNS.resourceLot)}`}
                       </Typography>
                     </Box>
                     <Button size="sm" variant="secondary" onClick={openMyShares}>

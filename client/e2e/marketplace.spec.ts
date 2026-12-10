@@ -15,7 +15,7 @@ test('Community publication starts private and requires an explicit selection, t
   const publish = panel.getByRole('button', { name: 'Publish my selection', exact: true });
   await expect(publish).toBeDisabled();
   await panel.getByRole('checkbox', { name: /^Account Rifle/ }).check();
-  await panel.getByRole('button', { name: /^Resources ·/ }).click();
+  await panel.getByRole('button', { name: /^Resources \d/ }).click();
   await panel.getByRole('checkbox', { name: /^Iron/ }).check();
   await publish.click();
   await expect(panel.getByText('Published', { exact: true })).toBeVisible();
@@ -158,11 +158,13 @@ test('Community reporting requires a submitted dialog and sends only the chosen 
   await page.goto('/marketplace');
   await expect(page.getByRole('tab', { name: 'Moderation', exact: true })).toHaveCount(0);
   const card = page.getByRole('article', { name: 'Account Rifle · Other Citizen', exact: true });
-  await card.getByRole('button', { name: 'Report', exact: true }).click();
+  await card.getByRole('button', { name: 'More actions for OtherCitizen', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Report', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Report a listing', exact: true });
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   expect(state.writes.filter(entry => entry.path.endsWith('/reports'))).toEqual([]);
-  await card.getByRole('button', { name: 'Report', exact: true }).click();
+  await card.getByRole('button', { name: 'More actions for OtherCitizen', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Report', exact: true }).click();
   await chooseCommunityOption(page, dialog.getByRole('button', { name: 'Reason', exact: true }), 'Spam or repeated solicitation');
   await dialog.getByRole('button', { name: 'Send report', exact: true }).click();
   await expect(dialog).toBeHidden();
@@ -231,7 +233,7 @@ test('Resource selection stays accessible after many blueprints and published ow
   await page.goto('/marketplace?tab=listings');
   const panel = page.getByRole('tabpanel', { name: 'My listings', exact: true });
   await panel.getByRole('checkbox', { name: 'Account Rifle', exact: true }).check();
-  await panel.getByRole('button', { name: /^Resources ·/ }).click();
+  await panel.getByRole('button', { name: /^Resources \d/ }).click();
   await expect(panel.getByRole('checkbox', { name: 'Iron', exact: true })).toBeVisible();
   await panel.getByRole('checkbox', { name: 'Iron', exact: true }).check();
   expect(state.publicationWrites).toEqual([]);

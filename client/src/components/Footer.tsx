@@ -12,30 +12,32 @@ export function Footer() {
       sx={{
         borderTop: 1,
         borderColor: 'divider',
-        px: { xs: 1.5, sm: 3 },
+        px: 'var(--workspace-gutter, 24px)',
         py: 1.5,
-        textAlign: 'center',
+        textAlign: 'left',
         mt: 'auto',
         flexShrink: 0,
       }}
     >
       <Typography
         variant="body2"
-        sx={{ fontSize: TEXT_LABEL_SM, color: 'text.secondary', lineHeight: 1.5 }}
+        sx={{ fontSize: TEXT_LABEL_SM, color: 'text.secondary', lineHeight: 1.5, maxWidth: '72ch' }}
       >
         {t(
           'This is an unofficial Star Citizen fan site, not affiliated with the Cloud Imperium group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd.',
           'Ceci est un site de fans Star Citizen non officiel, non affilié au groupe Cloud Imperium. Tout le contenu et les éléments du jeu sont la propriété de Cloud Imperium Rights LLC et Cloud Imperium Rights Ltd.',
+          'Dies ist eine inoffizielle Star-Citizen-Fanseite, die nicht mit der Cloud-Imperium-Unternehmensgruppe verbunden ist. Alle Spielinhalte und -materialien sind urheberrechtlich geschützt durch Cloud Imperium Rights LLC und Cloud Imperium Rights Ltd.',
         )}
         {' '}
         Star Citizen{'\u00AE'}, Squadron 42{'\u00AE'}, Roberts Space Industries{'\u00AE'},{' '}
-        {t('and', 'et')} Cloud Imperium{'\u00AE'}{' '}
+        {t('and', 'et', 'und')} Cloud Imperium{'\u00AE'}{' '}
         {t(
           'are registered trademarks of Cloud Imperium Rights LLC.',
           'sont des marques déposées de Cloud Imperium Rights LLC.',
+          'sind eingetragene Marken von Cloud Imperium Rights LLC.',
         )}
       </Typography>
-      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1, mt: 0.5, fontSize: TEXT_LABEL_SM, flexWrap: 'wrap' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-start', gap: 1, mt: 0.5, fontSize: TEXT_LABEL_SM, flexWrap: 'wrap' }}>
         <Box component="a"
           href="https://robertsspaceindustries.com"
           target="_blank"

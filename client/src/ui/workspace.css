@@ -207,7 +207,10 @@ nav a[aria-current='page'] { animation: workspace-confirm 320ms var(--motion-eas
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-  .workspace-page button:active, .workspace-page .p-button:hover, .workspace-section-links a:hover { transform: none; }
+  /* The only reduced-motion rule: hover lifts and zooms stay still as well. */
+  .workspace-page button:active, .workspace-page .p-button:hover, .workspace-section-links a:hover,
+  .blueprint-card:hover, .blueprint-card:hover img, .workbench-item-choice:hover .workbench-item-art img,
+  .rep-card:hover, .planner-goal:hover { transform: none !important; }
 }
 .workspace-identity { animation: workspace-enter 280ms var(--motion-ease) backwards; }
 .workspace-slot { transition: background-color var(--motion-state), border-color var(--motion-state); }
@@ -418,7 +421,6 @@ details[open] > summary ~ * { animation: workspace-enter var(--motion-state) var
 /* Rows that leave a list fold away before they are removed. */
 .sc-collapse { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--motion-state) var(--motion-ease), opacity var(--motion-state) var(--motion-ease); }
 .sc-collapse > * { min-height: 0; overflow: hidden; }
-.sc-collapse[data-leaving='true'] { grid-template-rows: 0fr; opacity: 0; }
 
 /* Arrow affordance: internal links nudge right on hover. */
 .sc-arrow { display: inline-block; transition: transform var(--motion-state) var(--motion-ease); }
@@ -688,3 +690,62 @@ details[open] > summary ~ * { animation: workspace-enter var(--motion-state) var
 
 /* Account guest: localised schematic in place of screenshots. */
 .account-schematic { display: block; width: 100%; max-height: 340px; font-family: inherit; animation: workspace-enter var(--motion-state) var(--motion-ease) both; }
+
+/* Desktop rail: one bar that glides to the current page. */
+.sc-rail-indicator {
+  position: absolute; top: 0; left: 0; width: 3px; border-radius: 0 3px 3px 0;
+  background: var(--sc-primary); pointer-events: none; z-index: 1;
+  transition: transform var(--motion-state) var(--motion-ease), height var(--motion-state) var(--motion-ease);
+}
+
+/* ── One disclosure across the app ──
+   Every <details> gets the same SVG chevron that turns, no native triangle and
+   no "+/−" characters; where the browser supports it the content unfolds
+   (0 → auto height) instead of appearing. */
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details:not(.workspace-disclosure):not(.sc-own-marker) > summary { display: flex; align-items: center; gap: 8px; }
+details:not(.workspace-disclosure):not(.sc-own-marker) > summary::after {
+  content: '';
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  border: 0;
+  background: currentColor;
+  opacity: .75;
+  -webkit-mask: var(--sc-chevron-mask) center / contain no-repeat;
+  mask: var(--sc-chevron-mask) center / contain no-repeat;
+  transform: none;
+  transition: transform var(--motion-state) var(--motion-ease);
+}
+details[open]:not(.workspace-disclosure):not(.sc-own-marker) > summary::after { transform: rotate(90deg); }
+@supports selector(::details-content) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition: block-size var(--motion-state) var(--motion-ease), content-visibility var(--motion-state) allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+}
+
+/* ── Underline tabs with a sliding indicator (organisation, marketplace, planner, resources) ── */
+.sc-underline-tabs { position: relative; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--sc-border); }
+.sc-underline-tabs::-webkit-scrollbar { display: none; }
+.sc-underline-tabs [role='tab'] {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-height: 44px; padding: 0 14px;
+  border: 0; border-radius: var(--sc-radius-control) var(--sc-radius-control) 0 0; background: transparent;
+  color: var(--sc-text-secondary); font: inherit; font-size: .875rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+  transition: color var(--motion-response) var(--motion-ease), background-color var(--motion-response) var(--motion-ease);
+}
+.sc-underline-tabs [role='tab']:hover { color: var(--sc-text); background: color-mix(in srgb, var(--sc-text) 4%, transparent); }
+.sc-underline-tabs [role='tab'][aria-selected='true'] { color: var(--sc-text); }
+.sc-underline-tabs [role='tab']:focus-visible { outline: 2px solid var(--sc-primary); outline-offset: -2px; }
+.sc-tab-count { min-width: 18px; padding: 1px 6px; border-radius: 999px; background: var(--sc-surface-3); color: var(--sc-text-secondary); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .6875rem; font-weight: 600; text-align: center; }
+.sc-collapse[data-leaving='true'] { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+
+/* A count that just changed: one short pulse towards the accent. */
+@keyframes sc-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.22); color: var(--sc-primary); } 100% { transform: scale(1); } }
+.sc-pulse { display: inline-block; animation: sc-pulse var(--motion-state) var(--motion-ease); }
+.comparison-tray-chip { animation: workspace-enter var(--motion-state) var(--motion-ease); }

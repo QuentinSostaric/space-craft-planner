@@ -238,7 +238,7 @@ function StatTable({ items, statKeys, lang }: { items: ComparisonItem[]; statKey
           <TableRow sx={{ '& td, & th': { borderBottom: 'none' } }}>
             <TableCell component="th" scope="row">
               <Typography variant="caption" sx={{ fontWeight: 700, fontSize: '.7rem' }}>
-                {lang === 'fr' ? 'Score qualite' : lang === 'de' ? 'Qualitatswert' : 'Quality score'}
+                {lang === 'fr' ? 'Score de qualité' : lang === 'de' ? 'Qualitätswert' : 'Quality score'}
               </Typography>
             </TableCell>
             {(() => {
@@ -276,7 +276,7 @@ function ResourceSummary({ item, lang, blueprints }: { item: ComparisonItem; lan
     <List
       dense
       disablePadding
-      aria-label={`${lang === 'fr' ? 'Ressources pour' : lang === 'de' ? 'Ressourcen fur' : 'Resources for'} ${item.blueprintName}`}
+      aria-label={`${lang === 'fr' ? 'Ressources pour' : lang === 'de' ? 'Ressourcen für' : 'Resources for'} ${item.blueprintName}`}
     >
       {entries.map((entry) => (
         <ListItem key={entry.resourceName} disablePadding sx={{ py: 0.25 }}>

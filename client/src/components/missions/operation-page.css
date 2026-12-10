@@ -19,7 +19,9 @@ html[data-theme='light'] .op-page { --op-ink: var(--op-accent-light); }
 
 /* Header */
 .op-header { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: end; padding-bottom: 20px; border-bottom: 2px solid var(--op-accent); }
-.op-header-copy { display: grid; gap: 14px; min-width: 0; }
+.op-header-copy { position: relative; isolation: isolate; display: grid; gap: 14px; min-width: 0; }
+.op-decor { position: absolute; z-index: -1; top: -8px; right: 0; width: min(440px, 78%); height: calc(100% + 16px); color: var(--op-accent); opacity: .2; pointer-events: none; }
+html[data-theme='light'] .op-decor { color: var(--op-accent-light); opacity: .12; }
 .op-badges { display: flex; flex-wrap: wrap; gap: 8px; }
 .op-badge { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border: 1px solid var(--sc-border-strong); border-radius: 999px; color: var(--sc-text-secondary); font-size: 11.5px; }
 .op-badge--kind { background: var(--op-accent); border-color: var(--op-accent); color: #10141c; font: 700 11px 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; }
@@ -89,7 +91,7 @@ html[data-theme='light'] .op-page { --op-ink: var(--op-accent-light); }
 .op-step-mark { display: grid; place-items: center; width: 36px; height: 36px; margin-inline: auto; border: 2px solid var(--sc-border-strong); border-radius: 50%; font: 600 12px 'JetBrains Mono', monospace; color: var(--sc-text-secondary); transition: background-color var(--motion-state) var(--motion-ease), border-color var(--motion-state) var(--motion-ease); }
 .op-step[aria-current='step'] .op-step-mark { border-color: var(--op-accent); color: var(--op-ink); }
 .op-step[data-done='true'] .op-step-mark { border-color: var(--op-accent); background: var(--op-accent); color: #10141c; }
-.op-step[data-done='true'] .op-step-mark .pi { animation: sc-pop var(--motion-state) var(--motion-ease); }
+.op-step[data-done='true'] .op-step-mark .op-step-check { animation: sc-pop var(--motion-state) var(--motion-ease); }
 .op-step[data-locked='true'] { opacity: .72; }
 .op-step-tag { grid-column: -2 / -1; justify-self: start; padding: 1px 7px; border: 1px dashed var(--sc-border-strong); border-radius: 999px; color: var(--sc-text-secondary); font: 500 11px 'JetBrains Mono', monospace; }
 .op-step-title { font-weight: 600; line-height: 1.35; }
@@ -147,7 +149,10 @@ html[data-theme='light'] .op-page { --op-ink: var(--op-accent-light); }
 .op-journey--cards .op-step-mark { margin: 0; border-radius: var(--sc-radius-control); font: 700 12px var(--op-display); }
 
 /* Jumptown: two sides */
-.op-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.op-paths { display: flex; gap: 8px; margin-bottom: 10px; }
+.op-paths button { flex: 1 1 0; min-width: 0; }
+/* The chosen side takes more room (1 → 1.6); the other stays readable. */
+.op-paths button[aria-pressed='true'] { flex-grow: 1.6; }
 .op-paths button { display: grid; gap: 4px; min-height: 64px; padding: 10px 14px; border: 2px dashed var(--sc-border-strong); border-radius: var(--sc-radius-panel); background: transparent; color: var(--sc-text); text-align: left; font: inherit; cursor: pointer; transition: flex-grow var(--motion-enter) var(--motion-ease), background-color var(--motion-state) var(--motion-ease), border-color var(--motion-state) var(--motion-ease); }
 .op-paths button strong { font: 400 16px var(--op-display); }
 .op-paths button span { color: var(--sc-text-secondary); font-size: 12px; }
@@ -158,7 +163,7 @@ html[data-theme='light'] .op-page { --op-ink: var(--op-accent-light); }
 
 /* Current objective */
 .op-focus { border: 1px solid color-mix(in srgb, var(--op-accent) 35%, var(--sc-border)); border-radius: var(--sc-radius-panel); background: var(--sc-surface-1); overflow: hidden; }
-.op-objective { display: grid; animation: workspace-enter var(--motion-state) var(--motion-ease); }
+.op-objective { display: grid; }
 .op-objective-body { display: grid; gap: 12px; padding: 20px 22px 22px; }
 .op-objective-body h2, .op-finished h2 { margin: 0; font-family: var(--op-display); font-size: clamp(24px, 2.6vw, 36px); font-weight: 700; line-height: 1.1; text-wrap: balance; }
 .op-objective-body > p { margin: 0; max-width: 60ch; color: var(--sc-text-secondary); font-size: 14.5px; line-height: 1.65; }
@@ -223,9 +228,6 @@ html[data-theme='light'] .op-page { --op-ink: var(--op-accent-light); }
   .op-shot--hero { aspect-ratio: 16 / 7; }
   .op-shot--objective { aspect-ratio: 16 / 9; }
   .op-title { font-size: clamp(36px, 11vw, 48px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .op-radar-sweep { animation: none; }
 }
 .op-disclosure-count { margin-left: auto; color: var(--sc-text-secondary); font: 500 11.5px 'JetBrains Mono', monospace; }
 .op-side .operation-unlock-target { flex-direction: column; gap: 12px; }
@@ -296,3 +298,35 @@ html[data-theme='light'] .op-page { --op-ink: var(--op-accent-light); }
 .op-shot-fallback { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--op-accent) 8%, transparent) 0 12px, transparent 12px 24px), radial-gradient(ellipse, color-mix(in srgb, var(--op-accent) 16%, transparent), transparent); }
 .op-shot-fallback span { font: 600 11px 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--op-ink); }
 .op-step:focus-visible, .op-objective-actions .op-complete:focus-visible { outline-color: var(--op-accent); }
+
+/* Step change: the finished step draws its check in the journey, the next objective arrives from the right. */
+.op-objective { animation: op-step-in var(--motion-enter) var(--motion-ease) both; }
+.op-step-check { width: 16px; height: 16px; }
+.op-step-check path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: op-check-draw var(--motion-enter) var(--motion-ease) 60ms forwards; }
+@keyframes op-step-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes op-check-draw { to { stroke-dashoffset: 0; } }
+
+/* Level line above a shaft objective (QV Breaker). */
+.op-step-level { display: block; margin-bottom: 1px; font: 600 10.5px/1.3 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--op-ink); }
+
+/* Optional objectives, after the required ones. */
+.op-further { display: grid; gap: 8px; margin-top: 14px; }
+.op-further-title { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--sc-text-secondary); font: 600 11px/1.3 'JetBrains Mono', monospace; letter-spacing: .1em; text-transform: uppercase; }
+.op-further-title::after { content: ''; flex: 1; height: 1px; background: var(--sc-border); }
+.op-dossier-files--further { border-style: dashed; border-radius: var(--sc-radius-panel); }
+.op-journey-cards-wrap { display: grid; }
+.op-radar-steps { display: grid; min-width: 0; }
+
+/* Armour set as a matrix: one row per piece, one column per colour variant. */
+.op-armour-wrap { overflow-x: auto; }
+.op-armour { width: auto; min-width: min(100%, 360px); border-collapse: collapse; font-size: 12.5px; }
+.op-armour caption { padding: 0 0 6px; text-align: left; font-weight: 700; font-size: 13px; color: var(--sc-text); }
+.op-armour th, .op-armour td { padding: 6px 14px; border-bottom: 1px solid var(--sc-border); text-align: center; white-space: nowrap; }
+.op-armour thead th { color: var(--sc-text-secondary); font: 600 10.5px/1.3 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; }
+.op-armour tbody th { text-align: left; color: var(--sc-text-secondary); font-weight: 600; }
+.op-armour tbody tr:last-child > * { border-bottom: 0; }
+.op-armour td a, .op-armour td > span[title] { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: var(--sc-radius-control); color: var(--op-ink); background: color-mix(in srgb, var(--op-accent) 14%, transparent); }
+.op-armour td a:hover { background: color-mix(in srgb, var(--op-accent) 26%, transparent); }
+.op-armour td a:focus-visible { outline: 2px solid var(--op-accent); outline-offset: 2px; }
+.op-armour-none { color: var(--sc-text-disabled); }
+.op-further .op-journey--cards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }

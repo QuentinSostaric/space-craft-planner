@@ -1,4 +1,6 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useTabIndicator } from '../ui/controls/useTabIndicator';
+import { countLabel, NOUNS } from '../../utils/plural';
 import { useBreadcrumb } from '../../services/breadcrumb';
 import { useAuth } from '../../auth/AuthContext';
 import { loc, useI18n } from '../../i18n/I18nContext';
@@ -34,6 +36,7 @@ export function OrganizationDetail({ organization, activeTab, onTabChange }: {
 }) {
   const { t, lang } = useI18n();
   useBreadcrumb([{ label: t('Organizations', 'Organisations', 'Organisationen'), href: '/organizations' }, { label: organization.name }]);
+  const tabIndicator = useTabIndicator([activeTab]);
   const { account, loadOrganizationSharedBlueprints, loadOrganizationSharedResources, requestOrganizationCraft } = useAuth();
   const { blueprints, activeDataset, setActiveBlueprint } = useCraft();
   const catalog = useOrganizationCatalog({ sid: organization.sid, loadBlueprints: loadOrganizationSharedBlueprints, loadResources: loadOrganizationSharedResources });
@@ -125,19 +128,20 @@ export function OrganizationDetail({ organization, activeTab, onTabChange }: {
           <AppChip label={organization.status === 'verified_admin' ? t('Organization admin', 'Administrateur d’organisation', 'Organisationsadministrator') : t('Verified member', 'Membre vérifié', 'Verifiziertes Mitglied')} tone="success" size="sm" />
           {organization.syncStatus === 'stale' && <AppChip label={t('Membership data may be outdated', 'Les affiliations peuvent être anciennes', 'Mitgliedsdaten möglicherweise veraltet')} tone="warning" size="sm" />}
         </Stack>
-        <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>{t(`${offers.blueprints.length} blueprint offers · ${offers.resources.length} resource lots · ${offers.contributors.length} contributors`, `${offers.blueprints.length} offres de blueprints · ${offers.resources.length} lots de ressources · ${offers.contributors.length} contributeurs`, `${offers.blueprints.length} Blueprint-Angebote · ${offers.resources.length} Ressourcenbestände · ${offers.contributors.length} Beitragende`)}</Typography>
+        <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>{[countLabel(lang, offers.blueprints.length, NOUNS.blueprintOffer), countLabel(lang, offers.resources.length, NOUNS.resourceLot), countLabel(lang, offers.contributors.length, NOUNS.contributor)].join(' · ')}</Typography>
       </Box>
       <AppButton variant="ghost" href={`https://robertsspaceindustries.com/orgs/${encodeURIComponent(organization.sid)}`} target="_blank" rel="noopener noreferrer">{t('RSI organization', 'Organisation RSI', 'RSI-Organisation')}</AppButton>
       <AppButton variant="secondary" size="sm" icon={<RefreshOutlinedIcon fontSize="small" />} onClick={catalog.reload} loading={catalog.blueprints.loading || catalog.resources.loading} disabled={catalog.blueprints.loading || catalog.resources.loading}>{t('Refresh offers', 'Actualiser les offres', 'Angebote aktualisieren')}</AppButton>
     </Paper>
     {notice && <AppAlert severity="success"><Stack spacing={1} alignItems="flex-start"><Typography variant="body2">{notice}</Typography><AppButton variant="ghost" size="sm" onClick={viewRequests}>{t('Follow my request', 'Suivre ma demande', 'Meine Anfrage verfolgen')}</AppButton></Stack></AppAlert>}
-    <Box role="tablist" aria-label={t('Organization catalog', 'Catalogue de l’organisation', 'Organisationskatalog')} sx={{ display: 'flex', gap: 1, overflowX: 'auto', borderBottom: '1px solid', borderColor: 'divider', pb: 1 }}>
+    <div ref={tabIndicator.hostRef} role="tablist" className="sc-underline-tabs" aria-label={t('Organization catalog', 'Catalogue de l’organisation', 'Organisationskatalog')}>
       {([
         ['blueprints', t('Blueprints', 'Blueprints', 'Blueprints'), offers.blueprints.length],
         ['resources', t('Resources', 'Ressources', 'Ressourcen'), offers.resources.length],
         ['members', t('Contributors', 'Contributeurs', 'Beitragende'), offers.contributors.length],
-      ] as const).map(([tab, label, count]) => <Box key={tab} component="button" type="button" role="tab" data-org-tab={tab} id={`org-tab-${tab}`} aria-controls={`org-panel-${tab}`} aria-selected={activeTab === tab} tabIndex={activeTab === tab ? 0 : -1} onClick={() => changeTab(tab)} onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => handleTabKeys(event, tab)} sx={{ font: 'inherit', fontSize: '.875rem', fontWeight: 650, whiteSpace: 'nowrap', px: 2, py: 1.25, minHeight: 44, cursor: 'pointer', border: '1px solid', borderColor: activeTab === tab ? 'primary.main' : 'divider', color: activeTab === tab ? 'primary.main' : 'text.secondary', backgroundColor: activeTab === tab ? 'ui.surface2' : 'transparent', borderRadius: 1, '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: -3 } }}>{label} · {count}</Box>)}
-    </Box>
+      ] as const).map(([tab, label, count]) => <Box key={tab} component="button" type="button" role="tab" data-org-tab={tab} id={`org-tab-${tab}`} aria-controls={`org-panel-${tab}`} aria-selected={activeTab === tab} tabIndex={activeTab === tab ? 0 : -1} onClick={() => changeTab(tab)} onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => handleTabKeys(event, tab)}>{label} <span className="sc-tab-count">{count}</span></Box>)}
+      {tabIndicator.indicator}
+    </div>
     <Stack role="tabpanel" id={`org-panel-${activeTab}`} aria-labelledby={`org-tab-${activeTab}`} tabIndex={0} spacing={2}>
       {activeTab === 'members' && <Typography variant="body2" sx={{ color: 'text.secondary' }}>{t('These verified members have shared offers in Item Fabricator. This is not the full organization roster.', 'Ces membres vérifiés proposent des offres dans Item Fabricator. Cette liste ne représente pas tous les membres de l’organisation.', 'Diese verifizierten Mitglieder teilen Angebote in Item Fabricator. Dies ist keine vollständige Mitgliederliste.')}</Typography>}
       <Paper sx={{ p: 2 }}>
@@ -173,7 +177,7 @@ export function OrganizationDetail({ organization, activeTab, onTabChange }: {
               onOpenResource={resourceById.has(offer.entry.resourceId) ? () => navigateToPath(resourcePathFromSlug(offer.entry.resourceId), { mainView: 'resources' }) : undefined} /></Box>)}
             {activeTab === 'members' && contributors.slice(0, pageSize).map(({ owner, blueprintCount, resourceCount }) => <Box component="li" key={owner.handle} sx={{ minWidth: 0 }}><Paper component="article" sx={{ p: 2, height: '100%' }}>
               <SharedOfferOwnerIdentity owner={owner} />
-              <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1.5 }}>{t(`${blueprintCount} blueprints · ${resourceCount} resource lots`, `${blueprintCount} blueprints · ${resourceCount} lots de ressources`, `${blueprintCount} Blueprints · ${resourceCount} Ressourcenbestände`)}</Typography>
+              <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1.5 }}>{`${countLabel(lang, blueprintCount, NOUNS.blueprint)} · ${countLabel(lang, resourceCount, NOUNS.resourceLot)}`}</Typography>
               <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1.5 }}>
                 {blueprintCount > 0 && <AppButton variant="secondary" size="sm" onClick={() => { setOwnerFilter(owner.handle); setCategory('all'); setManufacturer('all'); setQueries(current => ({ ...current, blueprints: '' })); changeTab('blueprints'); }}>{t('See blueprints', 'Voir les blueprints', 'Blueprints ansehen')}</AppButton>}
                 {resourceCount > 0 && <AppButton variant="secondary" size="sm" onClick={() => { setOwnerFilter(owner.handle); setQuality('all'); setQueries(current => ({ ...current, resources: '' })); changeTab('resources'); }}>{t('See resources', 'Voir les ressources', 'Ressourcen ansehen')}</AppButton>}

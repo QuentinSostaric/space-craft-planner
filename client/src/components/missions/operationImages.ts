@@ -4,6 +4,8 @@ export interface OperationImage {
   source: string;
   credit: string;
   place: string;
+  /** Short, translated name of the level, for journeys drawn as levels (QV Breaker). */
+  level?: { en: string; fr: string; de: string };
   description: { en: string; fr: string; de?: string };
   position?: string;
 }
