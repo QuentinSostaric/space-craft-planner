@@ -1091,7 +1091,7 @@ export function BlueprintGrid() {
   return (
     <PageLayout
       width="wide"
-      sx={{ flex: '1 0 auto', minHeight: 0, animation: 'if-fade-in 280ms ease both' }}
+      sx={{ flex: '1 0 auto', minHeight: 0, animation: 'if-fade-in var(--motion-enter) var(--motion-ease) both' }}
     >
       <PageHeader
         title={t('Blueprints', 'Blueprints', 'Blueprints')}

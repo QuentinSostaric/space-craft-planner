@@ -319,7 +319,7 @@ function MissionPayoutFact({
             <Typography variant="caption" sx={{ color: 'text.disabled' }}>
               {t('This employer pays', 'Cet employeur paie', 'Dieser Auftraggeber zahlt')} {formatUec(employerRange.minRewardUec)}
               {' – '}{formatUec(employerRange.maxRewardUec)}
-              {' '}({t('across', 'sur', 'über')} {employerRange.missionCount} {t('missions', 'missions', 'Missionen')})
+              {' '}({t('across', 'sur', 'über')} {countLabel(lang, employerRange.missionCount, NOUNS.mission)})
             </Typography>
           )}
         </Stack>
@@ -1670,7 +1670,7 @@ function MissionCatalog() {
   return (
     <PageLayout
       width="wide"
-      sx={{ animation: 'if-fade-in 240ms cubic-bezier(0.22,1,0.36,1) both' }}
+      sx={{ animation: 'if-fade-in var(--motion-enter) var(--motion-ease) both' }}
     >
       {factionsLoading && <AppProgressBar sx={{ position: 'fixed', top: 0, left: 0, right: 0, borderRadius: 0, zIndex: 9999 }} />}
 

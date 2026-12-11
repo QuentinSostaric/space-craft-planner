@@ -12,6 +12,7 @@ import { FONT_DISPLAY, FONT_MONO, TEXT_LABEL } from '../theme';
 import { trackEvent } from '../analytics/posthog';
 import './planner/planner-notebook.css';
 import { PlannerSavedWork, PlannerStats } from './planner/PlannerSavedWork';
+import { NOUNS, countLabel } from '../utils/plural';
 
 const NOTE_TAGS = ['note', 'mining', 'craft', 'route', 'missions', 'economy'];
 
@@ -329,7 +330,7 @@ export function PlannerPage() {
               <div className="planner-note-tools-actions"><AppButton variant={activeNote.pinned ? 'secondary' : 'ghost'} size="sm" icon={<PushPinOutlinedIcon />} onClick={() => update(activeNote.id, { pinned: !activeNote.pinned })} ariaPressed={activeNote.pinned}>{activeNote.pinned ? t('Unpin', 'Désépingler', 'Loslösen') : t('Pin', 'Épingler', 'Anheften')}</AppButton>
                 <AppButton variant="ghost" size="sm" icon={copied ? <CheckIcon /> : <ContentCopyIcon />} onClick={handleCopy}>{copied ? t('Copied', 'Copié', 'Kopiert') : t('Copy Markdown', 'Copier le Markdown', 'Markdown kopieren')}</AppButton>
                 <AppButton variant="ghost" size="sm" icon={<DeleteOutlineIcon />} onClick={() => setPendingDeleteNote(activeNote)}>{t('Delete note', 'Supprimer la note', 'Notiz löschen')}</AppButton></div>
-              <p>{t('Updated', 'Modifiée', 'Aktualisiert')} {new Date(activeNote.updatedAt).toLocaleString(locale)} · {activeNote.body.length} {t('characters', 'caractères', 'Zeichen')}</p>
+              <p>{t('Updated', 'Modifiée', 'Aktualisiert')} {new Date(activeNote.updatedAt).toLocaleString(locale)} · {countLabel(lang, activeNote.body.length, NOUNS.character)}</p>
             </div>
           </details>
         </> : <div className="planner-notebook-empty"><i className="pi pi-book" aria-hidden="true" /><h2>{t('Prepare your next session', 'Préparez votre prochaine session', 'Bereite deine nächste Sitzung vor')}</h2><p>{t('Keep a route, a materials list or a mission checklist ready to use.', 'Gardez un itinéraire, une liste de matériaux ou une checklist de mission à portée de main.', 'Halte eine Route, eine Materialliste oder eine Missionscheckliste bereit.')}</p><AppButton variant="primary" size="sm" icon={<AddIcon />} onClick={addNote}>{t('Create a note', 'Créer une note', 'Notiz erstellen')}</AppButton></div>}

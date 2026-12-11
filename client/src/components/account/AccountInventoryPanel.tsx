@@ -32,6 +32,7 @@ import {
   type AccountLibraryEntry,
 } from "./accountHelpers";
 import type { AccountController } from "./useAccountController";
+import { NOUNS, countLabel } from '../../utils/plural';
 
 export function AccountInventoryPanel({ model }: { model: AccountController }) {
   const {
@@ -204,9 +205,9 @@ export function AccountInventoryPanel({ model }: { model: AccountController }) {
         label={
           entry.isShared
             ? t(
-                `Shared with ${entry.sharedOrganizationIds.length} orgs`,
-                `Partagé avec ${entry.sharedOrganizationIds.length} orgs`,
-                `Mit ${entry.sharedOrganizationIds.length} Orgs geteilt`,
+                `Shared with ${countLabel('en', entry.sharedOrganizationIds.length, NOUNS.organization)}`,
+                `Partagé avec ${countLabel('fr', entry.sharedOrganizationIds.length, NOUNS.organization)}`,
+                `Mit ${countLabel('de', entry.sharedOrganizationIds.length, NOUNS.organization)} geteilt`,
               )
             : t("Private", "Privé", "Privat")
         }

@@ -20,7 +20,7 @@
 .planner-note-library input { font-size: 12px; }
 .planner-note-cards { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; max-height: 66vh; overflow-y: auto; scrollbar-width: thin; }
 .planner-note-cards h3 { margin: 9px 2px 3px; font-size: 11px; font-weight: 550; letter-spacing: .08em; text-transform: uppercase; color: var(--sc-text-secondary); }
-.planner-note-card { appearance: none; display: flex; flex-direction: column; gap: 7px; width: 100%; padding: 11px; border: 1px solid transparent; border-radius: 4px; font: inherit; text-align: left; cursor: pointer; background: transparent; color: var(--sc-text); transition: background 130ms ease, border-color 130ms ease; }
+.planner-note-card { appearance: none; display: flex; flex-direction: column; gap: 7px; width: 100%; padding: 11px; border: 1px solid transparent; border-radius: 4px; font: inherit; text-align: left; cursor: pointer; background: transparent; color: var(--sc-text); transition: background var(--motion-response) var(--motion-ease), border-color var(--motion-response) var(--motion-ease); }
 .planner-note-card:hover { background: var(--sc-surface-2); }
 .planner-note-card[aria-pressed='true'] { background: var(--sc-primary-soft); border-color: var(--sc-border-accent); }
 .planner-note-card-title { font-size: 12px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
@@ -28,7 +28,7 @@
 .planner-note-card-preview { font-size: 11px; color: var(--sc-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; }
 .planner-note-card-meta { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--sc-text-secondary); font-variant-numeric: tabular-nums; }
 .planner-note-card-progress { display: block; height: 2px; border-radius: 2px; background: var(--sc-border); }
-.planner-note-card-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--sc-primary); transition: width 160ms ease; }
+.planner-note-card-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--sc-primary); transition: width var(--motion-state) var(--motion-ease); }
 .planner-note-muted { font-size: 12px; line-height: 1.5; color: var(--sc-text-secondary); padding: 8px 2px; }
 .planner-note-workspace { overflow: hidden; }
 .planner-note-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 20px; border-bottom: 1px solid var(--sc-border); }
@@ -40,7 +40,7 @@
 .planner-task-ring { position: relative; width: 48px; height: 48px; flex-shrink: 0; }
 .planner-task-ring svg { width: 48px; height: 48px; fill: none; stroke-width: 3; transform: rotate(-90deg); }
 .planner-task-ring circle:first-child { stroke: var(--sc-border); }
-.planner-task-ring circle:last-child { stroke: var(--sc-primary); stroke-linecap: round; transition: stroke-dasharray 240ms ease; }
+.planner-task-ring circle:last-child { stroke: var(--sc-primary); stroke-linecap: round; transition: stroke-dasharray var(--motion-state) var(--motion-ease); }
 .planner-task-ring > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .planner-task-ring small { font-size: 11px; color: var(--sc-text-secondary); margin-left: 1px; }
 .planner-next-action-body { min-width: 0; flex: 1; }

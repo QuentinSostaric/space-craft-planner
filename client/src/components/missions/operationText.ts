@@ -1,19 +1,14 @@
 import { loc, useI18n, type Lang } from '../../i18n/I18nContext';
 import type { OperationText } from '../../types/missionOperations';
 import { OPERATION_TEXT_DE } from './operationTextDe';
+import { frenchTypography } from '../../i18n/typography';
 
-const NNBSP = ' ';
-
-/** French typography: a narrow no-break space before ; : ! ? so they never start a line. */
-export function frenchTypography(value: string): string {
-  return value.replace(/(\S)[  ]([;:!?])/g, `$1${NNBSP}$2`);
-}
+export { frenchTypography };
 
 export function operationText(value: OperationText, lang: Lang): string {
   if (typeof value === 'string') return lang === 'de' ? OPERATION_TEXT_DE[value] ?? value : value;
   if (lang === 'de') return value.de ?? OPERATION_TEXT_DE[value.en] ?? value.en;
-  const text = loc(value, lang);
-  return lang === 'fr' ? frenchTypography(text) : text;
+  return loc(value, lang);
 }
 
 export function useOperationText() {

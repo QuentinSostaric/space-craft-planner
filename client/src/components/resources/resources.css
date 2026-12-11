@@ -1,6 +1,6 @@
 /* Resource browsing is a small selection list beside one actionable guide. */
 .resource-register { border: 1px solid var(--sc-border); border-radius: 8px; overflow: hidden; background: var(--sc-surface-1); }
-.resource-register-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 70px; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--sc-border); background: transparent; color: var(--sc-text); text-align: left; cursor: pointer; font: inherit; transition: background-color 140ms ease, box-shadow 140ms ease; }
+.resource-register-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 70px; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--sc-border); background: transparent; color: var(--sc-text); text-align: left; cursor: pointer; font: inherit; transition: background-color var(--motion-response) var(--motion-ease), box-shadow var(--motion-response) var(--motion-ease); }
 .resource-register > :last-child .resource-register-row { border-bottom: 0; }
 .resource-register-row:hover { background: var(--sc-primary-soft); }
 .resource-register-row[aria-pressed='true'] { background: var(--sc-primary-soft); box-shadow: inset 3px 0 var(--sc-primary); }
@@ -57,7 +57,7 @@
 .resource-source-row > summary::-webkit-details-marker { display: none; }
 .resource-source-row > summary:hover { background: var(--sc-primary-soft); }
 .resource-source-row .resource-disclosure-content { padding-left: 62px; }
-.resource-disclosure-chevron { transition: transform 140ms ease; color: var(--sc-text-secondary); }
+.resource-disclosure-chevron { transition: transform var(--motion-response) var(--motion-ease); color: var(--sc-text-secondary); }
 .resource-source-row[open] .resource-disclosure-chevron { transform: rotate(90deg); }
 .resource-progress-summary { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--sc-border); border-radius: 6px; }
 .resource-progress-summary div { display: grid; gap: 3px; font-size: 13px; }

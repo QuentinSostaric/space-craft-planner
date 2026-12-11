@@ -20,7 +20,20 @@ export interface OperationEditorial {
   phases?: Record<string, number>;
   /** Schematic radar positions in percent, not a map. */
   radar?: Record<string, { x: number; y: number }>;
+  /** Extra header badge (format, group size) from release notes. */
+  badge?: Text3;
+  /** Zone per step for free activities, shown as groups in the journey. */
+  zones?: Record<string, Text3>;
+  /** Named target of a chapter, from the step descriptions. */
+  targets?: Record<string, string>;
+  /** The operation's own words for finishing and reopening an objective. */
+  verbs?: { complete: Text3; reopen: Text3 };
 }
+
+const MARK_DONE = {
+  complete: { en: 'Mark as done', fr: 'Marquer comme fait', de: 'Als erledigt markieren' },
+  reopen: { en: 'Reopen', fr: 'Rouvrir', de: 'Wieder öffnen' },
+};
 
 /**
  * Editorial layer kept apart from the game snapshot: facts that do not come from
@@ -39,12 +52,16 @@ export const operationEditorial: Record<string, OperationEditorial> = {
     accent: '#f7a6b4', accentOnLight: '#a8264c',
     font: { family: "'Fraunces'", query: 'Fraunces:opsz,wght@9..144,600' },
     layout: 'line',
+    targets: { solanki: 'Remy Kettle', hartmoore: 'Art Kelvin', barge: 'Mendo Ren' },
+    badge: { en: 'Instanced mission · up to 4 players', fr: 'Mission instanciée · jusqu’à 4 joueurs', de: 'Instanzierte Mission · bis zu 4 Spieler' },
+    verbs: { complete: { en: 'Complete chapter', fr: 'Terminer le chapitre', de: 'Kapitel abschließen' }, reopen: { en: 'Reopen chapter', fr: 'Rouvrir le chapitre', de: 'Kapitel wieder öffnen' } },
   },
   'tactical-strike-groups': {
     since: { version: '4.8.0', date: { en: 'May 2026', fr: 'mai 2026', de: 'Mai 2026' } },
     accent: '#5eead4', accentOnLight: '#0f766e',
     font: { family: "'Oxanium'", query: 'Oxanium:wght@600;700' },
     layout: 'lanes',
+    verbs: { complete: { en: 'Objective reached', fr: 'Objectif atteint', de: 'Ziel erreicht' }, reopen: { en: 'Reopen', fr: 'Rouvrir', de: 'Wieder öffnen' } },
     lanes: { defend: 'space', relays: 'station', cooling: 'station', bombers: 'space', core: 'station', rescue: 'ground', escort: 'space' },
   },
   'asd-onyx': {
@@ -52,6 +69,7 @@ export const operationEditorial: Record<string, OperationEditorial> = {
     accent: '#bef264', accentOnLight: '#4d7c0f',
     font: { family: "'Courier Prime'", query: 'Courier+Prime:wght@400;700' },
     layout: 'dossier',
+    verbs: { complete: { en: 'File it', fr: 'Classer', de: 'Ablegen' }, reopen: { en: 'Reopen', fr: 'Rouvrir', de: 'Wieder öffnen' } },
     phases: { p1m1: 1, p1m2: 1, p1m3: 1, p2m1: 2, p2m2: 2, p2m3: 2, p2m4: 2, codes: 3, experiment: 3, repeat: 3 },
   },
   'storm-breaker': {
@@ -59,6 +77,13 @@ export const operationEditorial: Record<string, OperationEditorial> = {
     accent: '#ff8a5b', accentOnLight: '#b3401a',
     font: { family: "'Big Shoulders'", query: 'Big+Shoulders:wght@700;800' },
     layout: 'radar',
+    zones: {
+      credentials: { en: 'Pyro IV · data centers', fr: 'Pyro IV · data centers', de: 'Pyro IV · Rechenzentren' },
+      lazarus: { en: 'Pyro I · Lazarus', fr: 'Pyro I · Lazarus', de: 'Pyro I · Lazarus' },
+      apex: { en: 'Pyro I · Lazarus', fr: 'Pyro I · Lazarus', de: 'Pyro I · Lazarus' },
+      harvest: { en: 'Anywhere · optional', fr: 'Partout · facultatif', de: 'Überall · optional' },
+    },
+    verbs: MARK_DONE,
     radar: { credentials: { x: 28, y: 30 }, lazarus: { x: 62, y: 64 }, apex: { x: 40, y: 76 }, harvest: { x: 74, y: 36 } },
   },
   hathor: {
@@ -66,12 +91,14 @@ export const operationEditorial: Record<string, OperationEditorial> = {
     accent: '#e3cf9f', accentOnLight: '#7a5c14',
     font: { family: "'Archivo'", query: 'Archivo:wdth,wght@125,700' },
     layout: 'cards',
+    verbs: MARK_DONE,
   },
   jumptown: {
     since: { version: '3.16', date: { en: 'Jumptown 2.0', fr: 'Jumptown 2.0', de: 'Jumptown 2.0' } },
     accent: '#7cc4ff', accentOnLight: '#1d5f9a',
     font: { family: "'Bungee'", query: 'Bungee' },
     layout: 'paths',
+    verbs: { complete: { en: 'Ready', fr: 'Prêt', de: 'Bereit' }, reopen: { en: 'Not ready yet', fr: 'Pas encore prêt', de: 'Noch nicht bereit' } },
   },
 };
 

@@ -737,7 +737,7 @@ export const IconButton = fixedForwardRef<IconButtonProps>(function IconButton(
         p: pad,
         borderRadius: 'var(--sc-radius-control)',
         color: 'text.secondary',
-        transition: 'background-color 120ms ease, color 120ms ease',
+        transition: motion(['background-color', 'color']),
         '&:hover': { backgroundColor: 'ui.surface2', color: 'text.primary' },
         ...(disabled ? { opacity: 0.4, pointerEvents: 'none' } : null),
       }, sx]}

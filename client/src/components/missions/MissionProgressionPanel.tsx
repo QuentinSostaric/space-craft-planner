@@ -13,6 +13,7 @@ import { getMissionRouteCandidates, planMissionRoute } from '../../utils/mission
 import type { MissionIntelligenceData, MissionIntelligenceTrack, MissionRouteInput, MissionRouteMode, MissionRouteResult } from '../../types/missionIntelligence';
 import { MissionResearchHeader } from './MissionResearchHeader';
 import { missionExclusionLabel } from '../../utils/missionLabels';
+import { NOUNS, countLabel } from '../../utils/plural';
 
 function formatMinutes(minutes: number) {
   const rounded = Math.round(minutes);
@@ -153,7 +154,7 @@ function TrackPlanner({ data, track }: { data: MissionIntelligenceData; track: M
             description={t('Try a nearer rank, enter missing durations or review the excluded mission prerequisites. No route is invented across an unknown gate.', 'Essayez un rang plus proche, complétez les durées ou consultez les prérequis des missions exclues. Aucun parcours n’est inventé à travers un verrou inconnu.', 'Versuche einen näheren Rang, ergänze fehlende Dauern oder prüfe die Voraussetzungen ausgeschlossener Missionen. Über eine unbekannte Sperre wird keine Route erfunden.')} />
             : <Box aria-live="polite">
               <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: 2 }}>
-                <Box><Typography sx={{ fontFamily: FONT_DISPLAY, fontWeight: 750, fontSize: '1.8rem', color: 'primary.main' }}>{route.totalRuns} {t('missions', 'missions')}</Typography><Typography variant="body2" sx={{ color: 'text.secondary' }}>{t('Optimal within the selected model', 'Optimal dans le modèle sélectionné', 'Optimal im gewählten Modell')}</Typography></Box>
+                <Box><Typography sx={{ fontFamily: FONT_DISPLAY, fontWeight: 750, fontSize: '1.8rem', color: 'primary.main' }}>{countLabel(lang, route.totalRuns, NOUNS.mission)}</Typography><Typography variant="body2" sx={{ color: 'text.secondary' }}>{t('Optimal within the selected model', 'Optimal dans le modèle sélectionné', 'Optimal im gewählten Modell')}</Typography></Box>
                 <Box sx={{ textAlign: 'right' }}><Typography sx={{ fontFamily: FONT_MONO, fontSize: '1.5rem' }}>{route.totalMinutes === null ? '—' : formatMinutes(route.totalMinutes)}</Typography><Typography variant="caption" sx={{ color: 'text.secondary' }}>{t('Estimated from your durations', 'Estimation selon vos durées', 'Geschätzt aus deinen Dauern')}</Typography></Box>
               </Box>
               {route.steps.length === 0 && <Typography>{t('The target is already reached.', 'L’objectif est déjà atteint.', 'Das Ziel ist bereits erreicht.')}</Typography>}

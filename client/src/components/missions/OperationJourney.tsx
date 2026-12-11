@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { loc, useI18n } from '../../i18n/I18nContext';
 import type { MissionOperation } from '../../types/missionOperations';
 import type { OperationEditorial } from './operationEditorial';
@@ -49,6 +49,17 @@ function StepButton({ state, selected, onSelect, mark, eyebrow, className, child
   const text = useOperationText();
   const status = useStepStatus();
   const statusId = useId();
+  // An objective that was waiting and is now open is marked new for a moment.
+  const wasAvailable = useRef(state.available);
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => {
+    const opened = !wasAvailable.current && state.available && !state.done;
+    wasAvailable.current = state.available;
+    if (!opened) return undefined;
+    setFresh(true);
+    const timer = window.setTimeout(() => setFresh(false), 2400);
+    return () => window.clearTimeout(timer);
+  }, [state.available, state.done]);
   return <>
     <button
       type="button"
@@ -58,11 +69,13 @@ function StepButton({ state, selected, onSelect, mark, eyebrow, className, child
       data-done={state.done}
       data-locked={!state.done && !state.available}
       data-optional={state.step.optional}
+      data-new={fresh || undefined}
       onClick={() => onSelect(state.index)}
     >
       <span className="op-step-mark" aria-hidden="true">{state.done ? <svg className="op-step-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} /></svg> : mark}</span>
       <span className="op-step-title">{eyebrow && <span className="op-step-level" aria-hidden="true">{eyebrow}</span>}{text(state.step.title)}</span>
       {state.step.optional && <span className="op-step-tag" aria-hidden="true">{t('Optional', 'Facultative', 'Optional')}</span>}
+      {fresh && <span className="op-step-new" aria-hidden="true">{t('New', 'Nouveau', 'Neu')}</span>}
       {children}
     </button>
     <span id={statusId} className="if-visually-hidden">{status(state)}</span>
@@ -98,9 +111,21 @@ function ShaftJourney({ operation, states, activeStep, onSelect }: JourneyProps)
     const place = loc(name, lang);
     return t(`Level ${number} · ${place}`, `Niv. ${number} · ${place}`, `Ebene ${number} · ${place}`);
   };
-  return <ol className="op-journey op-journey--shaft" style={{ ['--op-beam' as string]: ratio }}>
-    {states.map((state) => <li key={state.step.id}><StepButton state={state} selected={state.index === activeStep} onSelect={onSelect} mark={pad(state.index)} eyebrow={level(state)} /></li>)}
-  </ol>;
+  const open = ratio === 1;
+  return <div className="op-shaft">
+    <ol className="op-journey op-journey--shaft" style={{ ['--op-beam' as string]: ratio }}>
+      {states.map((state) => <li key={state.step.id}><StepButton state={state} selected={state.index === activeStep} onSelect={onSelect} mark={pad(state.index)} eyebrow={level(state)} /></li>)}
+    </ol>
+    <p className="op-shaft-rock" data-open={open}>
+      <svg viewBox="0 0 40 28" aria-hidden="true" focusable="false">
+        <path className="op-rock-left" d="M20 2 L8 5 L2 15 L7 25 L19 26 L16 16 L21 9 Z" />
+        <path className="op-rock-right" d="M20 2 L32 6 L38 15 L33 24 L19 26 L16 16 L21 9 Z" />
+      </svg>
+      <span>{open
+        ? t('Asteroid cracked open: operation complete.', 'Astéroïde ouvert : opération terminée.', 'Asteroid geöffnet: Operation abgeschlossen.')
+        : t('The asteroid waits below the last level.', 'L’astéroïde attend sous le dernier niveau.', 'Der Asteroid wartet unter der letzten Ebene.')}</span>
+    </p>
+  </div>;
 }
 
 /** Siege of Orison: shuttle line between platforms, one chapter per stop. */
@@ -175,7 +200,7 @@ function DossierJourney({ states, activeStep, onSelect, editorial }: JourneyProp
 
 /** Storm Breaker: objectives as echoes on a storm radar. Positions are schematic, not a map. */
 function RadarJourney({ states, activeStep, onSelect, editorial }: JourneyProps) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return <div className="op-journey op-journey--radar">
     <div className="op-radar-panel">
       <div className="op-radar" aria-hidden="true">
@@ -189,8 +214,22 @@ function RadarJourney({ states, activeStep, onSelect, editorial }: JourneyProps)
     </div>
     <div className="op-radar-steps">
       {(() => {
-        const [main, extra] = splitOptional(states);
         const echo = (state: StepState) => <li key={state.step.id}><StepButton state={state} selected={state.index === activeStep} onSelect={onSelect} mark={String.fromCharCode(65 + state.index)} /></li>;
+        const zones = editorial?.zones;
+        if (zones) {
+          // Free activity: objectives grouped by where they happen, in any order.
+          const groups: { label: string; states: StepState[] }[] = [];
+          for (const state of states) {
+            const label = zones[state.step.id] ? loc(zones[state.step.id], lang) : '';
+            const group = groups.find((entry) => entry.label === label);
+            if (group) group.states.push(state); else groups.push({ label, states: [state] });
+          }
+          return groups.map((group) => <section key={group.label} className="op-zone" aria-label={group.label || undefined}>
+            {group.label && <h3 className="op-further-title">{group.label}</h3>}
+            <ol className="op-radar-list">{group.states.map(echo)}</ol>
+          </section>);
+        }
+        const [main, extra] = splitOptional(states);
         return <>
           <ol className="op-radar-list">{main.map(echo)}</ol>
           <Further count={extra.length}><ol className="op-radar-list">{extra.map(echo)}</ol></Further>
@@ -217,11 +256,13 @@ function PathsJourney({ states, activeStep, onSelect, path, onPathChange }: Jour
     <div className="op-paths" role="group" aria-label={t('Choose your side', 'Choisissez votre camp', 'Wähle deine Seite')}>
       <button type="button" aria-pressed={path === 'law'} onClick={() => onPathChange?.('law')}>
         <strong>{t('Lawful', 'Voie légale', 'Legal')}</strong>
-        <span>{t('Confiscate for Crusader Security', 'Confisquer pour Crusader Security', 'Für Crusader Security beschlagnahmen')}</span>
+        <span>{t('Local security · Crusader Security', 'Sécurité locale · Crusader Security', 'Lokale Sicherheit · Crusader Security')}</span>
+        <small>{t('CrimeStat 0, a priority mission from the security office; the contraband is confiscated, then delivered.', 'CrimeStat 0, mission prioritaire du bureau de sécurité ; la contrebande est confisquée puis livrée.', 'CrimeStat 0, eine vorrangige Mission des Sicherheitsbüros; die Schmuggelware wird beschlagnahmt und dann abgeliefert.')}</small>
       </button>
       <button type="button" aria-pressed={path === 'ruto'} onClick={() => onPathChange?.('ruto')}>
-        <strong>{t('Ruto', 'Ruto', 'Ruto')}</strong>
-        <span>{t('Steal and resell', 'Voler puis revendre', 'Stehlen und weiterverkaufen')}</span>
+        <strong>{t('Ruto', 'Voie Ruto', 'Ruto')}</strong>
+        <span>{t('Ruto · contraband', 'Ruto · contrebande', 'Ruto · Schmuggel')}</span>
+        <small>{t('Any CrimeStat, non-negative Ruto affinity, entry fee [amount not established]; the goods are stolen, then resold.', 'Tout CrimeStat, affinité avec Ruto non négative, frais d’entrée [montant non établi] ; la marchandise est volée puis revendue.', 'Beliebiger CrimeStat, nicht negative Affinität zu Ruto, Eintrittsgebühr [Betrag nicht ermittelt]; die Ware wird gestohlen und weiterverkauft.')}</small>
       </button>
     </div>
     <ol className="op-paths-steps">

@@ -11,6 +11,7 @@ import { BlueprintThumbnail } from './BlueprintThumbnail';
 import { CheckIcon, ChevronRightIcon, StarIcon } from '../../ui/icons';
 import type { Blueprint, AcquisitionGraphEntry } from '../../types';
 import './fabricator-focus.css';
+import { NOUNS, countLabel } from '../../utils/plural';
 
 /** Item selection leads; guidance and onward routes stay within reach. */
 export function WorkbenchHome({ onSelect, suggestions }: {
@@ -67,9 +68,7 @@ export function WorkbenchHome({ onSelect, suggestions }: {
               {t('Select a blueprint', 'Sélectionner un blueprint', 'Blueprint auswählen')}
             </Typography>
             <span className="workbench-result-count" aria-live="polite">
-              {filtered.length === 1
-                ? t('1 result', '1 résultat', '1 Ergebnis')
-                : t(`${filtered.length} results`, `${filtered.length} résultats`, `${filtered.length} Ergebnisse`)}
+              {countLabel(lang, filtered.length, NOUNS.result)}
             </span>
           </Box>
           <Box sx={{ flex: '1 1 260px', minWidth: 0 }}>
@@ -142,7 +141,7 @@ export function WorkbenchHome({ onSelect, suggestions }: {
         {suggestions.length > 0 && (
           <details className="workspace-disclosure fabricator-disclosure workbench-suggestions">
             <summary><strong>{t('Easiest confirmed drops', 'Récompenses confirmées les plus accessibles', 'Am leichtesten erreichbare bestätigte Belohnungen')}</strong>
-              <span className="fabricator-disclosure-note">{suggestions.length} {t('blueprints', 'blueprints', 'Blueprints')}</span>
+              <span className="fabricator-disclosure-note">{countLabel(lang, suggestions.length, NOUNS.blueprint)}</span>
             </summary>
             <div className="workbench-item-grid">
               {suggestions.map((entry) => {

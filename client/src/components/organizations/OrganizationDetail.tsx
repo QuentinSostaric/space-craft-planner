@@ -159,7 +159,7 @@ export function OrganizationDetail({ organization, activeTab, onTabChange }: {
         </Box>
       </Paper>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, alignItems: 'center' }}>
-        <Typography variant="body2" role="status" aria-live="polite" sx={{ color: 'text.secondary' }}>{t(`${resultCount} results`, `${resultCount} résultats`, `${resultCount} Ergebnisse`)}</Typography>
+        <Typography variant="body2" role="status" aria-live="polite" sx={{ color: 'text.secondary' }}>{countLabel(lang, resultCount, NOUNS.result)}</Typography>
         {filtered && <AppButton variant="ghost" size="sm" onClick={resetFilters}>{t('Clear filters', 'Effacer les filtres', 'Filter zurücksetzen')}</AppButton>}
       </Box>
       {activeLoad?.loading ? <SurfaceState tone="loading" title={t('Loading shared offers…', 'Chargement des offres partagées…', 'Geteilte Angebote werden geladen…')} />
