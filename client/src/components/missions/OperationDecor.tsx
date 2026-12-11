@@ -57,12 +57,24 @@ const DRAWINGS: Record<string, ReactNode> = {
     <circle cx="120" cy="216" r="9" /><circle cx="236" cy="196" r="5" /><circle cx="318" cy="214" r="12" /><circle cx="176" cy="230" r="4" />
     <circle cx="340" cy="58" r="26" fill="currentColor" fillOpacity=".25" />
   </>,
+  jumptown: <>
+    {[[150, 120], [236, 120], [322, 120], [193, 52], [279, 52]].map(([x, y]) => <g key={`${x}-${y}`}>
+      <rect x={x} y={y} width="80" height="62" rx="3" strokeWidth="2" />
+      <path d={`M${x} ${y} L${x + 80} ${y + 62} M${x + 80} ${y} L${x} ${y + 62}`} strokeOpacity=".5" />
+    </g>)}
+    <path d="M110 200 H420" strokeWidth="14" strokeDasharray="18 18" strokeOpacity=".55" strokeLinecap="butt" />
+  </>,
 };
 
-export function OperationDecor({ operationId }: { operationId: string }) {
+/** True when the operation has its own drawing. */
+export function hasOperationDecor(operationId: string): boolean {
+  return operationId in DRAWINGS;
+}
+
+export function OperationDecor({ operationId, className = 'op-decor' }: { operationId: string; className?: string }) {
   const drawing = DRAWINGS[operationId];
   if (!drawing) return null;
-  return <svg className="op-decor" viewBox="0 0 420 240" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" focusable="false">
+  return <svg className={className} viewBox="0 0 420 240" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" focusable="false">
     <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">{drawing}</g>
   </svg>;
 }

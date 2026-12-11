@@ -1,14 +1,23 @@
 import { expect, test } from '@playwright/test';
 import { installDeterministicState } from './fixtures';
 
-const operations = ['qv-breaker', 'siege-of-orison', 'tactical-strike-groups', 'asd-onyx', 'storm-breaker', 'hathor', 'jumptown'];
+// Each operation names its main action in its own words.
+const operations: Record<string, string> = {
+  'qv-breaker': 'Complete step',
+  'siege-of-orison': 'Complete chapter',
+  'tactical-strike-groups': 'Objective reached',
+  'asd-onyx': 'File it',
+  'storm-breaker': 'Mark as done',
+  hathor: 'Mark as done',
+  jumptown: 'Ready',
+};
 
 test.beforeEach(async ({ page }) => {
   // In-game pictures and display fonts come from third-party hosts: keep runs deterministic.
   await page.route(/^https:\/\/(media\.starcitizen\.tools|fonts\.googleapis\.com|fonts\.gstatic\.com)\//, (route) => route.abort('blockedbyclient'));
 });
 
-for (const id of operations) {
+for (const [id, action] of Object.entries(operations)) {
   test(`operation page ${id} renders, tracks progress and fits the viewport`, async ({ page }) => {
     const errors = await installDeterministicState(page);
     await page.goto(`/missions?operation=${id}`);
@@ -18,7 +27,7 @@ for (const id of operations) {
 
     const progress = article.getByRole('progressbar', { name: 'Operation progress' });
     await expect(progress).toHaveAttribute('aria-valuenow', '0');
-    await article.getByRole('button', { name: 'Complete step' }).click();
+    await article.getByRole('button', { name: action, exact: true }).click();
     await expect(progress).toHaveAttribute('aria-valuenow', '1');
     await expect(article.getByRole('button', { name: 'Undo' })).toBeVisible();
 

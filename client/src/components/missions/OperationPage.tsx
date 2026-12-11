@@ -1,4 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { loc, useI18n } from '../../i18n/I18nContext';
 import type { MissionOperation, OperationContract, OperationEvidence } from '../../types/missionOperations';
 import { useBreadcrumb } from '../../services/breadcrumb';
@@ -8,6 +9,7 @@ import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
 import { AppButton } from '../ui/controls';
 import { OperationBlueprintRewards } from './OperationBlueprintRewards';
 import { OperationDecor } from './OperationDecor';
+import { EXTRA_NOTICES, OperationExtras } from './OperationExtras';
 import { OperationJourney } from './OperationJourney';
 import { OperationShot } from './OperationScene';
 import { OperationUnlockPanel } from './OperationUnlockPanel';
@@ -46,6 +48,7 @@ function Header({ operation }: { operation: MissionOperation }) {
       <div className="op-badges">
         <KindBadge kind={operation.kind} />
         <span className="op-badge"><i aria-hidden="true" className="op-dot" />{noContract ? t('No contract in this build', 'Aucun contrat dans ce build', 'Kein Auftrag in diesem Build') : t('Server availability not verified', 'Disponibilité serveur non vérifiée', 'Serververfügbarkeit nicht geprüft')}</span>
+        {editorial?.badge && <span className="op-badge">{loc(editorial.badge, lang)}</span>}
         {editorial && <span className="op-badge">{t(`Since Alpha ${editorial.since.version}`, `Depuis Alpha ${editorial.since.version}`, `Seit Alpha ${editorial.since.version}`)} · {loc(editorial.since.date, lang)}</span>}
         <span className="op-badge op-badge--system">{operation.systems.join(' / ')}</span>
       </div>
@@ -57,13 +60,26 @@ function Header({ operation }: { operation: MissionOperation }) {
 }
 
 function Notices({ operation }: { operation: MissionOperation }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const text = useOperationText();
-  if (!operation.caveats.length) return null;
+  // Game-file caveats first, then facts from the cited web sources (each names its source).
+  const extra = EXTRA_NOTICES[operation.id] ?? [];
+  if (!operation.caveats.length && !extra.length) return null;
   return <section className="op-notices" aria-labelledby="op-notices-title">
     <h2 id="op-notices-title"><i className="pi pi-exclamation-triangle" aria-hidden="true" />{t('Know before you go', 'À savoir avant de partir', 'Vor dem Aufbruch beachten')}</h2>
-    <ul>{operation.caveats.map((caveat, index) => <li key={index}>{text(caveat)}</li>)}</ul>
+    <ul>
+      {operation.caveats.map((caveat, index) => <li key={index}>{text(caveat)}</li>)}
+      {extra.map((notice, index) => <li key={`web-${index}`}>{loc(notice, lang)}</li>)}
+    </ul>
   </section>;
+}
+
+/** A requirement whose evidence is an access goal's reputation threshold or buy-in. */
+function coveredByAccessGoal(requirement: MissionOperation['requirements'][number], operation: MissionOperation): boolean {
+  const evidence = (requirement.evidence ?? []).map((entry) => entry.text ?? '').join(' ');
+  return (operation.accessGoals ?? []).some((goal) =>
+    (goal.targetReputation != null && evidence.includes(`minReputation="${goal.targetReputation}"`))
+    || (Boolean(goal.buyInUec) && evidence.includes(`contractBuyInAmount="${goal.buyInUec}"`)));
 }
 
 function Prep({ operation, buildNumber }: { operation: MissionOperation; buildNumber: string }) {
@@ -78,12 +94,16 @@ function Prep({ operation, buildNumber }: { operation: MissionOperation; buildNu
     setReady(next);
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Usable without storage. */ }
   };
-  const total = operation.requirements.length;
+  // Reputation and buy-in already shown by the access card are not repeated here.
+  const shown = operation.requirements.map((requirement, index) => ({ requirement, index })).filter(({ requirement }) => !coveredByAccessGoal(requirement, operation));
+  const total = shown.length;
+  const readyCount = shown.filter(({ index }) => ready.includes(index)).length;
+  if (!total) return null;
   return <section className="op-side-card" aria-labelledby="op-prep-title">
-    <div className="op-side-heading"><h2 id="op-prep-title">{t('Prepare the run', 'Préparer la sortie', 'Einsatz vorbereiten')}</h2>{total > 0 && <span>{t(`${ready.length} / ${total} ready`, `${ready.length} / ${total} prêt${ready.length > 1 ? 's' : ''}`, `${ready.length} / ${total} bereit`)}</span>}</div>
-    {total > 0 && <ul className="op-prep">{operation.requirements.map((requirement, index) => <li key={index}>
+    <div className="op-side-heading"><h2 id="op-prep-title">{t('Prepare the run', 'Préparer la sortie', 'Einsatz vorbereiten')}</h2><span>{t(`${readyCount} / ${total} ready`, `${readyCount} / ${total} prêt${readyCount > 1 ? 's' : ''}`, `${readyCount} / ${total} bereit`)}</span></div>
+    <ul className="op-prep">{shown.map(({ requirement, index }) => <li key={index}>
       <label><input type="checkbox" checked={ready.includes(index)} onChange={() => toggle(index)} /><span>{text(requirement.text)}</span></label>
-    </li>)}</ul>}
+    </li>)}</ul>
   </section>;
 }
 
@@ -163,7 +183,7 @@ function Pager({ operation, operations }: { operation: MissionOperation; operati
 }
 
 export function OperationPage({ operation, operations, buildNumber, dataLabel }: { operation: MissionOperation; operations: MissionOperation[]; buildNumber: string; dataLabel?: string }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const text = useOperationText();
   const editorial = editorialFor(operation);
   const progress = useOperationProgress(operation, buildNumber);
@@ -182,21 +202,35 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
     if (phase) return t(`Phase ${phase} · step`, `Phase ${phase} · étape`, `Phase ${phase} · Schritt`);
     if (layout === 'shaft') return t('Level', 'Niveau', 'Ebene');
     if (layout === 'radar') return t('Zone', 'Zone', 'Zone');
+    if (preparing) return t('Item', 'Point', 'Punkt');
     return t('Step', 'Étape', 'Schritt');
   };
+  // An event with no contract in this build is a preparation list, not a run.
+  const preparing = operation.kind === 'event' && operation.contracts.length === 0;
+  const verbs = editorial?.verbs;
+  const completeLabel = verbs ? loc(verbs.complete, lang) : t('Complete step', 'Terminer l’étape', 'Schritt abschließen');
+  const reopenLabel = verbs ? loc(verbs.reopen, lang) : t('Reopen step', 'Rouvrir l’étape', 'Schritt wieder öffnen');
   const current = progress.states[progress.activeStep];
   const nextOpen = progress.states.find((state) => state.index !== progress.activeStep && !state.done && !state.step.optional);
   const shot = (current && operationStepImages[operation.id]?.[current.step.id]) ?? operationImages[operation.id];
   const showFinished = progress.complete && !inspecting;
 
-  // The journey draws the check on the finished step; the next objective slides in (keyed on its id).
   const complete = () => {
     if (!current) return;
-    progress.completeStep(current.step.id);
-    setInspecting(false);
-    setNotice(t(`${text(current.step.title)} — completed`, `${text(current.step.title)} — terminée`, `${text(current.step.title)} — erledigt`));
+    const step = current.step;
+    const finish = () => {
+      progress.completeStep(step.id);
+      setInspecting(false);
+      setNotice(preparing
+        ? t(`${text(step.title)} — ready`, `${text(step.title)} — prêt`, `${text(step.title)} — bereit`)
+        : t(`${text(step.title)} — completed`, `${text(step.title)} — terminée`, `${text(step.title)} — erledigt`));
+    };
+    // Where the browser supports it, the finished objective slides out before the next one arrives.
+    const transition = (document as Document & { startViewTransition?: (update: () => void) => unknown }).startViewTransition;
+    const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (transition && !still) transition.call(document, () => flushSync(finish));
+    else finish();
   };
-
   const style = editorial ? {
     ['--op-accent' as string]: editorial.accent,
     ['--op-accent-light' as string]: editorial.accentOnLight,
@@ -210,8 +244,12 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
     <div className="op-stage" data-layout={editorial?.layout ?? 'line'}>
         <section className="op-run" aria-labelledby="op-run-title">
           <div className="op-section-heading">
-            <h2 id="op-run-title">{t('Route', 'Parcours', 'Ablauf')}</h2>
-            <span aria-live="polite">{t(
+            <h2 id="op-run-title">{preparing ? t('Preparation list', 'Liste de préparation', 'Vorbereitungsliste') : t('Route', 'Parcours', 'Ablauf')}</h2>
+            <span aria-live="polite">{preparing ? t(
+              `${progress.requiredDone} / ${progress.requiredTotal} ready`,
+              `${progress.requiredDone} / ${progress.requiredTotal} prêt${progress.requiredDone > 1 ? 's' : ''}`,
+              `${progress.requiredDone} / ${progress.requiredTotal} bereit`,
+            ) : t(
               `${progress.requiredDone} of ${progress.requiredTotal} required steps completed`,
               `${progress.requiredDone} étape${progress.requiredDone > 1 ? 's' : ''} requise${progress.requiredDone > 1 ? 's' : ''} sur ${progress.requiredTotal} terminée${progress.requiredDone > 1 ? 's' : ''}`,
               `${progress.requiredDone} von ${progress.requiredTotal} erforderlichen Schritten abgeschlossen`,
@@ -238,9 +276,15 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
         <section className="op-focus" aria-label={t('Current objective', 'Objectif en cours', 'Aktuelles Ziel')}>
           {showFinished ? <div className="op-finished">
             <i className="pi pi-check-circle" aria-hidden="true" />
-            <span className="op-eyebrow">{t('All steps completed', 'Toutes les étapes terminées', 'Alle Schritte erledigt')}</span>
-            <h2>{t('Operation complete', 'Opération terminée', 'Operation abgeschlossen')}</h2>
-            <p>{t('Your progress is saved. You can move on to the next operation.', 'Votre progression est enregistrée. Vous pouvez passer à l’opération suivante.', 'Dein Fortschritt ist gespeichert. Du kannst zur nächsten Operation weitergehen.')}</p>
+            {preparing ? <>
+              <span className="op-eyebrow">{t('Everything is ready', 'Tout est prêt', 'Alles bereit')}</span>
+              <h2>{t('Ready for the next event', 'Prêt pour le prochain événement', 'Bereit für das nächste Event')}</h2>
+              <p>{t('Nothing in this build confirms the event is running: check in game before you go.', 'Rien dans ce build ne confirme que l’événement est en cours : vérifiez en jeu avant de partir.', 'Nichts in diesem Build bestätigt, dass das Event läuft: Prüfe es vor dem Aufbruch im Spiel.')}</p>
+            </> : <>
+              <span className="op-eyebrow">{t('All steps completed', 'Toutes les étapes terminées', 'Alle Schritte erledigt')}</span>
+              <h2>{t('Operation complete', 'Opération terminée', 'Operation abgeschlossen')}</h2>
+              <p>{t('Your progress is saved. You can move on to the next operation.', 'Votre progression est enregistrée. Vous pouvez passer à l’opération suivante.', 'Dein Fortschritt ist gespeichert. Du kannst zur nächsten Operation weitergehen.')}</p>
+            </>}
           </div> : current ? <div className="op-objective" key={current.step.id}>
             {shot && <OperationShot reference={shot} variant="objective" operationId={operation.id} />}
             <div className="op-objective-body">
@@ -250,6 +294,7 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
               </span>
               <h2>{text(current.step.title)}</h2>
               <p>{text(gameplayDescription(operation.id, current.step))}</p>
+              {editorial?.targets?.[current.step.id] && <p className="op-target"><span>{t('Target', 'Cible', 'Ziel')}</span>{editorial.targets[current.step.id]}</p>}
               {!current.done && !current.available && <p className="op-objective-wait"><i className="pi pi-lock" aria-hidden="true" />{t(
                 `Usually after: ${current.waitingFor.map((step) => text(step.title)).join(', ')}`,
                 `En principe après : ${current.waitingFor.map((step) => text(step.title)).join(', ')}`,
@@ -257,8 +302,8 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
               )}</p>}
               <div className="op-objective-actions">
                 {current.done
-                  ? <AppButton variant="secondary" onClick={() => { progress.reopen(current.step.id); setNotice(t('Step reopened.', 'Étape rouverte.', 'Schritt wieder geöffnet.')); }}>{t('Reopen step', 'Rouvrir l’étape', 'Schritt wieder öffnen')}</AppButton>
-                  : <AppButton variant="primary" className="op-complete" onClick={complete} endIcon={<i className="pi pi-check" aria-hidden="true" />}>{t('Complete step', 'Terminer l’étape', 'Schritt abschließen')}</AppButton>}
+                  ? <AppButton variant="secondary" onClick={() => { progress.reopen(current.step.id); setNotice(t('Step reopened.', 'Étape rouverte.', 'Schritt wieder geöffnet.')); }}>{reopenLabel}</AppButton>
+                  : <AppButton variant="primary" className="op-complete" onClick={complete} endIcon={<i className="pi pi-check" aria-hidden="true" />}>{completeLabel}</AppButton>}
                 <AppButton variant="secondary" className="op-reset" disabled={!progress.checked.length} onClick={() => { progress.reset(); setInspecting(false); setNotice(t('Progress reset.', 'Progression réinitialisée.', 'Fortschritt zurückgesetzt.')); }}>{t('Reset', 'Réinitialiser', 'Zurücksetzen')}</AppButton>
               </div>
               <p className="op-objective-status" role="status">{notice || t('Progress saved on this device.', 'Progression enregistrée sur cet appareil.', 'Fortschritt auf diesem Gerät gespeichert.')}</p>
@@ -268,6 +313,8 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
         </section>
 
     </div>
+
+    <OperationExtras operation={operation} buildNumber={buildNumber} states={progress.states} onSelect={(index) => { progress.setActiveStep(index); setInspecting(true); }} />
 
     <div className="op-row">
       <OperationUnlockPanel operation={operation} buildNumber={buildNumber} />

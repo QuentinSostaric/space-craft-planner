@@ -307,7 +307,7 @@ html[data-theme='light'] .op-decor { color: var(--op-accent-light); opacity: .12
 @keyframes op-check-draw { to { stroke-dashoffset: 0; } }
 
 /* Level line above a shaft objective (QV Breaker). */
-.op-step-level { display: block; margin-bottom: 1px; font: 600 10.5px/1.3 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--op-ink); }
+.op-step-level { display: block; margin-bottom: 1px; font: 600 11px/1.3 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--op-ink); }
 
 /* Optional objectives, after the required ones. */
 .op-further { display: grid; gap: 8px; margin-top: 14px; }
@@ -322,7 +322,7 @@ html[data-theme='light'] .op-decor { color: var(--op-accent-light); opacity: .12
 .op-armour { width: auto; min-width: min(100%, 360px); border-collapse: collapse; font-size: 12.5px; }
 .op-armour caption { padding: 0 0 6px; text-align: left; font-weight: 700; font-size: 13px; color: var(--sc-text); }
 .op-armour th, .op-armour td { padding: 6px 14px; border-bottom: 1px solid var(--sc-border); text-align: center; white-space: nowrap; }
-.op-armour thead th { color: var(--sc-text-secondary); font: 600 10.5px/1.3 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; }
+.op-armour thead th { color: var(--sc-text-secondary); font: 600 11px/1.3 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; }
 .op-armour tbody th { text-align: left; color: var(--sc-text-secondary); font-weight: 600; }
 .op-armour tbody tr:last-child > * { border-bottom: 0; }
 .op-armour td a, .op-armour td > span[title] { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: var(--sc-radius-control); color: var(--op-ink); background: color-mix(in srgb, var(--op-accent) 14%, transparent); }
@@ -330,3 +330,104 @@ html[data-theme='light'] .op-decor { color: var(--op-accent-light); opacity: .12
 .op-armour td a:focus-visible { outline: 2px solid var(--op-accent); outline-offset: 2px; }
 .op-armour-none { color: var(--sc-text-disabled); }
 .op-further .op-journey--cards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+
+/* Picture unavailable: the operation's drawing and the place name, no "image unavailable" notice. */
+.op-shot-fallback { position: relative; }
+.op-shot-drawing { position: absolute; inset: 8% 6% 22%; width: 88%; height: 70%; color: var(--op-accent); opacity: .5; }
+.op-shot-fallback > span { position: relative; align-self: end; margin-bottom: 44px; font: 600 12px/1.3 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--op-ink); }
+
+/* Panels that belong to one operation (OperationExtras.tsx). */
+.op-extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; align-items: start; }
+.op-extra p { margin: 0; font-size: 13.5px; line-height: 1.55; }
+.op-extra .op-muted { font-size: 12px; }
+.op-extra-link { display: inline-flex; align-items: center; gap: 8px; width: fit-content; color: var(--op-ink); font-weight: 600; font-size: 13.5px; text-decoration: none; }
+.op-extra-link .pi { font-size: 12px; transition: transform var(--motion-response) var(--motion-ease); }
+.op-extra-link:hover .pi { transform: translateX(3px); }
+.op-extra-link:focus-visible { outline: 2px solid var(--op-accent); outline-offset: 3px; border-radius: var(--sc-radius-control); }
+.op-extra-reset { justify-self: start; padding: 4px 0; border: 0; background: none; color: var(--sc-text-secondary); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+
+/* Orison: inverters stay lit (slow pulse) until their chapter is done. */
+.op-iff-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.op-iff-list li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--sc-border); border-radius: var(--sc-radius-control); }
+.op-iff-list span { display: grid; gap: 1px; font-size: 13.5px; }
+.op-iff-list small { color: var(--sc-text-secondary); font-size: 12px; }
+.op-iff-list em { font: 600 11px/1.3 'JetBrains Mono', monospace; font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--op-ink); }
+.op-iff-lamp { width: 12px; height: 12px; border-radius: 50%; background: var(--op-accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--op-accent) 60%, transparent); animation: op-lamp 2.4s ease-in-out infinite; }
+.op-iff-list li[data-off='true'] .op-iff-lamp { background: transparent; border: 2px solid var(--sc-border-strong); box-shadow: none; animation: none; }
+.op-iff-list li[data-off='true'] em { color: var(--sc-text-secondary); }
+.op-iff-clear { padding: 8px 10px; border-left: 3px solid var(--op-accent); background: color-mix(in srgb, var(--op-accent) 10%, transparent); }
+@keyframes op-lamp { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--op-accent) 0%, transparent); } }
+
+/* Cast and access lists */
+.op-cast { display: grid; gap: 10px; margin: 0; }
+.op-cast > div { display: grid; gap: 2px; }
+.op-cast dt { display: grid; gap: 1px; font-weight: 700; font-size: 13.5px; }
+.op-cast dt small { color: var(--op-ink); font: 600 11px/1.3 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; }
+.op-cast dd { margin: 0; color: var(--sc-text-secondary); font-size: 13px; line-height: 1.5; }
+
+/* Tactical Strike Groups: objectives open right now */
+.op-available { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.op-available button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--op-accent) 45%, transparent); border-radius: var(--sc-radius-control); background: color-mix(in srgb, var(--op-accent) 8%, transparent); color: var(--sc-text); font: inherit; font-size: 13.5px; font-weight: 600; text-align: left; cursor: pointer; transition: background-color var(--motion-response) var(--motion-ease); }
+.op-available button:hover { background: color-mix(in srgb, var(--op-accent) 16%, transparent); }
+.op-available button:focus-visible { outline: 2px solid var(--op-accent); outline-offset: 2px; }
+.op-available .pi { font-size: 12px; color: var(--op-ink); }
+
+/* ASD Onyx: an indicative 30-second dial for the radiation pulse */
+.op-pulse { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 14px; }
+.op-pulse svg { width: 56px; height: 56px; transform: rotate(-90deg); }
+.op-pulse circle { fill: none; stroke: var(--sc-border-strong); stroke-width: 4; }
+.op-pulse .op-pulse-sweep { stroke: var(--op-accent); stroke-dasharray: 1; stroke-dashoffset: 1; animation: op-pulse-dial 30s linear infinite; }
+@keyframes op-pulse-dial { to { stroke-dashoffset: 0; } }
+
+/* Hathor: alignment diagram */
+.op-align-moons { display: inline-flex; width: fit-content; border: 1px solid var(--sc-border-strong); border-radius: var(--sc-radius-control); overflow: hidden; }
+.op-align-moons button { min-height: 34px; padding: 0 14px; border: 0; background: transparent; color: var(--sc-text-secondary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color var(--motion-response) var(--motion-ease), color var(--motion-response) var(--motion-ease); }
+.op-align-moons button[aria-pressed='true'] { background: color-mix(in srgb, var(--op-accent) 18%, transparent); color: var(--sc-text); }
+.op-align-moons button:focus-visible { outline: 2px solid var(--op-accent); outline-offset: -2px; }
+.op-align-scheme { width: 100%; max-width: 320px; height: auto; overflow: visible; }
+.op-align-scheme path, .op-align-scheme rect { fill: none; stroke: var(--sc-border-strong); stroke-width: 1.6; stroke-linecap: round; }
+.op-align-platform { stroke: var(--op-accent) !important; }
+.op-align-link { stroke-dasharray: 3 5; opacity: .35; transition: opacity var(--motion-enter) var(--motion-ease), stroke var(--motion-enter) var(--motion-ease); }
+.op-align-scheme g[data-on='true'] .op-align-link { stroke: var(--op-accent); opacity: 1; }
+.op-align-dish { transition: transform var(--motion-enter) var(--motion-ease); }
+.op-align-scheme g[data-on='true'] .op-align-dish path { stroke: var(--op-accent); }
+.op-align-beam { stroke: var(--op-accent) !important; stroke-width: 3 !important; opacity: 0; transition: opacity var(--motion-enter) var(--motion-ease); }
+.op-align-scheme[data-ready='true'] .op-align-beam { opacity: 1; }
+
+/* Jumptown: timeline and side conditions */
+.op-timeline { display: grid; gap: 8px; margin: 0; padding: 0 0 0 14px; list-style: none; border-left: 2px solid color-mix(in srgb, var(--op-accent) 45%, transparent); }
+.op-timeline li { display: grid; gap: 1px; font-size: 13px; line-height: 1.5; }
+.op-timeline strong { font: 600 11px/1.3 'JetBrains Mono', monospace; letter-spacing: .06em; color: var(--op-ink); }
+.op-paths button small { color: var(--sc-text-secondary); font-size: 12px; line-height: 1.45; }
+
+/* Storm Breaker: objectives grouped by zone */
+.op-zone { display: grid; gap: 6px; }
+.op-zone + .op-zone { margin-top: 12px; }
+
+/* QV Breaker: the asteroid under the shaft splits when the last level is restored */
+.op-shaft { display: grid; gap: 6px; }
+.op-shaft-rock { display: flex; align-items: center; gap: 12px; margin: 0; padding: 6px 12px 6px 12px; color: var(--sc-text-secondary); font-size: 12.5px; }
+.op-shaft-rock svg { flex: none; width: 40px; height: 28px; overflow: visible; }
+.op-shaft-rock path { fill: color-mix(in srgb, var(--op-accent) 22%, var(--sc-surface-2)); stroke: var(--op-accent); stroke-width: 1.2; stroke-linejoin: round; transition: transform var(--motion-enter) var(--motion-ease); }
+.op-shaft-rock[data-open='true'] { color: var(--op-ink); font-weight: 600; }
+.op-shaft-rock[data-open='true'] .op-rock-left { transform: translate(-3px, 1px) rotate(-6deg); transform-origin: 18px 26px; }
+.op-shaft-rock[data-open='true'] .op-rock-right { transform: translate(3px, 1px) rotate(6deg); transform-origin: 20px 26px; }
+
+/* Finishing a step: the old objective leaves to the left (view transition) while the next one
+   arrives from the right with its own entrance. */
+.op-objective { view-transition-name: op-objective; }
+::view-transition-old(op-objective) { animation: op-step-out 200ms var(--motion-ease) both; }
+::view-transition-new(op-objective) { animation: none; }
+::view-transition-group(op-objective) { animation-duration: var(--motion-state); animation-timing-function: var(--motion-ease); }
+@keyframes op-step-out { to { opacity: 0; transform: translateX(-24px); } }
+
+/* An objective that just became available: a halo spreads twice, and a "New" tag stays a moment. */
+.op-step[data-new='true']::before { content: ''; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none; animation: op-halo 900ms var(--motion-ease) 2; }
+@keyframes op-halo { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--op-accent) 55%, transparent); } to { box-shadow: 0 0 0 10px color-mix(in srgb, var(--op-accent) 0%, transparent); } }
+.op-step-new { justify-self: start; padding: 1px 6px; border-radius: 999px; background: var(--op-accent); color: #10141c; font: 700 11px/1.4 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Orison: the cloud bands drift very slowly. */
+.op-page[data-operation='siege-of-orison'] .op-decor g { animation: op-drift 90s linear infinite alternate; }
+@keyframes op-drift { to { transform: translateX(-36px); } }
+.op-target { display: flex; align-items: baseline; gap: 10px; margin: 0; font-weight: 700; font-size: 14px; }
+.op-target span { font: 600 11px/1.3 'JetBrains Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--op-ink); }
