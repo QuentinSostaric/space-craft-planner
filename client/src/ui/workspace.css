@@ -206,8 +206,11 @@ nav a[aria-current='page'] { animation: workspace-confirm 320ms var(--motion-eas
   .global-search-clear { min-height: 44px; min-width: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-  /* The only reduced-motion rule: hover lifts and zooms stay still as well. */
+  /* Reduced motion keeps short fades (120 ms) and removes movement: entrances become fades
+     (keyframes redefined below and at the end of each stylesheet that moves things),
+     ambient loops stop, and hover lifts and zooms stay still. */
+  *, *::before, *::after { animation-duration: 120ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 120ms !important; scroll-behavior: auto !important; }
+  .action-toast-timer { display: none; }
   .workspace-page button:active, .workspace-page .p-button:hover, .workspace-section-links a:hover,
   .blueprint-card:hover, .blueprint-card:hover img, .workbench-item-choice:hover .workbench-item-art img,
   .rep-card:hover, .planner-goal:hover { transform: none !important; }
@@ -749,3 +752,14 @@ details[open]:not(.workspace-disclosure):not(.sc-own-marker) > summary::after { 
 @keyframes sc-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.22); color: var(--sc-primary); } 100% { transform: scale(1); } }
 .sc-pulse { display: inline-block; animation: sc-pulse var(--motion-state) var(--motion-ease); }
 .comparison-tray-chip { animation: workspace-enter var(--motion-state) var(--motion-ease); }
+
+/* Reduced motion: the movements defined in this file become plain fades. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes workspace-enter { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes workspace-reveal { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes workspace-accent { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes action-toast-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes comparison-tray-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sc-pop { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sc-pulse { from { opacity: .4; } to { opacity: 1; } }
+}

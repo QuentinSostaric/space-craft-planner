@@ -118,3 +118,7 @@
 .resource-guide-link:hover .sc-arrow { transform: translateX(3px); }
 .resource-guide-link:focus-visible { outline: 2px solid var(--sc-primary); outline-offset: 2px; border-radius: 2px; }
 .resource-filter-bar { align-items: center; padding-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes resource-crossfade { from { opacity: 0; } to { opacity: 1; } }
+}
