@@ -9,7 +9,7 @@ import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
 import { AppButton } from '../ui/controls';
 import { OperationBlueprintRewards } from './OperationBlueprintRewards';
 import { OperationDecor } from './OperationDecor';
-import { EXTRA_NOTICES, OperationExtras } from './OperationExtras';
+import { EXTRA_NOTICES, OperationExtras, OperationPlan } from './OperationExtras';
 import { OperationJourney } from './OperationJourney';
 import { OperationShot } from './OperationScene';
 import { OperationUnlockPanel } from './OperationUnlockPanel';
@@ -136,12 +136,31 @@ function ContractRow({ contract }: { contract: OperationContract }) {
 }
 
 function Contracts({ operation }: { operation: MissionOperation }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const hidden = operation.unavailableContracts ?? [];
+  const groups = editorialFor(operation)?.contractGroups;
   if (!operation.contracts.length && !hidden.length) return null;
+  // Campaigns are read phase by phase: mission contracts, then their repeatable versions.
+  const grouped = groups?.map((group) => {
+    const contracts = operation.contracts.filter((contract) => contract.debugName.includes(group.match));
+    const repeatable = contracts.filter((contract) => /_Repeat$/i.test(contract.debugName)).length;
+    const blueprintCount = contracts.reduce((sum, contract) => sum + contract.blueprintRewards.reduce((total, pool) => total + pool.blueprints.length, 0), 0);
+    const meta = [
+      repeatable ? t(`${contracts.length - repeatable} + ${repeatable} repeatable`, `${contracts.length - repeatable} + ${repeatable} répétable${repeatable > 1 ? 's' : ''}`, `${contracts.length - repeatable} + ${repeatable} wiederholbar`) : countLabel(lang, contracts.length, NOUNS.contract),
+      blueprintCount ? null : t('no blueprint', 'aucun blueprint', 'kein Blueprint'),
+    ].filter(Boolean).join(' · ');
+    return { label: loc(group.label, lang), meta, contracts };
+  }).filter((group) => group.contracts.length);
+  const ungrouped = grouped ? operation.contracts.filter((contract) => !grouped.some((group) => group.contracts.includes(contract))) : operation.contracts;
   return <section className="op-section" aria-labelledby="op-contracts-title">
-    <div className="op-section-heading"><h2 id="op-contracts-title">{t('Related contracts', 'Contrats liés', 'Zugehörige Aufträge')}</h2><span>{operation.contracts.length}</span></div>
-    <ul className="op-contracts">{operation.contracts.map((contract) => <ContractRow key={contract.id} contract={contract} />)}</ul>
+    <div className="op-section-heading"><h2 id="op-contracts-title">{t('Related contracts', 'Contrats liés', 'Zugehörige Aufträge')}</h2><span>{hidden.length
+      ? t(`${operation.contracts.length} released · ${hidden.length} left out`, `${operation.contracts.length} publié${operation.contracts.length > 1 ? 's' : ''} · ${hidden.length} exclu${hidden.length > 1 ? 's' : ''}`, `${operation.contracts.length} veröffentlicht · ${hidden.length} ausgeschlossen`)
+      : operation.contracts.length}</span></div>
+    {grouped?.map((group) => <section key={group.label} className="op-contract-group" aria-label={group.label}>
+      <h3 className="op-further-title">{group.label}<small>{group.meta}</small></h3>
+      <ul className="op-contracts">{group.contracts.map((contract) => <ContractRow key={contract.id} contract={contract} />)}</ul>
+    </section>)}
+    {ungrouped.length > 0 && <ul className="op-contracts">{ungrouped.map((contract) => <ContractRow key={contract.id} contract={contract} />)}</ul>}
     {hidden.length > 0 && <details className="workspace-disclosure op-hidden-contracts">
       <summary><strong>{t('In the files, not released', 'Présents dans les fichiers, non publiés', 'In den Dateien, nicht veröffentlicht')}</strong><span className="op-disclosure-count">{hidden.length}</span></summary>
       <ul className="op-contracts">{hidden.map((contract) => <ContractRow key={contract.id} contract={contract} />)}</ul>
@@ -240,6 +259,7 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
   return <article className="op-page" data-operation={operation.id} data-path={path ?? undefined} style={style}>
     <Header operation={operation} />
     <Notices operation={operation} />
+    {editorial?.plan && <OperationPlan plan={editorial.plan} stepId={current?.step.id ?? null} />}
 
     <div className="op-stage" data-layout={editorial?.layout ?? 'line'}>
         <section className="op-run" aria-labelledby="op-run-title">

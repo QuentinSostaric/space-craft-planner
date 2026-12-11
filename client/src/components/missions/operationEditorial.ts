@@ -24,6 +24,10 @@ export interface OperationEditorial {
   badge?: Text3;
   /** Zone per step for free activities, shown as groups in the journey. */
   zones?: Record<string, Text3>;
+  /** Facility plan: sectors in order, and the sector(s) each step happens in. */
+  plan?: { sectors: { name: string; note: Text3 }[]; steps: Record<string, string[]> };
+  /** Related contracts grouped by phase: a debug-name fragment and a label per group. */
+  contractGroups?: { match: string; label: Text3 }[];
   /** Named target of a chapter, from the step descriptions. */
   targets?: Record<string, string>;
   /** The operation's own words for finishing and reopening an objective. */
@@ -69,6 +73,20 @@ export const operationEditorial: Record<string, OperationEditorial> = {
     accent: '#bef264', accentOnLight: '#4d7c0f',
     font: { family: "'Courier Prime'", query: 'Courier+Prime:wght@400;700' },
     layout: 'dossier',
+    plan: {
+      sectors: [
+        { name: 'Lobby', note: { en: 'Entrance through a large hangar', fr: 'Entrée par un grand hangar', de: 'Zugang über einen großen Hangar' } },
+        { name: 'Engineering', note: { en: 'Sector A · radioactive core', fr: 'Secteur A · cœur radioactif', de: 'Sektor A · radioaktiver Kern' } },
+        { name: 'Research', note: { en: 'Sector B · nine sublevels', fr: 'Secteur B · neuf sous-niveaux', de: 'Sektor B · neun Unterebenen' } },
+        { name: 'Site-B', note: { en: 'Caves · Project Hyperion', fr: 'Grottes · Project Hyperion', de: 'Höhlen · Project Hyperion' } },
+      ],
+      steps: { p1m1: ['Research'], p1m2: ['Engineering'], p1m3: ['Research'], p2m1: ['Engineering'], p2m2: ['Research'], p2m3: ['Research'], p2m4: ['Engineering'], codes: ['Engineering', 'Research'], experiment: ['Site-B'], repeat: ['Site-B'] },
+    },
+    contractGroups: [
+      { match: '_P1', label: { en: 'Phase 1 · Files', fr: 'Phase 1 · Dossiers', de: 'Phase 1 · Akten' } },
+      { match: '_P2', label: { en: 'Phase 2 · Data', fr: 'Phase 2 · Données', de: 'Phase 2 · Daten' } },
+      { match: '_P3', label: { en: 'Phase 3 · Project Hyperion', fr: 'Phase 3 · Project Hyperion', de: 'Phase 3 · Project Hyperion' } },
+    ],
     verbs: { complete: { en: 'File it', fr: 'Classer', de: 'Ablegen' }, reopen: { en: 'Reopen', fr: 'Rouvrir', de: 'Wieder öffnen' } },
     phases: { p1m1: 1, p1m2: 1, p1m3: 1, p2m1: 2, p2m2: 2, p2m3: 2, p2m4: 2, codes: 3, experiment: 3, repeat: 3 },
   },
@@ -109,12 +127,25 @@ export function editorialFor(operation: MissionOperation): OperationEditorial | 
 const loadedFonts = new Set<string>();
 
 /** Loads one display family per operation page; the page falls back to Manrope offline. */
+/**
+ * Display fonts are requested as a subset (`&text=`): only the glyphs English, French and
+ * German text can use (letters with their accents, digits, punctuation, typographic spaces).
+ * Titles, step names and headings set in the display font stay complete in every language,
+ * for a fraction of the full Latin download.
+ */
+export const DISPLAY_GLYPHS = [
+  ' \u00a0\u202f',
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+  'ÀÂÄÆÇÉÈÊËÎÏÔÖŒÙÛÜŸàâäæçéèêëîïôöœùûüÿß',
+  '.,;:!?\'’‘"“”„«»()[]/\\&+-–—_·…%#*@=×→←↑↓°§$€£<>|~^',
+].join('');
+
 export function loadOperationFont(editorial: OperationEditorial | undefined) {
   if (!editorial || typeof document === 'undefined' || loadedFonts.has(editorial.font.query)) return;
   loadedFonts.add(editorial.font.query);
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = `https://fonts.googleapis.com/css2?family=${editorial.font.query}&display=swap`;
+  link.href = `https://fonts.googleapis.com/css2?family=${editorial.font.query}&display=swap&text=${encodeURIComponent(DISPLAY_GLYPHS)}`;
   link.dataset.operationFont = editorial.font.query;
   document.head.appendChild(link);
 }

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { MissionOperation } from '../../types/missionOperations';
 import { useCraft } from '../../store/CraftContext';
-import { useI18n } from '../../i18n/I18nContext';
+import { loc, useI18n } from '../../i18n/I18nContext';
+import { CATEGORY_LABEL } from '../../utils/categoryLabels';
 import { AppButton } from '../ui/controls';
 import { toSlug } from '../../utils/slug';
 import { resolveMissionTokens } from './operationText';
@@ -137,7 +138,11 @@ export function OperationBlueprintRewards({ operation, buildNumber }: { operatio
             const blueprint = sameBuild ? blueprints.find((candidate) => candidate.id === item.id || candidate.name === item.name) : undefined;
             const media = blueprint?.media;
             const url = media?.image?.imageUrl ?? (media?.primaryVisual?.imageUrl !== media?.manufacturerLogo?.imageUrl ? media?.primaryVisual?.imageUrl : null);
-            const content = <><RewardArtwork url={url} /><span>{name}</span></>;
+            // Kind under the name: the category, and « variant » when a shorter name of the same kind is in the list.
+            const variant = Boolean(blueprint && known && rest.some((other) => other.id !== item.id && other.name && item.name!.startsWith(`${other.name} `)
+              && blueprints.find((candidate) => candidate.id === other.id || candidate.name === other.name)?.category === blueprint.category));
+            const kind = blueprint ? `${loc(CATEGORY_LABEL[blueprint.category], lang)}${variant ? ` · ${t('variant', 'variante', 'Variante')}` : ''}` : null;
+            const content = <><RewardArtwork url={url} /><span>{name}{kind && <small className="operation-blueprint-kind">{kind}</small>}</span></>;
             return known && sameBuild ? <a className="operation-blueprint" key={item.id} href={`/item/${toSlug(blueprint?.name ?? item.name!)}`}>{content}</a> : <div className="operation-blueprint" key={item.id}>{content}</div>;
           })}</div>}
           {rest.length > 6 && <AppButton size="sm" variant="ghost" onClick={() => setExpanded(open ? expanded.filter((value) => value !== key) : [...expanded, key])}>

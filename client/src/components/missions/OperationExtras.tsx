@@ -254,6 +254,22 @@ function JumptownHistory() {
   </Card>;
 }
 
+/** ASD Onyx: the facility's sectors, with the one(s) of the current step lit. */
+export function OperationPlan({ plan, stepId }: { plan: { sectors: { name: string; note: Text3 }[]; steps: Record<string, string[]> }; stepId: string | null }) {
+  const { t, lang } = useI18n();
+  const titleId = useId();
+  const current = stepId ? plan.steps[stepId] ?? [] : [];
+  return <section className="op-plan" aria-labelledby={titleId}>
+    <h2 id={titleId} className="op-further-title">{t('Facility plan', 'Plan de l’installation', 'Anlagenplan')}{current.length > 0 && <small>{t(`Current step: ${current.join(' + ')}`, `Étape en cours : ${current.join(' + ')}`, `Aktueller Schritt: ${current.join(' + ')}`)}</small>}</h2>
+    <ol className="op-plan-sectors">{plan.sectors.map((sector) => <li key={sector.name} data-current={current.includes(sector.name)}>
+      <strong>{sector.name}</strong>
+      <span>{loc(sector.note, lang)}</span>
+      {current.includes(sector.name) && <span className="if-visually-hidden">{t('(current step)', '(étape en cours)', '(aktueller Schritt)')}</span>}
+    </li>)}</ol>
+    <p className="op-muted">{t('Indicative layout · starcitizen.tools, ExpCarry.', 'Repère indicatif · starcitizen.tools, ExpCarry.', 'Richtwert · starcitizen.tools, ExpCarry.')}</p>
+  </section>;
+}
+
 export function OperationExtras({ operation, buildNumber, states, onSelect }: { operation: MissionOperation; buildNumber: string; states: StepState[]; onSelect: (index: number) => void }) {
   const panels: ReactNode[] = [];
   switch (operation.id) {

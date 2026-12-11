@@ -14,7 +14,7 @@ import { getMainContentScrollRoot, useInfiniteScroll } from '../hooks/useInfinit
 import { GameIcon } from './ui/GameIcon';
 import { RarityBadge } from './ui/RarityBadge';
 import { MaterialChips } from './ui/MaterialChips';
-import { getObtainableBlueprintIds, getStandingBucket, isResourceSlot, ls } from '../utils/crafting';
+import { getObtainableBlueprintIds, getStandingBucket, isResourceSlot } from '../utils/crafting';
 import { compareBlueprintRecency } from '../utils/blueprintRecency';
 import { BlueprintExplorer } from './BlueprintExplorer';
 import { ShipComponentCard } from './ShipComponentCard';
@@ -31,6 +31,7 @@ import {
 } from '../utils/shipComponents';
 import { useFlag } from '../hooks/useFeatureFlag';
 import { useCountUp } from '../hooks/useCountUp';
+import { CATEGORY_LABEL } from '../utils/categoryLabels';
 import { NOUNS, countLabel, pluralWord } from '../utils/plural';
 import type {
   AcquisitionGraphEntry,
@@ -67,24 +68,7 @@ const CAT_ICON: Record<ItemCategory, GameIconName> = {
   'tractor-beam':  'tractor-beams',
 };
 
-const CAT_LABEL: Record<ItemCategory, ReturnType<typeof ls>> = {
-  'fps-weapon': ls('Weapon', 'Arme', 'Waffe'),
-  'fps-magazine': ls('Magazine', 'Chargeur', 'Magazin'),
-  'fps-armor': ls('Armor', 'Armure', 'Rüstung'),
-  'fps-helmet': ls('Helmet', 'Casque', 'Helm'),
-  'fps-undersuit': ls('Undersuit', 'Combinaison', 'Unteranzug'),
-  'fps-backpack': ls('Backpack', 'Sac à dos', 'Rucksack'),
-  powerplant: ls('Power plant', 'Centrale', 'Kraftwerk'),
-  cooler: ls('Cooler', 'Refroidisseur', 'Kühler'),
-  'shield-generator': ls('Shield', 'Bouclier', 'Schild'),
-  'quantum-drive': ls('Quantum', 'Quantique', 'Quantum'),
-  radar: ls('Radar', 'Radar', 'Radar'),
-  'fuel-nozzle': ls('Fuel nozzle', 'Bec de carburant', 'Tankdüse'),
-  'ship-weapon': ls('Ship gun', 'Arme de vaisseau', 'Schiffswaffe'),
-  'mining-laser': ls('Mining laser', 'Laser de minage', 'Bergbaulaser'),
-  'salvage-head': ls('Salvage head', 'Tête de récupération', 'Bergungskopf'),
-  'tractor-beam': ls('Tractor beam', 'Rayon tracteur', 'Traktorstrahl'),
-};
+const CAT_LABEL = CATEGORY_LABEL;
 
 /** Resolves the thumbnail URL and mode from the blueprint media fallback chain. */
 function resolveThumb(bp: Blueprint): { url: string | null; mode: 'item' | 'logo' } {
