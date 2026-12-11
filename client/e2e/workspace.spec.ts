@@ -139,7 +139,7 @@ test('search preserves input on blur and navigates only on explicit selection', 
   await expect(page.getByRole('heading', { name: 'CQ7 Rifle', exact: true })).toBeVisible();
 });
 
-test('reduced motion disables workspace entrances', async ({ page }) => {
+test('reduced motion keeps short fades and removes entrance movement', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'CQ7 Rifle', exact: true })).toBeVisible();
@@ -147,7 +147,18 @@ test('reduced motion disables workspace entrances', async ({ page }) => {
     .locator('.workspace-page')
     .first()
     .evaluate((el) => getComputedStyle(el).animationDuration);
-  expect(parseFloat(duration)).toBeLessThanOrEqual(0.001);
+  expect(parseFloat(duration)).toBeLessThanOrEqual(0.12);
+  // A fresh entrance only fades: none of its keyframes moves the element.
+  const moves = await page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.className = 'workspace-page';
+    document.body.appendChild(probe);
+    const frames = probe.getAnimations().flatMap((animation) => (animation.effect as KeyframeEffect).getKeyframes());
+    probe.remove();
+    return { count: frames.length, moving: frames.filter((frame) => frame.transform && frame.transform !== 'none').length };
+  });
+  expect(moves.count).toBeGreaterThan(0);
+  expect(moves.moving).toBe(0);
 });
 
 

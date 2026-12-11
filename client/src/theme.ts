@@ -83,6 +83,10 @@ export function installGlobalStyles(theme: Theme) {
       100% { box-shadow: 0 0 0 6px transparent; }
     }
     .if-appear { animation: if-fade-in var(--motion-enter) var(--motion-ease) both; }
+    @media (prefers-reduced-motion: reduce) {
+      @keyframes if-fade-in { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes if-slide-right { from { opacity: 0; } to { opacity: 1; } }
+    }
     @media (pointer: coarse) {
       button, [role='button'], a[data-touch-target='true'] {
         min-width: 44px;

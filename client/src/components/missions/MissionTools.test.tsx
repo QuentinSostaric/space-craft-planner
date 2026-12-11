@@ -8,6 +8,8 @@ import { MissionWorkspace } from './MissionWorkspace';
 import { WorkspaceToolbar } from '../WorkspaceToolbar';
 
 const snapshots = vi.hoisted(() => ({ intelligence: null as unknown, operations: null as unknown }));
+const { catalogue } = vi.hoisted(() => ({ catalogue: [] as { id: string; name: string; category: string }[] }));
+
 vi.mock('../../hooks/useMissionSnapshot', () => ({
   MISSION_REFERENCE_BUILD: '12519617',
   useMissionSnapshot: (kind: 'intelligence' | 'operations') => ({
@@ -15,7 +17,7 @@ vi.mock('../../hooks/useMissionSnapshot', () => ({
   }),
 }));
 vi.mock('../../store/CraftContext', () => ({
-  useCraft: () => ({ activeDataset: { buildNumber: '12519617', channel: 'live' } }),
+  useCraft: () => ({ activeDataset: { buildNumber: '12519617', channel: 'live' }, blueprints: catalogue }),
 }));
 
 const trackId = 'test-faction:test-scope';
@@ -278,6 +280,27 @@ describe('operation guidance', () => {
     expect(within(matrix).getByText('Monde Legs Hemlock Camo')).toBeInTheDocument();
     expect(within(matrix).getAllByText('Not in this list')).toHaveLength(2);
     expect(screen.getByText('R97 Shotgun').closest('table')).toBeNull();
+  });
+
+  it('names the kind of each reward blueprint and marks colour variants', () => {
+    catalogue.splice(0, catalogue.length,
+      { id: 'r97', name: 'R97 Shotgun', category: 'fps-weapon' },
+      { id: 'r97-n', name: 'R97 Shotgun Nightfall', category: 'fps-weapon' },
+      { id: 'r97-m', name: 'R97 Shotgun Magazine', category: 'fps-magazine' });
+    const data = operations();
+    data.operations[0].contracts = [{
+      id: 'qv-contract', debugName: 'QV', title: 'Breaker run', description: '',
+      notForRelease: false, workInProgress: false, recordPath: 'test.xml', templateId: null,
+      blueprintRewards: [{ chance: 1, poolId: 'pool', poolName: 'Pool', blueprints: [{ id: 'r97', name: 'R97 Shotgun' }, { id: 'r97-n', name: 'R97 Shotgun Nightfall' }, { id: 'r97-m', name: 'R97 Shotgun Magazine' }] }],
+      prerequisites: [],
+    }];
+    snapshots.operations = data;
+    renderWithProviders(<MissionOperationsPanel />);
+
+    expect(screen.getByRole('link', { name: /^R97 Shotgun Weapon$/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^R97 Shotgun Nightfall Weapon · variant$/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^R97 Shotgun Magazine Magazine$/ })).toBeInTheDocument();
+    catalogue.splice(0, catalogue.length);
   });
 
   it('keeps the active objective usable if the location image fails to load', () => {
