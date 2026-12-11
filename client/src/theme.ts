@@ -65,7 +65,7 @@ export function installGlobalStyles(theme: Theme) {
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
-      transition: background-color 180ms ease, color 180ms ease;
+      transition: background-color var(--motion-state) var(--motion-ease), color var(--motion-state) var(--motion-ease);
     }
     html[data-theme='dark'] body { background-color: #090F19; color: #ECF2FA; }
     html[data-theme='light'] body { background-color: #E9EEF4; color: #152237; }
@@ -82,7 +82,7 @@ export function installGlobalStyles(theme: Theme) {
       0%   { box-shadow: 0 0 0 0 ${alphaColor(p.primary.main, 0.4)}; }
       100% { box-shadow: 0 0 0 6px transparent; }
     }
-    .if-appear { animation: if-fade-in 240ms cubic-bezier(0.22,1,0.36,1) both; }
+    .if-appear { animation: if-fade-in var(--motion-enter) var(--motion-ease) both; }
     @media (pointer: coarse) {
       button, [role='button'], a[data-touch-target='true'] {
         min-width: 44px;

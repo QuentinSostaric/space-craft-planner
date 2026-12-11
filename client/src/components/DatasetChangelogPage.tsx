@@ -691,7 +691,7 @@ export function DatasetChangelogPage() {
   return (
     <PageLayout
       width="wide"
-      sx={{ animation: 'if-fade-in 280ms cubic-bezier(0.22,1,0.36,1) both' }}
+      sx={{ animation: 'if-fade-in var(--motion-enter) var(--motion-ease) both' }}
     >
       <PageHeader
         title={t('Changelog', 'Changelog', 'Änderungen')}
