@@ -16,6 +16,7 @@ import { AppSelect } from '../ui/controls/AppSelect';
 import { AppChip, type AppChipTone } from '../ui/data-display/AppChip';
 import { AppAlert, SurfaceState } from '../ui/feedback';
 import { AppDialog } from '../ui/overlays/AppDialog';
+import { NOUNS, countLabel } from '../../utils/plural';
 
 type CraftRequestViewMode = 'incoming' | 'outgoing' | 'all';
 type CraftRequestStatusFilter = 'all' | 'active' | AccountCraftRequestStatus;
@@ -254,7 +255,7 @@ export function CraftRequestsPanel({
             tone={attentionCount ? 'warning' : 'default'}
           />
           <AppChip
-            label={t(`${activeCount} active`, `${activeCount} actives`, `${activeCount} aktiv`)}
+            label={countLabel(lang, activeCount, NOUNS.active)}
             outlined
           />
         </Stack>

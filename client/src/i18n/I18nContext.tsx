@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, type ReactN
 import { useLocalPersist } from '../hooks/useLocalPersist';
 import { LS_KEYS, type Lang } from '../types';
 import { GERMAN_FALLBACKS } from './de';
+import { frenchTypography } from './typography';
 
 export type { Lang } from '../types';
 
@@ -22,7 +23,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback((en: string, fr: string, de?: string) => {
     if (lang === 'fr') {
-      return fr;
+      return frenchTypography(fr);
     }
     if (lang === 'de') {
       return de ?? GERMAN_FALLBACKS[en] ?? en;
@@ -53,5 +54,6 @@ export function loc(str: { en: string; fr: string; de?: string } | null | undefi
   if (lang === 'de') {
     return str.de ?? GERMAN_FALLBACKS[str.en] ?? str.en;
   }
+  if (lang === 'fr') return frenchTypography(str.fr ?? str.en ?? '');
   return str[lang] ?? str.en ?? '';
 }

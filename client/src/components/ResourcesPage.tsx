@@ -71,6 +71,7 @@ import { PageLayout } from './ui/page/PageLayout';
 import { FilterSheet } from './ui/page/FilterSheet';
 import { HeaderStats } from './ui/page/HeaderStats';
 import './resources/resources.css';
+import { NOUNS, countLabel } from '../utils/plural';
 
 type ResourceSort = 'name-asc' | 'providers-desc' | 'missions-desc' | 'blueprints-desc';
 type ResourceFamilyFilter = 'all' | 'metal' | 'mineral' | 'crystal' | 'ice' | 'crafting-slot';
@@ -775,7 +776,7 @@ function ResourceMissionSection({
 
                     <Divider flexItem />
                     <Typography variant="caption" sx={{ color: alpha(theme.palette.text.primary, 0.72) }}>
-                      {contract.rewardedBlueprints.length} {t('lootable blueprints', 'blueprints lootables')}
+                      {countLabel(lang, contract.rewardedBlueprints.length, NOUNS.blueprint)} {t('to earn', 'à obtenir', 'erhältlich')}
                     </Typography>
                   </CardActionArea>
                 </Card>
@@ -1499,7 +1500,7 @@ export function ResourcesPage() {
   return (
     <PageLayout
       width="wide"
-      sx={{ animation: 'if-fade-in 280ms cubic-bezier(0.22,1,0.36,1) both' }}
+      sx={{ animation: 'if-fade-in var(--motion-enter) var(--motion-ease) both' }}
     >
       <PageHeader variant="compact" title={t('Resources', 'Ressources', 'Ressourcen')}
         description={t('Find a material. Choose a source. Plan your collection.', 'Trouvez un matériau, choisissez une source, préparez votre collecte.', 'Material finden, Quelle wählen, Sammlung planen.')}

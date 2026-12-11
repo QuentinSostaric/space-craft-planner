@@ -78,7 +78,7 @@ describe('mission reputation controls', () => {
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Duration for Quick patrol' }), { target: { value: '4' } });
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Duration for Complete patrol' }), { target: { value: '7' } });
     fireEvent.click(screen.getByRole('button', { name: 'Calculate my route' }));
-    expect(screen.getByText('1 missions')).toBeInTheDocument();
+    expect(screen.getByText('1 mission')).toBeInTheDocument();
     expect(screen.getAllByText('7 min')).not.toHaveLength(0);
 
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Duration for Quick patrol' }), { target: { value: '1' } });
@@ -90,7 +90,7 @@ describe('mission reputation controls', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fewest missions' }));
     expect(screen.queryByText('Optimal within the selected model')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Calculate my route' }));
-    expect(screen.getByText('1 missions')).toBeInTheDocument();
+    expect(screen.getByText('1 mission')).toBeInTheDocument();
     expect(screen.getAllByText('7 min')).not.toHaveLength(0);
   });
 
@@ -134,14 +134,14 @@ describe('mission reputation controls', () => {
     renderWithProviders(<MissionProgressionPanel />);
     expect(screen.getByRole('button', { name: 'Fewest missions' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Calculate my route' }));
-    expect(screen.getByText('1 missions')).toBeInTheDocument();
+    expect(screen.getByText('1 mission')).toBeInTheDocument();
     expect(screen.queryByText('15 min')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Fastest time' }));
     fireEvent.click(screen.getByRole('button', { name: 'Calculate my route' }));
     expect(screen.getByText('No verified route for this target')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: /^My times include waiting for mission offers/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Calculate my route' }));
-    expect(screen.getByText('1 missions')).toBeInTheDocument();
+    expect(screen.getByText('1 mission')).toBeInTheDocument();
     expect(screen.getAllByText('15 min')).not.toHaveLength(0);
   });
 });
@@ -351,7 +351,7 @@ describe('unified mission navigation', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Reputation' })).toBeInTheDocument();
     expect(screen.queryByText('Quest catalogue')).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Operations & events' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('link', { name: 'Open operation : Operation One' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Open operation: Operation One' }));
     expect(screen.getByRole('heading', { name: 'Operation One' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Unlock this operation' })).toBeInTheDocument();
     const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });

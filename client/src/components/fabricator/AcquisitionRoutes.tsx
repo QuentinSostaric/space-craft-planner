@@ -17,6 +17,7 @@ import type {
 } from '../../types';
 import { BentoHero, BentoPanel } from './BentoPanel';
 import { AppOverlayPanel } from '../ui/overlays';
+import { NOUNS, countLabel } from '../../utils/plural';
 
 export interface LaneTier {
   tier: MissionStandingTier;
@@ -596,7 +597,7 @@ export function AcquisitionRoutes({
   onReach: (scopeKey: string, rep: number) => void;
 }) {
   const theme = useTheme();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const magenta = theme.palette.domain.magenta;
   const blue = theme.palette.domain.blue;
 
@@ -881,7 +882,7 @@ export function AcquisitionRoutes({
       {/* Route summary — aggregates across the ranks, so it sits under the tray. */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap', px: 1.25, py: 1.125 }}>
         <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.secondary' }}>
-          {lane.tiers.length} {t('steps', 'étapes', 'Schritte')} · {missionCount} {t('missions', 'missions')} ·{' '}
+          {countLabel(lang, lane.tiers.length, NOUNS.step)} · {countLabel(lang, missionCount, NOUNS.mission)} ·{' '}
           {/*
             This counts the union of rewards across the whole grind pool, which
             is only obtainable by running every listed mission — so it is

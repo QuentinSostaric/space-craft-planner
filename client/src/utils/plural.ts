@@ -30,4 +30,9 @@ export const NOUNS = {
   resourceLot: { en: ['resource lot', 'resource lots'], fr: ['lot de ressources', 'lots de ressources'], de: ['Ressourcenbestand', 'Ressourcenbestände'] },
   contributor: { en: ['contributor', 'contributors'], fr: ['contributeur', 'contributeurs'], de: ['Mitwirkende Person', 'Mitwirkende'] },
   contract: { en: ['contract', 'contracts'], fr: ['contrat', 'contrats'], de: ['Auftrag', 'Aufträge'] },
+  mission: { en: ['mission', 'missions'], fr: ['mission', 'missions'], de: ['Mission', 'Missionen'] },
+  step: { en: ['step', 'steps'], fr: ['étape', 'étapes'], de: ['Schritt', 'Schritte'] },
+  result: { en: ['result', 'results'], fr: ['résultat', 'résultats'], de: ['Ergebnis', 'Ergebnisse'] },
+  character: { en: ['character', 'characters'], fr: ['caractère', 'caractères'], de: ['Zeichen', 'Zeichen'] },
+  active: { en: ['active', 'active'], fr: ['active', 'actives'], de: ['aktiv', 'aktiv'] },
 } as const satisfies Record<string, Record<Lang, Forms>>;
