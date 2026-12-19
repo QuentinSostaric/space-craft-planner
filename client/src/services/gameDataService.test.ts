@@ -53,14 +53,30 @@ it('keeps older mission datasets usable when optional mission data is absent', a
   expect(payload?.missionRewards?.resourceObjectiveIndex).toEqual({});
 });
 
-it('drops the misidentified Freelancer DUR image for the MISC ore pod', async () => {
-  const { fetchPublishedBlueprintDetailById } = await import('./gameDataService');
-  const id = 'bp_craft_cargo_shipmining_pod_moleprospector_btgl';
-  const wrong = { imageUrl: 'https://media.starcitizen.tools/freelancer.webp', sourceSite: 'starcitizen.tools', sourcePageUrl: 'https://starcitizen.tools/Freelancer_DUR' };
-  const logo = { imageUrl: '/misc.svg', sourceSite: null, sourcePageUrl: null };
-  mocks.native.mockResolvedValue({ datasetId: 'live-test', blueprint: { id, media: { image: wrong, primaryVisual: wrong, manufacturerLogo: logo } } });
-  const result = await fetchPublishedBlueprintDetailById('live-test', id);
-  expect(result?.media).toEqual({ image: null, primaryVisual: null, manufacturerLogo: logo });
+it.each([
+  ['bp_craft_volt_lmg_energy_01_mag', 'Fresnel_%22Deepwater%22_Energy_LMG', 'fresnel-energy-lmg-battery-165-cap'],
+  ['bp_craft_cds_combat_superheavy_helmet_01_01_01', 'TCS-4_Undersuit_Crusader_Edition', 'bul-h4-helmet'],
+  ['bp_craft_cds_combat_superheavy_helmet_01_03_01', 'Geist_Backpack_Snow_Camo', 'bul-h4-helmet-snow-camo'],
+  ['bp_craft_powr_sasu_s02_radiance_scitem', 'DayBreak', 'radiance'],
+  ['bp_craft_qdrv_raco_s01_zephyr_scitem', 'Wikelo', 'zephyr'],
+  ['bp_craft_radr_wlop_s02_agrippa', 'Denning', 'agrippa'],
+  ['bp_craft_radr_wlop_s03_capsulo', 'Denning', 'capsulo'],
+  ['bp_craft_mining_laser_thcn_helix_s0', 'Helix_II_Mining_Laser', 's0-helix'],
+  ['bp_craft_cargo_shipmining_pod_moleprospector_btgl', 'Freelancer_DUR', 'misc-enhanced-ore-pod'],
+])('corrects the catalog and detail visuals for %s', async (id, page, slug) => {
+  const { fetchPublishedBlueprintDetailById, fetchPublishedDataset } = await import('./gameDataService');
+  const wrong = { imageUrl: '/wrong.webp', sourceSite: 'starcitizen.tools', sourcePageUrl: 'https://starcitizen.tools/' + page };
+  const logo = { imageUrl: '/logo.svg', sourceSite: null, sourcePageUrl: null };
+  const blueprint = { id, media: { image: wrong, primaryVisual: wrong, manufacturerLogo: logo } };
+  mocks.native.mockResolvedValueOnce({ dataset: { blueprints: [blueprint] } }).mockResolvedValueOnce({ blueprint });
+  const catalog = await fetchPublishedDataset('live');
+  const detail = await fetchPublishedBlueprintDetailById('live-test', id);
+  for (const item of [catalog.blueprints[0], detail]) {
+    expect(item?.media?.image?.sourcePageUrl).toBe('https://codiga.fr/en/items/' + slug);
+    expect(item?.media?.image?.imageUrl).toContain('/' + slug + '-');
+    expect(item?.media?.primaryVisual).toEqual(item?.media?.image);
+    expect(item?.media?.manufacturerLogo).toEqual(logo);
+  }
 });
 
 it('preserves a corrected pod image and other blueprints', async () => {

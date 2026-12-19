@@ -5,6 +5,7 @@
 
 import type {
   Blueprint,
+  BlueprintMediaAsset,
   BlueprintSort,
   CategoryFilter,
   CraftTimeBucket,
@@ -38,26 +39,67 @@ function normalizeSlot(slot: MaterialSlot): MaterialSlot {
   };
 }
 
+// Replace only confirmed wiki mismatches. A corrected export takes precedence.
+const mediaCorrections: Record<string, { wrongPage: string; slug: string; image: string }> = {
+  bp_craft_volt_lmg_energy_01_mag: {
+    wrongPage: 'Fresnel_%22Deepwater%22_Energy_LMG', slug: 'fresnel-energy-lmg-battery-165-cap',
+    image: '/visuels/fresnel-energy-lmg-battery-165-cap/fresnel-energy-lmg-battery-165-cap-640.avif',
+  },
+  bp_craft_cds_combat_superheavy_helmet_01_01_01: {
+    wrongPage: 'TCS-4_Undersuit_Crusader_Edition', slug: 'bul-h4-helmet',
+    image: '/visuels/bul-h4-helmet/bul-h4-helmet-male-640.avif',
+  },
+  bp_craft_cds_combat_superheavy_helmet_01_03_01: {
+    wrongPage: 'Geist_Backpack_Snow_Camo', slug: 'bul-h4-helmet-snow-camo',
+    image: '/visuels/bul-h4-helmet/bul-h4-helmet-snow-camo-male-640.avif',
+  },
+  bp_craft_powr_sasu_s02_radiance_scitem: {
+    wrongPage: 'DayBreak', slug: 'radiance',
+    image: '/visuels/radiance/radiance-640.avif',
+  },
+  bp_craft_qdrv_raco_s01_zephyr_scitem: {
+    wrongPage: 'Wikelo', slug: 'zephyr',
+    image: '/visuels/zephyr/zephyr-640.avif',
+  },
+  bp_craft_radr_wlop_s02_agrippa: {
+    wrongPage: 'Denning', slug: 'agrippa',
+    image: '/visuels/agrippa/agrippa-640.avif',
+  },
+  bp_craft_radr_wlop_s03_capsulo: {
+    wrongPage: 'Denning', slug: 'capsulo',
+    image: '/visuels/capsulo/capsulo-640.avif',
+  },
+  bp_craft_mining_laser_thcn_helix_s0: {
+    wrongPage: 'Helix_II_Mining_Laser', slug: 's0-helix',
+    image: '/visuels/s0-helix/s0-helix-640.avif',
+  },
+  bp_craft_cargo_shipmining_pod_moleprospector_btgl: {
+    wrongPage: 'Freelancer_DUR', slug: 'misc-enhanced-ore-pod',
+    image: '/visuels/misc-enhanced-ore-pod/misc-enhanced-ore-pod-640.avif',
+  },
+};
+
+function normalizeBlueprintMedia({ id, media }: Blueprint) {
+  const correction = mediaCorrections[id];
+  if (!correction || !media) return media;
+  const replaceMismatch = (asset: BlueprintMediaAsset | null) =>
+    asset?.sourcePageUrl === 'https://starcitizen.tools/' + correction.wrongPage
+      ? {
+          imageUrl: 'https://codiga.fr' + correction.image,
+          sourcePageUrl: 'https://codiga.fr/en/items/' + correction.slug,
+          sourceSite: 'codiga.fr',
+        }
+      : asset;
+  return { ...media, image: replaceMismatch(media.image), primaryVisual: replaceMismatch(media.primaryVisual) };
+}
+
 function normalizeBlueprint(
   blueprint: Blueprint,
   detailsLoadedDefault: boolean,
 ): Blueprint {
-  // The published pod record points to the Freelancer DUR ship page.
-  // Keep the manufacturer logo until the exporter supplies a verified pod image.
-  const media = blueprint.media;
-  const isFreelancerDur = (asset: NonNullable<Blueprint['media']>['image']) =>
-    asset?.sourceSite === 'starcitizen.tools' &&
-    asset.sourcePageUrl === 'https://starcitizen.tools/Freelancer_DUR';
-  const correctedMedia = blueprint.id === 'bp_craft_cargo_shipmining_pod_moleprospector_btgl' && media
-    ? {
-        ...media,
-        image: isFreelancerDur(media.image) ? null : media.image,
-        primaryVisual: isFreelancerDur(media.primaryVisual) ? null : media.primaryVisual,
-      }
-    : media;
   return {
     ...blueprint,
-    media: correctedMedia,
+    media: normalizeBlueprintMedia(blueprint),
     slots: (blueprint.slots ?? []).map(normalizeSlot),
     detailsLoaded: blueprint.detailsLoaded ?? detailsLoadedDefault,
   };
