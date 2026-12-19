@@ -1,7 +1,5 @@
 import { RecipeAlternatives } from './ui/RecipeAlternatives';
 import { Box, ButtonBase, IconButton, Paper, Skeleton, Typography, alpha, useTheme, motion } from '../ui/system';
-import { useScrollSpy } from '../hooks/useScrollSpy';
-import { useSlidingIndicator } from './ui/controls/useSlidingIndicator';
 import type { Theme } from '../ui/system';
 import { AppProgressBar } from './ui/feedback';
 import { AccessTimeOutlinedIcon, AddIcon, CheckIcon, DescriptionOutlinedIcon, FlagOutlinedIcon, PlaceOutlinedIcon, VerifiedUserOutlinedIcon, ChevronRightIcon, CloseIcon, Inventory2OutlinedIcon, PlaylistAddIcon, RemoveIcon, StarBorderIcon, StarIcon } from '../ui/icons';
@@ -211,46 +209,6 @@ function gradeOf(score: number, theme: Theme): { label: LocalizedString; color: 
 }
 
 /** KPI tile of the ribbon — label, big number, and either a meter or a hint. */
-/**
- * Sticky section tabs. The underline follows the section being read (scroll
- * spy) and slides between tabs; clicking a tab opens a collapsed section.
- */
-function FabricatorSectionTabs({ sections, ariaLabel }: {
-  sections: ReadonlyArray<{ id: string; label: string } | null>;
-  ariaLabel: string;
-}) {
-  const visible = sections.filter((section): section is { id: string; label: string } => section !== null);
-  const activeId = useScrollSpy(visible.map((section) => section.id));
-  const { hostRef, style, animated } = useSlidingIndicator<HTMLElement>('a[aria-current="location"]', [activeId, visible.length]);
-
-  return (
-    <nav
-      ref={hostRef}
-      className="workspace-section-links fabricator-section-links sc-indicator-host"
-      aria-label={ariaLabel}
-      onClick={(event) => {
-        const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
-        const section = link ? document.getElementById(link.hash.slice(1)) : null;
-        if (section instanceof HTMLDetailsElement) section.open = true;
-      }}
-    >
-      {visible.map((section, index) => (
-        <a key={section.id} href={`#${section.id}`} aria-current={activeId === section.id ? 'location' : undefined}>
-          <span className="fabricator-section-index">{String(index + 1).padStart(2, '0')}</span>{' '}
-          {section.label}
-        </a>
-      ))}
-      {style && (
-        <span
-          aria-hidden="true"
-          className="sc-indicator-line"
-          style={{ left: 0, width: style.width, transform: style.transform, transition: animated ? undefined : 'none' }}
-        />
-      )}
-    </nav>
-  );
-}
-
 function KpiTile({
   label,
   value,
@@ -1031,17 +989,6 @@ export function FabricatorPage() {
             />
           </Box>
 
-          <FabricatorSectionTabs
-            sections={[
-              detailReady ? { id: 'craft-configure', label: t('Configure', 'Configurer', 'Konfigurieren') } : null,
-              detailReady ? { id: 'craft-result', label: t('Result', 'Résultat', 'Ergebnis') } : null,
-              { id: 'craft-acquire', label: t('Acquire', 'Acquérir', 'Beschaffen') },
-              showMaterials ? { id: 'craft-materials', label: t('Materials', 'Matériaux', 'Materialien') } : null,
-              showDismantle ? { id: 'craft-dismantle', label: t('Dismantle', 'Démonter', 'Zerlegen') } : null,
-              detailReady ? { id: 'craft-data', label: t('Field data', 'Données de terrain', 'Felddaten') } : null,
-            ]}
-            ariaLabel={t('Item sections', 'Sections de l’objet', 'Objektbereiche')}
-          />
           {/* ── Bento work grid ── */}
           {/*
             Cards stretch to their row rather than sizing to content: with three

@@ -27,29 +27,6 @@
 .workspace-panel {
   scroll-margin-top: 14px;
 }
-.workspace-section-links {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--sc-border);
-}
-.workspace-section-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 4px 10px;
-  color: var(--sc-text-secondary);
-  text-decoration: none;
-  border: 1px solid var(--sc-border);
-  border-radius: 4px;
-  font-size: 12px;
-}
-.workspace-section-links a:hover {
-  color: var(--sc-text);
-  background: var(--sc-primary-soft);
-  border-color: var(--sc-primary);
-}
 .workbench-register-row:focus-visible {
   position: relative;
   z-index: 1;
@@ -65,9 +42,6 @@ html[data-density='compact'] .workbench-register-row {
   :root {
     --workspace-gutter: 12px;
     --workspace-gap: 12px;
-  }
-  .workspace-section-links a {
-    min-height: 44px;
   }
 }
 @media (pointer: coarse) {
@@ -126,13 +100,11 @@ html[data-density='compact'] .workbench-register-row {
 .value-feedback { display: inline-block; font-variant-numeric: tabular-nums; }
 .workspace-page .p-button,
 .workspace-page button,
-.workspace-section-links a,
 nav a,
 .global-search-field {
   transition: background-color var(--motion-response), border-color var(--motion-response), color var(--motion-response), box-shadow var(--motion-state), transform var(--motion-response) var(--motion-ease);
 }
-.workspace-page button:not(:disabled):not(.workbench-register-row):not([data-wide-press]):active,
-.workspace-section-links a:active { transform: scale(.98); }
+.workspace-page button:not(:disabled):not(.workbench-register-row):not([data-wide-press]):active { transform: scale(.98); }
 .workspace-page .workbench-register-row:not(:disabled):active,
 .workspace-page [data-wide-press]:not(:disabled):active { background-color: var(--sc-primary-soft); }
 .workspace-page button[aria-pressed='true'],
@@ -153,7 +125,6 @@ nav a[aria-current='page'] { animation: workspace-confirm 320ms var(--motion-eas
 @media (hover: hover) and (pointer: fine) {
   .workspace-page .workspace-panel:hover { border-color: var(--sc-border-strong); box-shadow: 0 5px 18px rgba(0,0,0,.07); }
   .workspace-page .p-button:not(:disabled):hover { transform: translateY(-1px); }
-  .workspace-section-links a:hover { transform: translateY(-2px); }
   nav a:hover .pi { transform: translateX(2px); }
   nav .pi { transition: transform var(--motion-response) var(--motion-ease); }
   .workbench-register-row:hover { box-shadow: inset 2px 0 var(--sc-primary); }
@@ -211,7 +182,7 @@ nav a[aria-current='page'] { animation: workspace-confirm 320ms var(--motion-eas
      ambient loops stop, and hover lifts and zooms stay still. */
   *, *::before, *::after { animation-duration: 120ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 120ms !important; scroll-behavior: auto !important; }
   .action-toast-timer { display: none; }
-  .workspace-page button:active, .workspace-page .p-button:hover, .workspace-section-links a:hover,
+  .workspace-page button:active, .workspace-page .p-button:hover,
   .blueprint-card:hover, .blueprint-card:hover img, .workbench-item-choice:hover .workbench-item-art img,
   .rep-card:hover, .planner-goal:hover { transform: none !important; }
 }
@@ -444,35 +415,6 @@ details[open] > summary ~ * { animation: workspace-enter var(--motion-state) var
 .sc-segmented.is-measured > .p-selectbutton .p-button.p-highlight { background: transparent; }
 .sc-segmented-indicator { background: var(--sc-primary-soft); box-shadow: none; border-radius: 0; }
 .cookie-consent-card { animation: workspace-enter var(--motion-enter) var(--motion-ease) backwards; }
-
-/* Workbench section tabs: sticky, the underline follows the section being read. */
-.fabricator-section-links {
-  position: sticky;
-  top: 0;
-  z-index: 6;
-  gap: 2px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 0;
-  background: var(--sc-bg, var(--sc-surface-0));
-  border-bottom: 1px solid var(--sc-border);
-}
-.fabricator-section-links a {
-  flex: 1 0 auto;
-  justify-content: center;
-  border: 0;
-  border-radius: 0;
-  min-height: 40px;
-  padding: 6px 14px;
-  gap: 6px;
-  white-space: nowrap;
-}
-.fabricator-section-links a:hover { background: transparent; color: var(--sc-text); transform: none; }
-.fabricator-section-links a[aria-current='location'] { color: var(--sc-text); }
-.fabricator-section-index { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: var(--sc-text-disabled); }
-.fabricator-section-links a[aria-current='location'] .fabricator-section-index { color: var(--sc-primary); }
-.fabricator-dashboard [id^='craft-'] { scroll-margin-top: 56px; }
 
 /* Confirmation pop for icons that switch to a checked or filled state. */
 @keyframes sc-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }

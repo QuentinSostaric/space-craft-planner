@@ -511,7 +511,6 @@ function WorkbenchFallback() {
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', lg: 'repeat(5, 1fr)' }, gap: 1.125 }}>
         {Array.from({ length: 5 }, (_, index) => <Skeleton key={index} variant="rounded" height={74} />)}
       </Box>
-      <Skeleton variant="rounded" height={40} />
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '7fr 5fr' }, gap: 1.5 }}>
         <Skeleton variant="rounded" height={280} />
         <Skeleton variant="rounded" height={280} />

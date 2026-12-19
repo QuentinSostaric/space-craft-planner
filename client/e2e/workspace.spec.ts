@@ -54,7 +54,7 @@ test.beforeEach(async ({ page, colorScheme }) => {
   await page.addInitScript((theme) => {
     localStorage.setItem('sc-craft-theme', JSON.stringify(theme));
     localStorage.setItem('sc-craft-lang', JSON.stringify('en'));
-    localStorage.setItem('sc-craft-cookie-consent', JSON.stringify(false));
+    localStorage.setItem('sc-craft-cookie-consent', '1');
   }, colorScheme);
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -77,12 +77,13 @@ test('Fabricator opens a blueprint workspace and preserves craft navigation', as
   await page.goto('/item/cq7-rifle');
   await expect(page).toHaveURL(/\/item\/cq7-rifle$/);
   await expect(page.getByRole('heading', { name: 'CQ7 Rifle', exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Item sections' })).toHaveCount(0);
+  await expect(page.locator('a[href^="#craft-"]')).toHaveCount(0);
   await expect(page).toHaveScreenshot('item-workspace.png');
   await page.getByRole('button', { name: 'MAX', exact: true }).click();
   await expect(
     page.getByRole('spinbutton', { name: 'Quality value for Iron', exact: true }),
   ).toHaveValue('1000');
-  await page.getByRole('navigation', { name: 'Item sections' }).getByRole('link', { name: '01 Configure' }).click();
   await expect(page.locator('#craft-configure')).toBeInViewport();
   const slotPositions = await page
     .getByRole('listitem', { name: 'Iron — Frame' })
@@ -166,8 +167,6 @@ test('the dashboard without acquisition routes keeps all six panels in a 1080p v
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'CQ7 Rifle', exact: true })).toBeVisible();
-  const consent = page.getByRole('button', { name: 'Essential only', exact: true });
-  if (await consent.isVisible()) await consent.click();
   for (const id of ['craft-configure', 'craft-result', 'craft-acquire', 'craft-materials', 'craft-dismantle', 'craft-data']) {
     const panel = page.locator(`#${id}`);
     await expect(panel).toBeVisible();
@@ -256,8 +255,6 @@ test('populated reputation routes show complete rank cards and usable mission li
 test('Fabricator panels let the page scroll instead of trapping the wheel', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'CQ7 Rifle', exact: true })).toBeVisible();
-  const consent = page.getByRole('button', { name: 'Essential only', exact: true });
-  if (await consent.isVisible()) await consent.click();
   const pageScroll = page.locator('#main-content');
   for (const id of ['craft-configure', 'craft-result', 'craft-acquire', 'craft-materials', 'craft-dismantle', 'craft-data']) {
     const body = page.locator(`#${id} > .fabricator-panel-body`);

@@ -81,7 +81,6 @@
 @media (min-width: 1400px) and (min-height: 850px) {
   .workspace-page:has(> .fabricator-dashboard) {
     display: grid;
-    grid-template-rows: auto auto auto auto auto;
     gap: 10px;
     padding-top: 10px;
     padding-bottom: 10px;
