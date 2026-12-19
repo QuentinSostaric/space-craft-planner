@@ -19,6 +19,11 @@ export default defineConfig({
     // Keep each release outside stale asset fallback entries cached by the CDN.
     assetsDir: `assets/${appVersion}`,
     rollupOptions: {
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        quest: resolve(__dirname, 'quest.html'),
+        hudEditor: resolve(__dirname, 'hud-editor.html'),
+      },
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) {

@@ -1,0 +1,95 @@
+/* Offsets describe the transparent surface shared by the two endpoints
+   for the duration of a fold. The measured stack is never scaled in layout. */
+.hud-cards {
+  position: absolute;
+  left: var(--cards-x, 0);
+  top: var(--cards-y, 0);
+  width: max-content;
+  transform-origin: center;
+}
+.hud-surface[data-phase="closed"] .hud-cards,
+.hud-surface[data-phase="opening"] .hud-tab { visibility: hidden; }
+.hud-surface[data-phase="closing"] .hud-cards { opacity: 0; pointer-events: none; }
+.hud-surface[data-phase="closing"] .hud-cards * { pointer-events: none; }
+
+.hud-tab {
+  position: absolute;
+  left: var(--tab-x, 0);
+  top: var(--tab-y, 0);
+  width: var(--tab-width, 100vw);
+  height: var(--tab-height, 100vh);
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #92a2eb;
+  background: linear-gradient(135deg, #1a2841fa, #0b1423f7 70%);
+  box-shadow: inset 0 0 9px #8da7ff28;
+  color: #b6c4ff;
+  user-select: none;
+  appearance: none;
+}
+.hud-tab[data-edge="right"] { flex-direction: column; border-radius: 10px 0 0 10px; --angle: -135deg; }
+.hud-tab[data-edge="left"] { flex-direction: column; border-radius: 0 10px 10px 0; --angle: 45deg; }
+.hud-tab[data-edge="top"] { border-radius: 0 0 10px 10px; --angle: 135deg; }
+.hud-tab[data-edge="bottom"] { border-radius: 10px 10px 0 0; --angle: -45deg; }
+.hud-tab-card { display: flex; }
+.hud-tab-card[data-card="planner"] { color: #75eac9; }
+.hud-tab-card[data-card="map"] { color: #93dcff; }
+.hud-tab-card[data-card="contract"] { color: #c1c6ff; }
+.hud-tab-chevron {
+  width: 5px;
+  height: 5px;
+  border: solid #8aebd2;
+  border-width: 2px 2px 0 0;
+  transform: rotate(var(--angle));
+}
+button.hud-tab { cursor: pointer; border-color: #8aebd2; }
+button.hud-tab:hover, button.hud-tab:focus-visible {
+  outline: none;
+  border-color: white;
+  box-shadow: inset 0 0 14px #90ffe85c;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hud-surface[data-phase="closing"] .hud-cards {
+    animation: hud-retract 200ms cubic-bezier(.62,0,.4,1) both;
+  }
+  .hud-surface[data-phase="opening"] .hud-cards {
+    animation: hud-retract 245ms cubic-bezier(.65,.05,.68,.99) reverse both;
+  }
+  .hud-surface[data-phase="closing"] .hud-tab {
+    animation: hud-engage 125ms 130ms cubic-bezier(.17,.8,.2,1) both;
+  }
+  .hud-surface[data-phase="opening"] .hud-tab {
+    animation: hud-engage 95ms reverse both;
+  }
+  .hud-surface:is([data-phase="opening"], [data-phase="closing"]) .hud-cards::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: 6px;
+    background: linear-gradient(110deg, transparent 35%, #798bff13 44%, #7fffd445 50%, transparent 58%) 100% 0 / 270% 100%;
+    box-shadow: inset 0 0 0 1px #8be5ff94;
+    animation: hud-scan 240ms ease-out both;
+  }
+  .hud-surface[data-phase="closing"] .hud-cards::after { animation-direction: reverse; }
+}
+@keyframes hud-retract {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  30% { opacity: .98; }
+  85% { opacity: .45; }
+  100% { opacity: 0; transform: translate(calc(var(--travel-x) - 50%), calc(var(--travel-y) - 50%)) scale(.055, .07); }
+}
+@keyframes hud-engage {
+  from { visibility: hidden; transform: scale(.58); }
+  to { visibility: visible; transform: scale(1); }
+}
+@keyframes hud-scan {
+  from { background-position: 100% 0; opacity: 1; }
+  to { background-position: 0 0; opacity: 0; }
+}

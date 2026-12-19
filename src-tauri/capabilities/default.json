@@ -20,6 +20,7 @@
     "allow-start-log-watcher",
     "allow-stop-log-watcher",
     "allow-get-watcher-status",
+    "allow-quest-control",
     "allow-enable-auto-startup",
     "allow-disable-auto-startup",
     "allow-is-auto-startup-enabled"

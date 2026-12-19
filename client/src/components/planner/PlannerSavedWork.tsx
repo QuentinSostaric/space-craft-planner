@@ -1,3 +1,5 @@
+import { PlannerPinScope, usePlannerOpen } from './PlannerPinButton';
+import type { PlannerPin } from '../../overlay/planner/protocol';
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { useCraft } from '../../store/CraftContext';
 import { useI18n } from '../../i18n/I18nContext';
@@ -13,11 +15,23 @@ import { PlannerTodoBoard } from './PlannerTodoBoard';
 
 type WorkView = 'goals' | 'resources' | 'tasks';
 
+function pinnedView(pin: PlannerPin | null): WorkView | null {
+  if (pin?.kind === 'goal') return 'goals';
+  if (pin?.kind === 'resource') return 'resources';
+  if (pin?.kind === 'task') return 'tasks';
+  return null;
+}
+
 /** The craft queue, its materials and the tasks, as tabs of one panel at the top of the planner. */
 export function PlannerSavedWork() {
   const { t } = useI18n();
   const { goals, blueprints, plannerResourceRequirements, plannerTodoItems, ensureBlueprintDetailLoaded } = useCraft();
-  const [view, setView] = useState<WorkView>(() => goals.length ? 'goals' : Object.keys(plannerResourceRequirements).length ? 'resources' : plannerTodoItems.length ? 'tasks' : 'goals');
+  const pin = usePlannerOpen((selection) => {
+    const next = pinnedView(selection);
+    if (next) setView(next);
+  }, true);
+  const [view, setView] = useState<WorkView>(() => pinnedView(pin) ?? (goals.length ? 'goals'
+    : Object.keys(plannerResourceRequirements).length ? 'resources' : plannerTodoItems.length ? 'tasks' : 'goals'));
   const aggregated = useMemo(() => aggregatePlannedResources(goals, blueprints, plannerResourceRequirements), [goals, blueprints, plannerResourceRequirements]);
   const goalBlueprintIds = useMemo(() => [...new Set(goals.map((goal) => goal.blueprintId))], [goals]);
   useEffect(() => {
@@ -62,12 +76,12 @@ export function PlannerSavedWork() {
       </a>
     </div>
     <div className="planner-work-panel" role="tabpanel" id={`planner-panel-${view}`} aria-labelledby={`planner-tab-${view}`}>
-      {view === 'goals' ? <GoalsList />
+      <PlannerPinScope>{view === 'goals' ? <GoalsList />
         : view === 'resources' ? <>
           <p className="planner-saved-work-hint">{t('Materials from your craft queue and collection requests, combined in one checklist.', 'Les matériaux de votre file de fabrication et vos demandes de collecte, réunis dans une liste à cocher.', 'Materialien aus deiner Fertigungswarteschlange und deinen Sammelanfragen in einer Checkliste.')}</p>
           <ResourcesList aggregated={aggregated} />
         </>
-          : <PlannerTodoBoard />}
+          : <PlannerTodoBoard />}</PlannerPinScope>
     </div>
   </section>;
 }

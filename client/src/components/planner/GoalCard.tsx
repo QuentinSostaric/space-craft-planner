@@ -1,3 +1,4 @@
+import { PlannerPinButton } from './PlannerPinButton';
 import { memo, useMemo, type DragEventHandler, type SyntheticEvent } from 'react';
 import { AddIcon, CheckIcon, DeleteOutlineIcon, DragIndicatorIcon, EditOutlinedIcon, RemoveIcon } from '../../ui/icons';
 import { useCraft } from '../../store/CraftContext';
@@ -122,6 +123,7 @@ export const GoalCard = memo(function GoalCard({
         </button>
       </span>
       <span className="planner-goal-actions">
+        <PlannerPinButton kind="goal" id={goal.id} name={goal.blueprintName} />
         <button type="button" onClick={(event) => { stopPropagation(event); onEdit(); }} aria-label={`${t('Edit', 'Modifier', 'Bearbeiten')} ${goal.blueprintName}`} title={t('Edit', 'Modifier', 'Bearbeiten')}>
           <EditOutlinedIcon sx={{ fontSize: 16 }} />
         </button>

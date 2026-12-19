@@ -6,7 +6,7 @@ import { AppButton, AppToggleGroup } from './ui/controls';
 import { AppOverlayPanel } from './ui/overlays';
 import { AppTooltip } from './ui/overlays';
 import { DownloadOutlinedIcon, SystemUpdateAltIcon, FiberManualRecordIcon, VisibilityOutlinedIcon, ExpandMoreIcon, CheckIcon, TuneIcon } from '../ui/icons';
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useCraft } from '../store/CraftContext';
 import { loc, useI18n } from '../i18n/I18nContext';
 import { useThemeMode } from '../hooks/ThemeContext';
@@ -25,6 +25,8 @@ import { useScLog } from '../hooks/ScLogSyncContext';
 import { useAuth } from '../auth/AuthContext';
 import { trackEvent } from '../analytics/posthog';
 import type { Blueprint, MissionContract, MissionRewardFactionGroup, Resource } from '../types';
+
+const QuestSettings = lazy(() => import('../overlay/QuestSettings'));
 
 const MONTH_NAMES = {
   en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
@@ -363,6 +365,8 @@ export function Header() {
               {t('Desktop app', 'App desktop', 'Desktop-App')}
             </AppButton>
           )}
+
+          {isDesktop && <Suspense fallback={null}><QuestSettings /></Suspense>}
 
           {/* Live watcher toggle — desktop only */}
           {isDesktop && (

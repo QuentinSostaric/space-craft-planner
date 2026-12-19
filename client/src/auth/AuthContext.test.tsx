@@ -1,12 +1,15 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider, useAuth } from './AuthContext';
+import { I18nScope } from '../i18n/I18nContext';
+import { CraftProvider, useCraft } from '../store/CraftContext';
 import { applyOptimisticAccountMutations, buildMutationStorageKey, resolveClientStorageScope, type PersistedAccountMutation } from './accountMutations';
 import * as authService from '../services/authService';
 import * as marketplaceService from '../services/marketplaceService';
 import type { AccountDatasetScope, StoredAccount } from '../services/authService';
 
 vi.hoisted(() => vi.resetModules());
+vi.mock('../hooks/gameDataApi', () => ({ fetchPublishedDatasetIndex: async () => ({ datasets: [] }) }));
 vi.mock('../services/authService', async (importOriginal) => ({
   ...await importOriginal<typeof import('../services/authService')>(),
   fetchAuthSession: vi.fn(),
@@ -63,6 +66,23 @@ async function renderAccount() {
 }
 
 describe('Account synchronization', () => {
+  it('keeps the collected amount and the method when the HUD queues both before React renders', async () => {
+    const { result } = renderHook(() => ({ auth: useAuth(), craft: useCraft() }), {
+      wrapper: ({ children }) => <AuthProvider><I18nScope lang="fr"><CraftProvider>
+        {children}
+      </CraftProvider></I18nScope></AuthProvider>,
+    });
+    await waitFor(() => expect(result.current.auth.account?.accountId).toBe('discord_test'));
+    act(() => {
+      result.current.craft.setResourceCollected('Iron', 2);
+      result.current.craft.setResourceMethod('Iron', 'mining');
+    });
+    const expected = { collected: 2, method: 'mining' };
+    expect(result.current.auth.account?.planner.resourceProgress.Iron).toEqual(expected);
+    await act(() => result.current.auth.flushPendingMutations());
+    expect(result.current.auth.account?.planner.resourceProgress.Iron).toEqual(expected);
+  });
+
   it('does not publish a selection while inventory changes cannot be synchronized', async () => {
     vi.mocked(authService.saveCurrentAccountState).mockRejectedValueOnce(new Error('Offline'));
     const { result } = await renderAccount();

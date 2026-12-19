@@ -52,3 +52,18 @@ commands.allow = ["disable_auto_startup"]
 identifier = "allow-is-auto-startup-enabled"
 description = "Enables the is_auto_startup_enabled command."
 commands.allow = ["is_auto_startup_enabled"]
+
+[[permission]]
+identifier = "allow-quest-control"
+description = "Allow the main desktop window to configure and stop the local quest overlay."
+commands.allow = ["quest_control", "quest_status", "quest_viewport", "quest_monitors", "quest_planner_snapshot"]
+
+[[permission]]
+identifier = "allow-quest-ready"
+description = "Report HUD layout and, during the current interaction only, expand the tab or exit."
+commands.allow = ["quest_ready", "quest_measured", "quest_unfold", "quest_editor_close"]
+
+[[permission]]
+identifier = "allow-quest-editor"
+description = "Edit HUD content for the current interaction and dismiss its panel."
+commands.allow = ["quest_editor_ready", "quest_editor_change", "quest_editor_close", "quest_planner_request"]

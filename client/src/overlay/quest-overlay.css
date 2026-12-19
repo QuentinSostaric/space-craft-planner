@@ -1,0 +1,225 @@
+/* The tracker shares styles with the preview, but has no dependency on the main
+   webview's theme, fonts, icon libraries, remote images or network services. */
+.quest-overlay {
+  --quest-accent: #bbc5ff;
+  --quest-mint: #73ebca;
+  --quest-secondary: #c1cfe2;
+  --quest-rule: rgba(165, 188, 232, .24);
+  --quest-numbers: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+  color: #f3f6ff;
+  overflow: hidden;
+  font: 500 13px/18px Inter, 'Segoe UI', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  user-select: none;
+  pointer-events: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.quest-overlay .quest-panel {
+  transform-origin: top left;
+  padding: 12px 15px;
+  background: linear-gradient(118deg, rgba(22, 32, 54, .96), rgba(7, 15, 27, .93) 64%);
+  border: 1px solid var(--quest-rule);
+  border-left: 3px solid #939fff;
+  border-radius: 6px;
+}
+.quest-overlay, .quest-overlay * { box-sizing: border-box; }
+.quest-overlay :is(h2,h3,p,ul) { margin: 0; padding: 0; }
+.quest-overlay ul { display: grid; grid-template-columns: minmax(0, 1fr); list-style: none; }
+.quest-overlay .quest-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.quest-overlay .quest-panel { min-width: 0; overflow-wrap: anywhere; }
+.quest-overlay .quest-fit, .quest-overlay .quest-clamp { min-width: 0; }
+.quest-overlay .quest-time, .quest-overlay .quest-score { white-space: nowrap; }
+.quest-overlay .quest-line > strong { flex: 0 0 auto; max-width: 52%; text-align: right; }
+.quest-overlay .quest-line > .quest-muted { max-width: 40%; }
+
+/* Native scroll containers stay put when the HUD becomes click-through.
+   The game webview cannot depend on the editor's theme or scrollbar rules. */
+.quest-readout[data-interactive=true] { pointer-events: auto; }
+.quest-readout, .quest-scroll { position: relative; }
+.quest-stack, .quest-readout .quest-list ul {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+  color-scheme: dark;
+  scrollbar-width: none;
+}
+.quest-stack::-webkit-scrollbar, .quest-list ul::-webkit-scrollbar { display: none; }
+.quest-rail {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  cursor: pointer;
+  touch-action: none;
+  background: #273549;
+  border-radius: 5px;
+}
+.quest-rail span {
+  position: absolute;
+  left: 2px;
+  width: 6px;
+  border-radius: 4px;
+  background: var(--quest-accent);
+}
+.quest-rail:hover span, .quest-rail:active span { background: white; }
+.quest-scroll:has(> .quest-rail:not([hidden])) ul,
+.quest-readout:has(> .quest-rail:not([hidden])) > .quest-stack { padding-right: 14px; }
+.quest-readout[data-interactive=true] .quest-stack:focus-visible,
+.quest-readout[data-interactive=true] .quest-list ul:focus-visible {
+  outline: 1px solid var(--quest-accent);
+  outline-offset: -1px;
+}
+.quest-list { min-width: 0; }
+.quest-scroll { margin-top: 3px; }
+.quest-list ul {
+  align-content: start;
+  grid-auto-rows: minmax(var(--quest-line-height), auto);
+}
+.quest-list-heading { min-height: 24px; --quest-field: 84px; }
+.quest-overlay .quest-list-heading h3 { display: flex; align-items: center; gap: 5px; min-width: 0; letter-spacing: .05em; }
+.quest-count {
+  flex: none;
+  margin-left: auto;
+  color: var(--quest-secondary);
+  font: 500 11px/16px var(--quest-numbers);
+}
+.quest-filter {
+  flex: 0 0 var(--quest-field);
+  overflow: hidden;
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--quest-mint);
+  font-size: 12px;
+}
+/* Reserve precisely the filter's width in play mode. This keeps wrapping
+   and scroll offsets stable, while the count moves to the right edge. */
+.quest-count { order: 1; }
+.quest-filter:not(:empty), .quest-search { order: 2; }
+.quest-search {
+  display: flex;
+  align-items: center;
+  flex: 0 0 var(--quest-field);
+  min-width: 0;
+  gap: 4px;
+  padding: 2px 4px;
+  border: 1px solid #526683;
+  border-radius: 4px;
+  background: #091422;
+  color: var(--quest-secondary);
+}
+.quest-search:focus-within { border-color: var(--quest-accent); }
+.quest-search svg { flex: none; }
+.quest-search input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  color: #fff;
+  border: none;
+  padding: 0;
+  font: 500 12px/18px 'Segoe UI', system-ui, sans-serif;
+  outline: 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.quest-search input::placeholder { color: var(--quest-secondary); }
+
+.quest-overlay header, .quest-overlay h3 {
+  color: var(--quest-accent);
+  font: 700 11px/16px 'Segoe UI', system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .085em;
+}
+.quest-overlay header { font-size: 12px; }
+.quest-overlay .quest-time, .quest-overlay .quest-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  letter-spacing: .025em;
+}
+.quest-overlay .quest-time { font: 600 14px/18px var(--quest-numbers); color: #fff; }
+.quest-overlay .quest-time[data-urgent=true], .quest-overlay .quest-warning { color: #ffce80; }
+.quest-overlay .quest-muted, .quest-overlay .quest-meta,
+.quest-overlay .quest-brand { color: var(--quest-secondary); }
+.quest-overlay .quest-brand { font-size: 11px; letter-spacing: .08em; }
+
+.quest-overlay .quest-mission { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; margin-top: 6px; }
+.quest-overlay h2 { font-size: 17px; line-height: 21px; font-weight: 700; }
+.quest-overlay .quest-meta { font-size: 12px; line-height: 16px; }
+.quest-overlay .quest-guide { color: var(--quest-accent); margin-left: auto; }
+.quest-overlay .quest-objective { color: #e2eafb; font-size: 14px; line-height: 19px; margin-top: 2px; }
+.quest-overlay .quest-progress { font: 600 12px/16px var(--quest-numbers); color: var(--quest-accent); gap: 11px; }
+.quest-overlay progress {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: rgba(177, 201, 239, .22);
+  border-radius: 4px;
+  overflow: hidden;
+  height: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.quest-overlay progress::-webkit-progress-bar { background-color: transparent; }
+.quest-overlay progress::-webkit-progress-value { background-color: #9babff; }
+.quest-overlay progress::-moz-progress-bar { background-color: #9babff; }
+.quest-overlay .quest-divider:not(:first-child) { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--quest-rule); }
+.quest-overlay .quest-rewards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.quest-overlay .quest-line .quest-fit { flex: 1; }
+.quest-overlay .quest-line .quest-muted { font-size: 12px; }
+.quest-overlay .quest-line strong { font: 600 13px/18px var(--quest-numbers); }
+.quest-overlay .quest-score { color: var(--quest-mint); }
+.quest-overlay .quest-note { margin-left: auto; font-size: 12px; line-height: 16px; }
+.quest-overlay .quest-note { color: #ffdb9c; }
+.quest-overlay .quest-blueprints { overflow-wrap: anywhere; }
+.quest-overlay .quest-blueprints li:not(.quest-empty)::before { content: '◇'; color: var(--quest-accent); margin-right: 7px; }
+.quest-overlay .quest-idle { margin-top: 5px; color: var(--quest-secondary); }
+
+.quest-overlay .quest-menu {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  border-left-color: #ffce80;
+  font-size: 12px;
+}
+.quest-overlay .quest-menu svg { color: #ffce80; flex-shrink: 0; }
+.quest-overlay .quest-menu .quest-brand { font-size: 10px; text-transform: uppercase; }
+
+.quest-overlay .quest-stack { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: 8px; }
+.quest-overlay .quest-zones h3 { display: flex; align-items: center; gap: 6px; color: var(--quest-mint); }
+.quest-overlay .quest-zones p, .quest-overlay .quest-conditions {
+  color: var(--quest-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 3px;
+}
+.quest-overlay .quest-location { --quest-accent: var(--quest-mint); border-left-color: var(--quest-mint); }
+.quest-overlay .quest-location h2 { margin-top: 5px; }
+.quest-overlay .quest-location .quest-list { padding-top: 7px; margin-top: 9px; border-top: 1px solid var(--quest-rule); }
+.quest-overlay .quest-location .quest-tag { margin-left: auto; flex-shrink: 0; max-width: 43%; font-size: 11px; color: var(--quest-secondary); }
+.quest-overlay .quest-location .quest-conditions { margin-top: 8px; font-size: 11px; }
+
+.quest-overlay .quest-planner-title { margin: 10px 0; gap: 5px; }
+.quest-overlay .quest-planner-title h2 { white-space: normal; }
+.quest-overlay .quest-planner-title .quest-score { margin-left: auto; font: 600 13px/18px var(--quest-numbers); }
+.quest-overlay .quest-planner progress { display: block; width: 100%; height: 5px; }
+.quest-overlay .quest-planner progress::-webkit-progress-value { background: var(--quest-mint); }
+.quest-overlay .quest-planner progress::-moz-progress-bar { background: var(--quest-mint); }
+.quest-overlay .quest-planner .quest-divider { margin-top: 12px; padding-top: 11px; }
+.quest-overlay .quest-planner .quest-divider > h3 { margin-bottom: 5px; }
+.quest-overlay .quest-planner .quest-line { gap: 10px; font-size: 14px; }
+.quest-overlay .quest-mineral {
+  flex: 0 0 20px;
+  height: 20px;
+  background: #e4ecfc;
+}
+.quest-overlay .quest-planner-source h3, .quest-overlay .quest-planner-source .stardeck-icon { color: var(--quest-mint); }
+.quest-overlay .quest-planner-source > strong { font-size: 14px; }
+.quest-overlay .quest-planner-source p { margin-top: 8px; color: var(--quest-secondary); }
+.quest-overlay .quest-planner-source p strong { color: white; }

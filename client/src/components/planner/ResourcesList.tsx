@@ -1,7 +1,7 @@
 import { Box, Paper, Typography, alpha, useTheme } from '../../ui/system';
 import { AppProgressBar } from '../ui/feedback';
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react';
-import { useLocalPersist } from '../../hooks/useLocalPersist';
+import { usePlannerLocal } from '../../overlay/planner/local';
 import { useCraft } from '../../store/CraftContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { LS_KEYS } from '../../types';
@@ -16,7 +16,7 @@ export function ResourcesList({ aggregated }: { aggregated: AggregatedResource[]
   const { plannerResourceRequirements, resourceProgress } = useCraft();
   const { t, lang } = useI18n();
   const theme = useTheme();
-  const [resourceOrder, setResourceOrder] = useLocalPersist<string[]>(LS_KEYS.PLANNER_RESOURCE_ORDER, []);
+  const [resourceOrder, setResourceOrder] = usePlannerLocal<string[]>(LS_KEYS.PLANNER_RESOURCE_ORDER, []);
   const [draggedResourceName, setDraggedResourceName] = useState<string | null>(null);
   const [dropResourceName, setDropResourceName] = useState<string | null>(null);
   const resourceNames = useMemo(

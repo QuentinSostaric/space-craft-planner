@@ -1,3 +1,4 @@
+import { PlannerPinButton } from './PlannerPinButton';
 import { Box, Paper, Typography, alpha, useTheme, motion } from '../../ui/system';
 import { Accordion, AccordionDetails, AccordionSummary } from '../ui/primitives';
 import { AppChip } from '../ui/data-display';
@@ -176,6 +177,7 @@ export const ResourceRow = memo(function ResourceRow({
           >
             {formatResourceQuantity(resource.totalScu, resource.quantityUnit, lang, 'long')}
           </Typography>
+          <PlannerPinButton kind="resource" id={resource.resourceName} name={resource.resourceName} />
           {dragHandleProps && (
             <Box
               component="span"

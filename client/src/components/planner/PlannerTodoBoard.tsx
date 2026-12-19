@@ -1,3 +1,4 @@
+import { PlannerPinButton, usePlannerOpen } from './PlannerPinButton';
 import { Box, ButtonBase, IconButton, Paper, Typography, alpha, useTheme } from '../../ui/system';
 import { AppTooltip } from '../ui/overlays';
 import { AppChip } from '../ui/data-display';
@@ -45,7 +46,12 @@ export function PlannerTodoBoard() {
   const [selectedBlueprintId, setSelectedBlueprintId] = useState<string | null>(null);
   const [blueprintQuery, setBlueprintQuery] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [filter, setFilter] = useState<PlannerTodoFilter>('open');
+  const pin = usePlannerOpen((selection) => {
+    if (selection.kind !== 'task') return;
+    setSearchQuery('');
+    setFilter('all');
+  });
+  const [filter, setFilter] = useState<PlannerTodoFilter>(pin?.kind === 'task' ? 'all' : 'open');
   const [editingTodoId, setEditingTodoId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
   const [editingDescription, setEditingDescription] = useState('');
@@ -585,6 +591,7 @@ export function PlannerTodoBoard() {
                           )}
                         </Box>
                         <Box sx={{ display: 'flex', gap: 0.25 }}>
+                          <PlannerPinButton kind="task" id={item.id} name={item.title} />
                           <AppTooltip content={t('Edit task', 'Modifier la tâche')}>
                             <IconButton size="small" onClick={() => startEditing(item)} aria-label={t('Edit item', 'Modifier l’élément', 'Eintrag bearbeiten')}>
                               <EditOutlinedIcon sx={{ fontSize: 18 }} />

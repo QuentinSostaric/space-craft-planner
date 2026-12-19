@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, renderWithProviders, screen } from '../../test/render';
 import { LS_KEYS } from '../../types';
 import { PlannerPage, type PlannerNote } from '../PlannerPage';
@@ -55,5 +55,40 @@ describe('planner notebook daily workflow', () => {
     expect(screen.getByRole('heading', { name: 'Session notes' })).toBeInTheDocument();
     expect(screen.getByText('Keep a route, a collection list or a mission checklist at hand.')).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(LS_KEYS.PLANNER_NOTES)!)).toEqual([]);
+  });
+});
+
+describe('desktop session notes', () => {
+  const key = 'itemfab:quest:planner';
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.removeItem(key);
+  });
+
+  it('returns to the HUD note on mount and on handoff without changing notebook favorites', () => {
+    vi.stubGlobal('__TAURI_INTERNALS__', {});
+    const other = { ...note, id: 'other', title: 'Flight plan', body: 'Keep quiet', pinned: false };
+    localStorage.setItem(LS_KEYS.PLANNER_NOTES, JSON.stringify([note, other]));
+    localStorage.setItem(key, JSON.stringify({ visible: true, showTask: true, sources: true, pin: { kind: 'note', id: other.id } }));
+    renderWithProviders(<PlannerPage />);
+    expect(screen.getByRole('heading', { name: 'Flight plan' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Cargo run/ }));
+    expect(screen.getByRole('heading', { name: 'Cargo run' })).toBeInTheDocument();
+    fireEvent(window, new Event('itemfab:planner-open'));
+    fireEvent.click(screen.getByRole('button', { name: 'Unpin from HUD · Flight plan' }));
+    expect(JSON.parse(localStorage.getItem(key)!).pin).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Pin to HUD · Flight plan' }));
+    expect(JSON.parse(localStorage.getItem(key)!).pin).toEqual({ kind: 'note', id: 'other' });
+    expect(JSON.parse(localStorage.getItem(LS_KEYS.PLANNER_NOTES)!)).toEqual([note, other]);
+  });
+
+  it('reflects edits from the overlay immediately and prevents undo from reverting newer content', () => {
+    renderWithProviders(<PlannerPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Complete task' }));
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+    localStorage.setItem(LS_KEYS.PLANNER_NOTES, JSON.stringify([{ ...note, body: 'New content from HUD' }]));
+    fireEvent(window, new Event('itemfab:changed:' + LS_KEYS.PLANNER_NOTES));
+    expect(screen.getByText('New content from HUD', { selector: 'article span' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   });
 });

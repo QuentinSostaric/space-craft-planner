@@ -1,9 +1,10 @@
+import { PlannerPinButton, usePlannerOpen } from './planner/PlannerPinButton';
 import { Box, Typography, alpha, useTheme } from '../ui/system';
 import { AppChip } from './ui/data-display';
 import { AddIcon, CheckIcon, ContentCopyIcon, DeleteOutlineIcon, DescriptionOutlinedIcon, EditOutlinedIcon, PushPinOutlinedIcon } from '../ui/icons';
 import { useMemo, useState } from 'react';
 import { useI18n } from '../i18n/I18nContext';
-import { useLocalPersist } from '../hooks/useLocalPersist';
+import { usePlannerLocal } from '../overlay/planner/local';
 import { LS_KEYS } from '../types';
 import { AppButton, AppSelect, AppTextArea, AppTextField } from './ui/controls';
 import { AppDialog } from './ui/overlays';
@@ -207,13 +208,18 @@ function NoteListItem({ note, active, onClick, untitledLabel, locale }: { note: 
 export function PlannerPage() {
   const { lang, t } = useI18n();
   const locale = lang === 'fr' ? 'fr-FR' : lang === 'de' ? 'de-DE' : 'en-US';
-  const [notes, setNotes] = useLocalPersist<PlannerNote[]>(LS_KEYS.PLANNER_NOTES, DEFAULT_NOTES);
-  const [activeId, setActiveId] = useState<string | null>(notes[0]?.id ?? null);
+  const [notes, setNotes] = usePlannerLocal<PlannerNote[]>(LS_KEYS.PLANNER_NOTES, DEFAULT_NOTES);
+  const pin = usePlannerOpen((selection) => {
+    if (selection.kind !== 'note') return;
+    setSearch('');
+    selectNote(selection.id);
+  });
+  const [activeId, setActiveId] = useState<string | null>(pin?.kind === 'note' ? pin.id : notes[0]?.id ?? null);
   const [search, setSearch] = useState('');
   const [mode, setMode] = useState<'preview' | 'edit'>('preview');
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState('');
-  const [undo, setUndo] = useState<{ noteId: string; body: string } | null>(null);
+  const [undo, setUndo] = useState<{ noteId: string; body: string; after: string } | null>(null);
   const [pendingDeleteNote, setPendingDeleteNote] = useState<PlannerNote | null>(null);
   const activeNote = useMemo(() => notes.find((note) => note.id === activeId) ?? notes[0] ?? null, [notes, activeId]);
   const filtered = useMemo(() => notes.filter((note) => !search || `${note.title} ${note.body}`.toLowerCase().includes(search.toLowerCase())), [notes, search]);
@@ -225,7 +231,7 @@ export function PlannerPage() {
   const totalOpen = useMemo(() => notes.reduce((sum, note) => sum + noteTasks(note.body).filter((task) => !task.completed).length, 0), [notes]);
 
   function update(id: string, patch: Partial<PlannerNote>) {
-    setNotes((previous) => previous.map((note) => note.id === id ? { ...note, ...patch, updatedAt: Date.now() } : note));
+    setNotes((previous) => previous.map((note) => note.id === id ? { ...note, ...patch, updatedAt: Math.max(note.updatedAt + 1, Date.now()) } : note));
   }
   function selectNote(id: string) {
     setActiveId(id);
@@ -242,7 +248,7 @@ export function PlannerPage() {
   }
   function updateBody(body: string, reversible = true) {
     if (!activeNote) return;
-    setUndo(reversible ? { noteId: activeNote.id, body: activeNote.body } : null);
+    setUndo(reversible ? { noteId: activeNote.id, body: activeNote.body, after: body } : null);
     update(activeNote.id, { body });
   }
   function completeNextTask() {
@@ -302,6 +308,7 @@ export function PlannerPage() {
         {activeNote ? <>
           <header className="planner-note-heading">
             <div>{mode === 'edit' ? <AppTextField value={activeNote.title} onValueChange={(title) => update(activeNote.id, { title })} ariaLabel={t('Note title', 'Titre de la note', 'Notiztitel')} /> : <h2>{activeNote.title || t('Untitled', 'Sans titre', 'Ohne Titel')}</h2>}<span>{tagLabels[activeNote.tag] ?? activeNote.tag}</span></div>
+            <PlannerPinButton kind="note" id={activeNote.id} name={activeNote.title || t('Untitled', 'Sans titre', 'Ohne Titel')} />
             <AppButton variant={mode === 'edit' ? 'primary' : 'secondary'} size="sm" icon={mode === 'edit' ? <CheckIcon /> : <EditOutlinedIcon />} onClick={() => setMode(mode === 'edit' ? 'preview' : 'edit')}>{mode === 'edit' ? t('Done editing', 'Terminer l’édition', 'Bearbeitung beenden') : t('Edit note', 'Modifier la note', 'Notiz bearbeiten')}</AppButton>
           </header>
 
@@ -323,7 +330,7 @@ export function PlannerPage() {
           </div> : tasks.length > 0 ? <details className="planner-note-full" key={activeNote.id}><summary><span><i className="pi pi-list" aria-hidden="true" />{t('Full checklist & notes', 'Checklist complète & notes', 'Vollständige Checkliste & Notizen')}</span><small>{done}/{tasks.length}</small></summary><div><MarkdownView source={activeNote.body} onChange={updateBody} /></div></details>
             : <div className="planner-note-reading">{activeNote.body ? <MarkdownView source={activeNote.body} onChange={updateBody} /> : <div className="planner-note-empty-body"><i className="pi pi-pencil" aria-hidden="true" /><p>{t('Add notes or a checklist to prepare your next session.', 'Ajoutez des notes ou une checklist pour préparer votre prochaine session.', 'Füge Notizen oder eine Checkliste für deine nächste Sitzung hinzu.')}</p><AppButton variant="secondary" size="sm" onClick={() => setMode('edit')}>{t('Start writing', 'Commencer à écrire', 'Mit dem Schreiben beginnen')}</AppButton></div>}</div>}
 
-          <div className="planner-note-feedback"><span role="status">{notice || t('Saved on this device', 'Enregistré sur cet appareil', 'Auf diesem Gerät gespeichert')}</span>{undo && undo.noteId === activeNote.id && <AppButton variant="ghost" size="sm" onClick={undoLastAction}>{t('Undo', 'Annuler', 'Rückgängig')}</AppButton>}</div>
+          <div className="planner-note-feedback"><span role="status">{notice || t('Saved on this device', 'Enregistré sur cet appareil', 'Auf diesem Gerät gespeichert')}</span>{undo && undo.noteId === activeNote.id && undo.after === activeNote.body && <AppButton variant="ghost" size="sm" onClick={undoLastAction}>{t('Undo', 'Annuler', 'Rückgängig')}</AppButton>}</div>
 
           <details className="planner-note-tools"><summary><i className="pi pi-sliders-h" aria-hidden="true" />{t('Organize & export', 'Organiser & exporter', 'Organisieren & exportieren')}</summary>
             <div className="planner-note-tools-body"><AppSelect label={t('Category', 'Catégorie', 'Kategorie')} value={activeNote.tag} options={NOTE_TAGS.map((tag) => ({ label: tagLabels[tag], value: tag }))} onValueChange={(tag) => { if (tag) update(activeNote.id, { tag }); }} />

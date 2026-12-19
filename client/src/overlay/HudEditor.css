@@ -1,0 +1,102 @@
+/* Keep this in the editor entry's stylesheet. Inline style blocks add a
+   CSP nonce in production and block the component library's runtime CSS. */
+html, body { margin: 0; overflow: hidden; background: #0b1423; }
+.hud-editor, .hud-editor * { box-sizing: border-box; }
+.hud-editor {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  width: 100vw;
+  height: 100vh;
+  border: 1px solid var(--sc-border-strong);
+  border-left: 3px solid #939fff;
+  background: linear-gradient(118deg, #162036, #0b1423 64%);
+  color: var(--sc-text);
+  font: 500 13px/1.45 var(--font-family);
+  user-select: none;
+  cursor: default;
+  --gutter: clamp(10px, 4vw, 18px);
+}
+.hud-editor > header {
+  display: grid;
+  gap: 10px;
+  padding: 12px var(--gutter) 0;
+}
+.hud-editor-bar, .hud-editor h1, .hud-editor-key, .hud-editor > footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hud-editor h1 {
+  margin: 0 auto 0 0;
+  color: #bbc5ff;
+  font-size: 15px;
+  letter-spacing: .025em;
+}
+.hud-editor-key {
+  color: var(--sc-text-secondary);
+  font-size: 12px;
+}
+.hud-editor kbd {
+  padding: 3px 6px;
+  color: #e5e9ff;
+  border: 1px solid var(--sc-border-accent);
+  border-bottom-width: 2px;
+  border-radius: var(--sc-radius-control);
+  background: var(--sc-primary-soft);
+  font: 600 12px/1.3 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+.hud-editor-body {
+  padding: 16px var(--gutter);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.hud-editor-behavior {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sc-border-strong);
+}
+.hud-editor > footer {
+  justify-content: space-between;
+  padding: 11px var(--gutter);
+  border-top: 1px solid var(--sc-border-strong);
+  background: var(--sc-bg-elevated);
+}
+.hud-editor-body, .hud-editor-body * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sc-border-strong) transparent;
+}
+.hud-editor-body ::-webkit-scrollbar, .hud-editor-body::-webkit-scrollbar { width: 6px; }
+.hud-editor-body ::-webkit-scrollbar-thumb, .hud-editor-body::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: var(--sc-border-strong);
+}
+.hud-editor .p-selectbutton .p-button {
+  min-width: 0;
+  padding-inline: 5px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.hud-editor > header .p-selectbutton .p-button { flex: 1 1 auto; }
+.hud-editor .p-checkbox { flex-shrink: 0; }
+.hud-editor input { user-select: text; }
+@media (max-width: 360px) {
+  .hud-editor > footer .p-button { padding-inline: 6px; white-space: normal; }
+  .hud-editor-bar { flex-wrap: wrap; }
+}
+.hud-editor-credits {
+  margin-top: 10px;
+  color: var(--sc-text-secondary);
+  font-size: 11px;
+}
+.hud-editor-credits summary { cursor: pointer; }
+.hud-editor-credits p {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.hud-editor-sync { color: var(--sc-text-secondary); font-size: 12px; margin: 0 0 12px; }

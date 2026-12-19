@@ -187,3 +187,14 @@
 .planner-notes-empty { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border: 1px dashed var(--sc-border-strong); border-radius: var(--sc-radius-panel); color: var(--sc-text-secondary); }
 .planner-notes-empty p { margin: 0; font-size: 0.8125rem; }
 .planner-notes-empty svg { color: var(--sc-primary); }
+
+/* The desktop HUD has one shared selection, separate from notebook favorites. */
+.p-button.planner-hud-pin, .planner-goal-actions .planner-hud-pin {
+  display: inline-grid; place-items: center; flex: none;
+  padding: 0; width: 30px; min-width: 30px; height: 30px;
+  color: var(--sc-text-secondary);
+}
+.p-button.planner-hud-pin[aria-pressed="true"], .planner-goal-actions .planner-hud-pin[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--sc-success) 14%, transparent);
+  color: var(--sc-success);
+}

@@ -16,7 +16,17 @@ const I18nContext = createContext<I18nState | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useLocalPersist<Lang>(LS_KEYS.LANG, 'en');
+  return <I18nScope lang={lang} setLang={setLang}>{children}</I18nScope>;
+}
 
+// Secondary desktop windows follow the application's language without
+// touching its storage or racing its initial preference read.
+const fixedLanguage = () => undefined;
+export function I18nScope({ children, lang, setLang = fixedLanguage }: {
+  children: ReactNode;
+  lang: Lang;
+  setLang?: I18nState['setLang'];
+}) {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);

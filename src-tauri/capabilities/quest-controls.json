@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "quest-controls",
+  "description": "HUD preferences and scoped planner requests, no game stream, direct account, passphrase or file commands",
+  "windows": ["quest-controls"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten", "allow-quest-editor"],
+  "local": true
+}

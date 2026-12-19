@@ -1,4 +1,5 @@
 import type { APIOptions } from 'primereact/api';
+export { PrimeReactProvider } from 'primereact/api';
 
 /**
  * PrimeReact's default overlay z-index (1000) sits *below* our AppBar

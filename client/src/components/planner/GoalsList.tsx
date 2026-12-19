@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react';
-import { useLocalPersist } from '../../hooks/useLocalPersist';
+import { usePlannerLocal } from '../../overlay/planner/local';
 import { useCraft } from '../../store/CraftContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { LS_KEYS } from '../../types';
@@ -12,7 +12,7 @@ export function GoalsList() {
   const { goals, activeBlueprint, removeGoal, updateGoalQuantity, selectGoalBlueprint } = useCraft();
   const { t } = useI18n();
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
-  const [goalOrder, setGoalOrder] = useLocalPersist<string[]>(LS_KEYS.PLANNER_GOAL_ORDER, []);
+  const [goalOrder, setGoalOrder] = usePlannerLocal<string[]>(LS_KEYS.PLANNER_GOAL_ORDER, []);
   const [draggedGoalId, setDraggedGoalId] = useState<string | null>(null);
   const [dropGoalId, setDropGoalId] = useState<string | null>(null);
   const editingGoal = goals.find((g) => g.id === editingGoalId) ?? null;
@@ -41,7 +41,7 @@ export function GoalsList() {
   }, [removeGoal]);
 
   // "Done" is a local mark on this device: it dims the craft without removing it from the queue.
-  const [doneIds, setDoneIds] = useLocalPersist<string[]>('itemfab:planner-done', []);
+  const [doneIds, setDoneIds] = usePlannerLocal<string[]>('itemfab:planner-done', []);
   const doneSet = useMemo(() => new Set(doneIds), [doneIds]);
   const setDone = useCallback((goalId: string, done: boolean) => {
     setDoneIds((previous) => done ? [...new Set([...previous, goalId])] : previous.filter((id) => id !== goalId));

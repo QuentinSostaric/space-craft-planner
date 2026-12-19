@@ -1,3 +1,5 @@
+mod overlay;
+mod telemetry;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -7,7 +9,7 @@ use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
-use tauri::Emitter;
+use tauri::{Emitter, Manager};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 use url::Url;
@@ -1605,10 +1607,28 @@ pub fn run() {
     let _ = repair_legacy_auto_startup();
     tauri::Builder::default()
         .manage(WatcherState::new())
+        .manage(overlay::State::default())
+        .on_window_event(|window, event| {
+            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                overlay::close(window.app_handle());
+            }
+        })
         .manage(DesktopAuthState::new())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
+            overlay::quest_control,
+            overlay::editor::quest_editor_ready,
+            overlay::editor::quest_editor_change,
+            overlay::editor::quest_editor_close,
+            overlay::editor::quest_unfold,
+            overlay::editor::quest_planner_request,
+            overlay::editor::quest_planner_snapshot,
+            overlay::quest_ready,
+            overlay::quest_measured,
+            overlay::quest_viewport,
+            overlay::quest_monitors,
+            overlay::quest_status,
             fetch_api_json,
             start_desktop_oauth,
             clear_desktop_auth_session,

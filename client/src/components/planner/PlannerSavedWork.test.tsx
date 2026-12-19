@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, renderWithProviders, screen, within } from '../../test/render';
 import { PlannerSavedWork } from './PlannerSavedWork';
 import type { Blueprint, CraftGoal } from '../../types';
@@ -146,4 +146,53 @@ beforeEach(() => {
     expect(quality()).toHaveAttribute('aria-valuetext', '55% quality, 550 of 1000');
   });
 
+});
+
+describe('desktop planner HUD selection', () => {
+  const key = 'itemfab:quest:planner';
+  const pinned = (kind: string, id: string) => ({ visible: true, showTask: false, sources: true, pin: { kind, id } });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.removeItem(key);
+  });
+
+  it('keeps HUD controls and their stored selection out of the web planner', () => {
+    localStorage.setItem(key, JSON.stringify(pinned('resource', 'Iron')));
+    renderWithProviders(<PlannerSavedWork />);
+    expect(screen.getByRole('tab', { name: 'Queue 1' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('button', { name: /Pin to HUD/ })).toBeNull();
+  });
+
+  it('pins a goal, a resource or a task in the same slot and preserves other HUD options', () => {
+    vi.stubGlobal('__TAURI_INTERNALS__', {});
+    localStorage.setItem(key, JSON.stringify({ ...pinned('resource', 'Iron'), visible: false, pin: null }));
+    renderWithProviders(<PlannerSavedWork />);
+    const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+    click('Pin to HUD · Saved Rifle');
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual(pinned('goal', 'goal'));
+    expect(craft.value.selectGoalBlueprint).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('tab', { name: 'Materials 1' }));
+    click('Pin to HUD · Iron');
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual(pinned('resource', 'Iron'));
+    fireEvent.click(screen.getByRole('tab', { name: 'Tasks 1' }));
+    click('Pin to HUD · Recover my mission blueprint');
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual(pinned('task', 'task'));
+    click('Unpin from HUD · Recover my mission blueprint');
+    expect(JSON.parse(localStorage.getItem(key)!).pin).toBeNull();
+  });
+
+  it('restores a pinned resource on entry and a completed task after an explicit handoff', () => {
+    vi.stubGlobal('__TAURI_INTERNALS__', {});
+    const [item] = craft.value.plannerTodoItems as object[];
+    craft.value.plannerTodoItems = [{ ...item, completed: true }];
+    localStorage.setItem(key, JSON.stringify(pinned('resource', 'Iron')));
+    renderWithProviders(<PlannerSavedWork />);
+    expect(screen.getByRole('tab', { name: 'Materials 1' })).toHaveAttribute('aria-selected', 'true');
+    localStorage.setItem(key, JSON.stringify(pinned('task', 'task')));
+    fireEvent(window, new Event('itemfab:changed:' + key));
+    expect(screen.getByRole('tab', { name: 'Materials 1' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent(window, new Event('itemfab:planner-open'));
+    expect(screen.getByRole('tab', { name: 'Tasks 1' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: 'Unpin from HUD · Recover my mission blueprint' })).toHaveAttribute('aria-pressed', 'true');
+  });
 });

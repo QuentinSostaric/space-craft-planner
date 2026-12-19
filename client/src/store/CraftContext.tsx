@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { FilterProvider } from './FilterContext';
 import { useAuth } from '../auth/AuthContext';
+import type { AccountStateSnapshot } from '../services/authService';
 import { useI18n } from '../i18n/I18nContext';
 import { useActionToast } from '../components/ui/feedback/ActionToast';
 import { itemSlugFromPathname, navigateToPath, toSlug } from '../utils/slug';
@@ -177,7 +178,7 @@ interface CraftState {
   }) => void;
   assignQuality: (slotId: string, quality: number | undefined) => void;
   clearAssignments: () => void;
-  addGoal: (score: number, projectedStats: ItemStats, quantity?: number, blueprintOverride?: Blueprint, assignmentsOverride?: Record<string, number | undefined>) => void;
+  addGoal: (score: number, projectedStats: ItemStats, quantity?: number, blueprintOverride?: Blueprint, assignmentsOverride?: Record<string, number | undefined>) => string | undefined;
   ensureGoal: (score: number, projectedStats: ItemStats, quantity?: number) => void;
   removeGoal: (goalId: string) => void;
   updateGoalQuantity: (goalId: string, quantity: number) => void;
@@ -186,6 +187,7 @@ interface CraftState {
     slotAssignments: Record<string, number | undefined>,
     qualityScore: number,
     projectedStats: ItemStats,
+    quantity?: number,
   ) => void;
   addPlannerTodoItem: (item: {
     title: string;
@@ -461,7 +463,7 @@ function getDatasetRevisionStamp(
 }
 
 export function CraftProvider({ children }: { children: ReactNode }) {
-  const { account, syncAccountState } = useAuth();
+  const { account, queueAccountStateUpdate } = useAuth();
   const [rawDatasetSelections, setDatasetSelections] = useLocalPersist<DatasetSelectionsStorage>(
     LS_KEYS.DATASET_SELECTIONS,
     {},
@@ -620,57 +622,23 @@ export function CraftProvider({ children }: { children: ReactNode }) {
   const activeChannel = activeDataset.channel;
 
   const syncAuthenticatedAccountSnapshot = useCallback(
-    async (
-      updater: (snapshot: {
-        favoriteBlueprintIds: string[];
-        inventoryBlueprintIds: string[];
-        planner: {
-          goals: CraftGoal[];
-          todoItems: PlannerTodoItem[];
-          resourceRequirements: PlannerResourceRequirements;
-          resourceProgress: Record<string, ResourceProgress>;
+    (updater: (snapshot: AccountStateSnapshot) => AccountStateSnapshot, options?: { flushAfterMs?: number }) => {
+      if (!account) return;
+      // HUD and desktop actions can arrive in the same render. Apply each
+      // to the latest queued state of this account, including pending edits.
+      queueAccountStateUpdate((snapshot, current) => {
+        if (current.accountId !== account.accountId || current.datasetScope !== account.datasetScope) {
+          return snapshot;
+        }
+        const next = updater(snapshot);
+        return {
+          favoriteBlueprintIds: [...new Set(next.favoriteBlueprintIds)],
+          inventoryBlueprintIds: [...new Set(next.inventoryBlueprintIds)],
+          planner: { ...next.planner, todoItems: normalizePlannerTodoItems(next.planner.todoItems) },
         };
-      }) => {
-        favoriteBlueprintIds: string[];
-        inventoryBlueprintIds: string[];
-        planner: {
-          goals: CraftGoal[];
-          todoItems: PlannerTodoItem[];
-          resourceRequirements: PlannerResourceRequirements;
-          resourceProgress: Record<string, ResourceProgress>;
-        };
-      },
-      options?: {
-        flushAfterMs?: number;
-      },
-    ) => {
-      if (!account) {
-        return;
-      }
-
-      const nextSnapshot = updater({
-        favoriteBlueprintIds: [...account.favoriteBlueprintIds],
-        inventoryBlueprintIds: [...account.inventoryBlueprintIds],
-        planner: {
-          goals: [...account.planner.goals],
-          todoItems: [...(account.planner.todoItems ?? [])],
-          resourceRequirements: { ...account.planner.resourceRequirements },
-          resourceProgress: { ...account.planner.resourceProgress },
-        },
-      });
-
-      await syncAccountState({
-        favoriteBlueprintIds: [...new Set(nextSnapshot.favoriteBlueprintIds)],
-        inventoryBlueprintIds: [...new Set(nextSnapshot.inventoryBlueprintIds)],
-        planner: {
-          goals: nextSnapshot.planner.goals,
-          todoItems: normalizePlannerTodoItems(nextSnapshot.planner.todoItems),
-          resourceRequirements: nextSnapshot.planner.resourceRequirements,
-          resourceProgress: nextSnapshot.planner.resourceProgress,
-        },
       }, options);
     },
-    [account, syncAccountState],
+    [account, queueAccountStateUpdate],
   );
 
   // Keep refs in sync so callbacks can read them without being deps
@@ -1525,10 +1493,10 @@ export function CraftProvider({ children }: { children: ReactNode }) {
             goals: [goal, ...snapshot.planner.goals],
           },
         }));
-        return;
+      } else {
+        setLocalGoals((prev) => [goal, ...prev]);
       }
-
-      setLocalGoals((prev) => [goal, ...prev]);
+      return goal.id;
     },
     [account, activeBlueprint, notify, setLocalGoals, slotAssignments, syncAuthenticatedAccountSnapshot, t],
   );
@@ -1662,6 +1630,7 @@ export function CraftProvider({ children }: { children: ReactNode }) {
       updatedAssignments: Record<string, number | undefined>,
       qualityScore: number,
       projectedStats: ItemStats,
+      quantity?: number,
     ) => {
       if (account) {
         void syncAuthenticatedAccountSnapshot((snapshot) => ({
@@ -1670,7 +1639,7 @@ export function CraftProvider({ children }: { children: ReactNode }) {
             ...snapshot.planner,
             goals: snapshot.planner.goals.map((goal) =>
               goal.id === goalId
-                ? { ...goal, slotAssignments: updatedAssignments, qualityScore, qualityScoreScale: BUILD_INDEX_MAX, projectedStats }
+                ? { ...goal, quantity: quantity ?? goal.quantity, slotAssignments: updatedAssignments, qualityScore, qualityScoreScale: BUILD_INDEX_MAX, projectedStats }
                 : goal,
             ),
           },
@@ -1681,7 +1650,7 @@ export function CraftProvider({ children }: { children: ReactNode }) {
       setLocalGoals((prev) =>
         prev.map((goal) =>
           goal.id === goalId
-            ? { ...goal, slotAssignments: updatedAssignments, qualityScore, qualityScoreScale: BUILD_INDEX_MAX, projectedStats }
+            ? { ...goal, quantity: quantity ?? goal.quantity, slotAssignments: updatedAssignments, qualityScore, qualityScoreScale: BUILD_INDEX_MAX, projectedStats }
             : goal,
         ),
       );

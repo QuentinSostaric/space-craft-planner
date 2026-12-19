@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "quest",
+  "description": "Receive local display updates and handle the current HUD interaction",
+  "windows": ["quest"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten", "allow-quest-ready"],
+  "local": true
+}
