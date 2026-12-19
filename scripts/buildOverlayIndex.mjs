@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { basename, dirname, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { buildPlaces } from './buildOverlayPlaces.mjs';
 import { matchesMissionReference, MISSION_REFERENCE_BUILD } from '../client/src/data/missionReference.ts';
 import { isReleased, minimumOn, successGain } from '../client/src/utils/reputationModel.ts';
@@ -241,6 +241,12 @@ const { places, placeIds } = await buildPlaces({
 
 const output = resolve(client, 'src/overlay/catalog.json');
 const catalog = { build, contracts, tracks, pools, guides, places, placeIds, resources };
+const { mergeWorld } = await import(pathToFileURL(resolve(exporter, 'lib/worldOverlay.mjs')).href);
+const directory = await mergeWorld(catalog, resolve(exporter, 'output', build.label + '-world-final'), intelligence);
+const routesPath = resolve(client, 'src/data/missionRoutes.json');
+const routes = JSON.stringify(directory) + '\n';
+if (option === '--check') assert.equal((await readFile(routesPath, 'utf8')) === routes, true, 'Stale mission routes');
+else await writeFile(routesPath, routes);
 const data = JSON.stringify(catalog) + '\n';
 if (option === '--check') {
   assert.ok(await readFile(output, 'utf8') === data, 'The offline overlay catalog needs to be regenerated.');

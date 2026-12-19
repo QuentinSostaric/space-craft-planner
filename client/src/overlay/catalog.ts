@@ -11,10 +11,16 @@ export interface OverlayCatalogContract {
   guide: string | null;
   /** Resource area for a verified destination or mission site, independent of offer eligibility. */
   objectivePlace?: string;
+  board?: 'Career' | 'Notice';
+  guild?: string | null;
+  hiddenInMobiGlas?: boolean;
+  scope?: string;
 }
 
 export interface OverlayCatalogPlace {
   name: string;
+  guildHall?: boolean;
+  level?: 'sector' | 'cluster' | 'site';
   /** Nearest named ancestor, as a StarMap record key. */
   parent: string | null;
   resources: Record<string, string[]>;

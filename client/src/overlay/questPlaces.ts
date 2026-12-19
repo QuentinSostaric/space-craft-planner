@@ -50,8 +50,8 @@ for (const [key, place] of Object.entries(catalog.places)) {
 // "microTech data" are not references to a planet. Longest labels win, so
 // "ArcCorp Mining Area 141" is resolved as a Daymar POI in its own right.
 const before = new Set((
-  'to at in on near around from over outside inside above by toward towards reach visit defend patrol secure investigate ' +
-  'a au aux vers sur dans de du pres rejoignez rejoindre atteindre visitez allez ' +
+  'to at in on near around from over outside inside above by toward towards pickup collect retrieve deliver reach visit defend patrol secure investigate ' +
+  'a au aux vers sur dans de du depuis pres rejoignez rejoindre atteindre visitez allez ' +
   'nach zu zum zur bei auf aus von im am uber besuche erreiche ' +
   'and or then et ou puis und oder dann : ( [ , / & @'
 ).split(' '));
@@ -75,31 +75,46 @@ function explicitPlace(key: string | null, previous?: string, next?: string) {
 function objectiveZone(text: string, lang: Lang) {
   const words = tokens(text);
   let zone: string | null = null;
+  let lastEnd = 0;
+  const stops: Array<{ key: string; name: string; role: 'pickup' | 'delivery' | 'objective' }> = [];
   for (let start = 0; start < words.length; start++) {
     const limit = Math.min(words.length, start + (maxWords.get(words[start]) ?? 0));
     for (let end = limit; end > start; end--) {
       const key = names.get(words.slice(start, end).join(' '));
       if (key === undefined) continue;
       const explicit = explicitPlace(key, words[start - 1], words[end]);
+      const cue = words.slice(Math.max(start - 8, lastEnd), start).join(' ');
       start = end - 1;
       if (!explicit) break;
       if (!key) return { objective: null, ambiguous: true };
+      // Keep the actual stop distinct from its parent mining region.
+      if (catalog.places[key].level || /(?:^| )(?:pickup|deliver|delivery|livrez|livrer|collect|retrieve|recuperer|recuperez|abholen|liefern)(?: |$)/.test(cue)) {
+        const pickup = /(?:^| )(?:from|depuis|von|abholen|recuperez|recuperer|collect|retrieve|pick up|pickup)(?: |$)/;
+        const delivery = /(?:^| )(?:deliver|delivery|drop off|livrer|livrez|livraison|liefern|abliefern)(?: |$)/;
+        lastEnd = end;
+        const previous = stops[stops.length - 1];
+        if (previous && /(?:^| )(?:or|ou|oder)(?: |$)/.test(cue)) return { objective: null, ambiguous: true };
+        const role = previous?.role === 'pickup' && /(?:^| )(to|vers|a|nach|zu)$/.test(cue)
+          ? 'delivery' : pickup.test(cue) ? 'pickup' : delivery.test(cue) ? 'delivery' : 'objective';
+        if (!stops.some(stop => stop.key === key)) stops.push({ key, name: catalog.places[key].name, role });
+      }
       const candidate = resourceArea(key);
       if (zone && zone !== candidate) return { objective: null, ambiguous: true };
       zone = candidate;
       break;
     }
   }
-  return { objective: zone ? resourceZone(zone, lang) : null, ambiguous: false };
+  return { stops, objective: zone ? resourceZone(zone, lang) : null, ambiguous: false };
 }
 
 // Neither the active route nor the player's position establishes a quest
 // location. A verified contract area can only fill in a missing objective.
 export function questPlaces(text: string, lang: Lang, contractArea?: string) {
-  const { objective, ambiguous } = objectiveZone(text, lang);
+  const { objective, ambiguous, stops = [] } = objectiveZone(text, lang);
   const fallback = !objective && !ambiguous && contractArea ? resourceZone(contractArea, lang) : null;
   const place = objective ?? fallback;
   return {
+    stops,
     key: place?.key ?? null, name: place?.name ?? '', resources: place?.resources ?? [],
     ambiguous, fromContract: Boolean(fallback),
   };

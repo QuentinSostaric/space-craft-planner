@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { StarDeckIcon } from './StarDeckIcon';
 import { HudList } from './HudList';
+import { catalog } from './catalog';
 import { locationDetails, type MapTarget } from './starMap';
 import type { MapOptions, OverlayContext } from './types';
 
@@ -37,6 +38,8 @@ export function LocationCard({ target, map, lang, methods, preview }: Props) {
       <span className="quest-brand">{preview ? t('Preview', 'Aperçu', 'Vorschau') : source}</span>
     </header>
     <h2 className="quest-clamp">{place.name}</h2>
+    {place.level && place.parent && <p className="quest-note">{catalog.places[place.parent].name}
+      {place.guildHall && ' · Guild Hall'}</p>}
     {scope !== place && <p className="quest-note">
       {t('Regional data only', 'Données de la zone uniquement', 'Nur Regionsdaten')} · {scope.name}
     </p>}

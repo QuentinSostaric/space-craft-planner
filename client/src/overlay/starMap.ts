@@ -21,10 +21,9 @@ export function resourceArea(start: string): string {
   return start;
 }
 
-// Only navigation messages may use a display alias. The SDK supplies a stable
-// record ID, so a localized name can never override an unknown telemetry ID.
+// Keep duplicate aliases ambiguous. Exact instance IDs always win.
 function alias(value: string) {
-  return value.toLowerCase().replace(/[\s_-]+/g, '');
+  return value.toLowerCase().replace(/[’‘]/g, "'").replace(/[\s_-]+/g, '');
 }
 
 const aliases = new Map<string, string | null>();
@@ -45,12 +44,21 @@ function routeKey(id: string) {
   return placeKey(name) ?? aliases.get(alias(name)) ?? null;
 }
 
+// Generated sites share navigation records. Only a unique generated site can
+// refine a transient or unrecognized ID. Never override known StarMap IDs.
+function observedPlace(place: { id: string; name: string }) {
+  const exact = placeKey(place.id);
+  if (exact) return exact;
+  const named = aliases.get(alias(place.name));
+  return named && catalog.places[named].level ? named : exact;
+}
+
 export type MapTarget = { key: string; source: 'pinned' | 'destination' | 'route' | 'nearby' };
 
 export function mapTarget(frame: OverlayFrame, map: MapOptions): MapTarget | null {
   if (map.mode === 'off') return null;
   if (map.pinned || frame.destination) {
-    const key = placeKey(map.pinned ?? frame.destination!.id);
+    const key = map.pinned ? placeKey(map.pinned) : observedPlace(frame.destination!);
     return key ? { key, source: map.pinned ? 'pinned' : 'destination' } : null;
   }
   if (map.route && frame.routeId) {
@@ -60,7 +68,7 @@ export function mapTarget(frame: OverlayFrame, map: MapOptions): MapTarget | nul
   }
   if (map.mode === 'nearby') {
     for (let i = frame.locations.length - 1; i >= 0; i--) {
-      const key = placeKey(frame.locations[i].id);
+      const key = observedPlace(frame.locations[i]);
       if (key) return { key, source: 'nearby' };
     }
   }

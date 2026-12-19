@@ -196,6 +196,12 @@ export function QuestOverlay({ frame, context, map, preview = false, interactive
           </h3>}
           {options.mission && <>
             <Heading labels={labels} active={active} />
+            {view.contract?.board && <p className="quest-note">{view.contract.board === 'Career' ? 'Guild Hall' : 'Notice Board'}</p>}
+            {view.plan.stops.map(stop => <p key={stop.key} className="quest-note">
+              {stop.role === 'pickup' ? {fr:'Récupération', en:'Pickup', de:'Abholung'}[lang]
+                : stop.role === 'delivery' ? {fr:'Livraison', en:'Delivery', de:'Lieferung'}[lang]
+                : {fr:'Objectif', en:'Objective', de:'Ziel'}[lang]} · {stop.name}
+            </p>)}
             {active ? <Mission active={active} view={view} labels={labels} />
               : <p className="quest-idle">{labels.idle}</p>}
           </>}

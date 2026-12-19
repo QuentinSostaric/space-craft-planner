@@ -11,12 +11,24 @@ async function snapshot(kind) {
   return JSON.parse(await readFile(file, 'utf8'));
 }
 
-test('the offline overlay only includes released visible contracts for the selected LIVE reference', async () => {
+test('the offline overlay only includes released mobiGlas and physical board contracts for the selected LIVE reference', async () => {
   const intelligence = await snapshot('intelligence');
   assert.ok(matchesMissionReference(catalog.build));
   assert.deepEqual(catalog.build, intelligence.build);
   assert.doesNotMatch(raw, /https?:|\.xml\b|data:image|__proto__/i);
-  const included = intelligence.missions.filter(mission => isReleased(mission) && !mission.plannerBlockers.includes('hidden-contract'));
+  const directory = JSON.parse(await readFile(new URL('../client/src/data/missionRoutes.json', import.meta.url), 'utf8'));
+  assert.deepEqual(directory.build, catalog.build);
+  assert.deepEqual(new Set(Object.keys(directory.routes)), new Set(Object.keys(catalog.contracts)));
+  const included = intelligence.missions.filter(mission => isReleased(mission)
+    && (!mission.plannerBlockers.includes('hidden-contract') || ['Career', 'Notice'].includes(directory.routes[mission.id]?.board)));
+  const hidden = included.filter(m => m.plannerBlockers.includes('hidden-contract'));
+  assert.equal(hidden.filter(m => directory.routes[m.id].board === 'Career').length, 242);
+  assert.equal(hidden.filter(m => directory.routes[m.id].board === 'Notice').length, 29);
+  for (const { id } of hidden) {
+    assert.equal(catalog.contracts[id].board, directory.routes[id].board);
+    assert.equal(catalog.contracts[id].hiddenInMobiGlas, true);
+    assert.ok(directory.routes[id].variants.every(v => v.stops.length));
+  }
   assert.equal(Object.keys(catalog.contracts).length, included.length);
   for (const mission of included) {
     const contract = catalog.contracts[mission.id];

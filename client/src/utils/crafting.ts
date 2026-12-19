@@ -681,6 +681,7 @@ export function getMaterialProviders(
   const candidates = [
     resourceId,
     normalizedLookup,
+    normalizedLookup === 'aluminium' ? 'aluminum' : '',
     normalizedLookup.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
     normalizedLookup.replace(/[^a-z0-9]+/g, ''),
   ].filter(Boolean);

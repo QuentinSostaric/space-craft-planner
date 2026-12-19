@@ -153,3 +153,11 @@ node --test tests/overlay-catalog.test.mjs tests/mission-snapshots.test.mjs
 Vérifiez les identifiants de contrats et de lieux sur la nouvelle version, puis versionnez [le catalogue généré](../client/src/overlay/catalog.json). Le HUD utilise cette copie hors ligne.
 
 ItemFab est un projet indépendant sans soutien ni approbation de RSI ou de Cloud Imperium Games. Avant toute intégration ou distribution, consultez la [version du SDK](https://github.com/cig-oss/starcitizen-sdk/blob/sc-5.0.4/SDK_VERSION.md) et les [conditions développeur de RSI](https://github.com/cig-oss/starcitizen-sdk/blob/sc-5.0.4/LICENSE), notamment les sections 1 à 5 sur la distribution, la gratuité, le contrôle du joueur et la confidentialité. Ce guide ne constitue pas un avis juridique.
+
+### LIVE 5.0 — génération et destinations
+
+Pour chaque nouvelle référence LIVE, suivre aussi `docs/world-5.0.md` dans sc-craft-exporter. Après l’import des snapshots de missions, exécuter `node scripts/buildOverlayIndex.mjs ../sc-craft-exporter` puis la même commande avec `--check`. Le générateur exige le dossier de même build `output/<label>-world-final` et crée ensemble `client/src/overlay/catalog.json` et `client/src/data/missionRoutes.json`. Vérifier les variations de volumes et adapter les fixtures à la nouvelle référence après investigation.
+
+Un tableau physique peut proposer des contrats masqués dans le mobiGlas. La présence d’une borne ne garantit aucune offre. Les critères de portée, les variantes de livraison et les conditions du joueur restent distincts. Pour les sites générés, la télémétrie privilégie le GUID d’instance. À défaut, un nom unique du catalogue Starchitect permet de résoudre une cible temporaire. Une cible numérique seule ou un libellé générique répété restent indéterminés.
+
+La carte de quête utilise le texte de l’objectif actif, indépendamment de la navigation et du lieu d’acquisition. Elle conserve le site précis des étapes et rattache le minage au corps parent. Le rôle d’une étape est déduit des verbes et prépositions disponibles et reste générique en l’absence d’indication. Tester les changements d’objectif, l’ambiguïté, la disparition du suivi et le changement de build.

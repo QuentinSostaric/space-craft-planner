@@ -216,8 +216,9 @@ fn event(line: &str) -> Option<Event> {
             .strip_prefix("Projected Start Location is ")?
             .rsplit_once(" for route to destination ")?
             .1
-            .split_ascii_whitespace()
-            .next()?,
+            .split(" [")
+            .next()?
+            .trim_end(),
         ("Player Selected Quantum Target - Local", "OnPlayerSelectedQuantumTarget") => {
             let (id, suffix) = body
                 .strip_prefix("Player has selected point ")?
@@ -237,8 +238,8 @@ fn event(line: &str) -> Option<Event> {
         || point.len() > 128
         || !point.as_bytes()[0].is_ascii_alphanumeric()
         || !point
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+            .chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | ' ' | '\'' | '’'))
     {
         return Some(Event::Clear);
     }
@@ -288,6 +289,19 @@ mod tests {
             OPEN.split_once("> ").unwrap().1.to_owned(),
         ] {
             assert_eq!(event(&line), None);
+        }
+    }
+
+    #[test]
+    fn accepts_named_navigation_targets() {
+        for name in [
+            "Covalex Center R1YW67",
+            "Gutter's Survey Site",
+            "Razor’s Edge Storage",
+        ] {
+            let expected = Some(Event::Selected(name.to_ascii_lowercase()));
+            assert_eq!(event(&PLOT.replace("Orison_LOC", name)), expected);
+            assert_eq!(event(&SELECT.replace("LOC_RR_S2_L1", name)), expected);
         }
     }
 

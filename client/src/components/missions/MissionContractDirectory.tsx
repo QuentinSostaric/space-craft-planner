@@ -1,3 +1,5 @@
+import { MissionRoute, boardName, routes, type Route } from './MissionRoute';
+import { matchesMissionReference } from '../../data/missionReference';
 import { useMemo, useState } from 'react';
 import { Box, Stack, Typography } from '../../ui/system';
 import { useI18n } from '../../i18n/I18nContext';
@@ -18,7 +20,7 @@ const clean = (text: string) => text.replace(/<\/?EM\d*>/g, '').replace(/~missio
 const searchable = (text: string) => text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const BLOCKERS: Record<string, [string, string]> = {
   'gated-standing-transition': ['A rank transition needs an additional unlock.', 'Un changement de rang exige un déblocage supplémentaire.'],
-  'hidden-contract': ['This contract is hidden in the mission interface.', 'Ce contrat est masqué dans l’interface des missions.'],
+  'hidden-contract': ['Hidden in mobiGlas.', 'Contrat masqué dans le mobiGlas.'],
   'linear-series-order-unmodeled': ['Its position in a mission series is not modeled.', 'Sa place dans une série de missions n’est pas modélisée.'],
   'not-for-release': ['Marked as unreleased in the source.', 'Marqué comme non publié dans les fichiers.'],
   'personal-cooldown-unmodeled': ['Its personal cooldown is not modeled.', 'Son délai personnel de réapparition n’est pas modélisé.'],
@@ -31,7 +33,8 @@ const BLOCKERS: Record<string, [string, string]> = {
   'work-in-progress': ['Marked as work in progress in the source.', 'Marqué comme en développement dans les fichiers.'],
 };
 
-function ContractDetails({ mission, tracks, tagTitles }: {
+function ContractDetails({ mission, tracks, tagTitles, route }: {
+  route?: Route;
   mission: MissionIntelligenceMission;
   tracks: Map<string, MissionIntelligenceTrack>;
   tagTitles: Map<string, string[]>;
@@ -48,6 +51,7 @@ function ContractDetails({ mission, tracks, tagTitles }: {
   return <Stack spacing={1.75}>
     <Typography variant="body2" sx={{ color: 'text.secondary', whiteSpace: 'pre-line', lineHeight: 1.7 }}>{mission.description ? clean(mission.description) : t('No localized briefing found.', 'Aucun briefing localisé trouvé.', 'Kein lokalisiertes Briefing gefunden.')}</Typography>
     {mission.description?.includes('~mission(') && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{t('Ellipses represent destinations, targets or quantities assigned in game.', 'Les points de suspension représentent les destinations, cibles ou quantités attribuées en jeu.', 'Auslassungspunkte stehen für Orte, Ziele oder Mengen, die im Spiel zugewiesen werden.')}</Typography>}
+    <MissionRoute route={route} />
     {rewards.length > 0 ? <Box sx={{ overflowX: 'auto' }}><Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', '& th, & td': { textAlign: 'left', p: 1, borderBottom: '1px solid', borderColor: 'ui.border' } }}>
       <thead><tr><th>{t('Reputation', 'Réputation', 'Ruf')}</th><th>{t('Success', 'Réussite', 'Erfolg')}</th><th>{t('Failure', 'Échec', 'Fehlschlag')}</th><th>{t('Abandon', 'Abandon', 'Abbruch')}</th></tr></thead>
       <tbody>{rewards.map((id) => <tr key={id}><td>{trackName(id)}</td><td>{number(knownSum(id, 'success'))}</td><td>{number(knownSum(id, 'failure'))}</td><td>{number(knownSum(id, 'abandon'))}</td></tr>)}</tbody>
@@ -78,6 +82,8 @@ function ContractDetails({ mission, tracks, tagTitles }: {
 
 function DirectoryExplorer({ data }: { data: MissionIntelligenceData }) {
   const { t } = useI18n();
+  const directory = matchesMissionReference(data.build) ? routes : null;
+  const [board, setBoard] = useState('all');
   const [query, setQuery] = useState('');
   const [employer, setEmployer] = useState('all');
   const [system, setSystem] = useState('all');
@@ -94,10 +100,11 @@ function DirectoryExplorer({ data }: { data: MissionIntelligenceData }) {
   const visible = useMemo(() => {
     const terms = searchable(query).split(/\s+/).filter(Boolean);
     return data.missions.filter((mission) => (includeUnreleased || (!mission.notForRelease && !mission.workInProgress))
+      && (board === 'all' || directory?.[mission.id]?.board === board)
       && (employer === 'all' || mission.employer === employer) && (system === 'all' || mission.systems.includes(system))
-      && terms.every((term) => searchable([mission.title, mission.debugName, mission.employer, ...mission.systems].join(' ')).includes(term)))
+      && terms.every((term) => searchable([mission.title, mission.debugName, mission.employer, boardName(directory?.[mission.id]), directory?.[mission.id]?.guild, ...mission.systems].join(' ')).includes(term)))
       .sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
-  }, [data, query, employer, system, includeUnreleased]);
+  }, [data, query, employer, system, includeUnreleased, board, directory]);
   const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const currentPage = Math.min(page, pages - 1);
   const first = currentPage * PAGE_SIZE;
@@ -112,15 +119,20 @@ function DirectoryExplorer({ data }: { data: MissionIntelligenceData }) {
         <AppSelect label={t('Employer', 'Employeur')} filterable value={employer} options={[{ value: 'all', label: t('All employers', 'Tous les employeurs', 'Alle Auftraggeber') }, ...employers.map((name) => ({ value: name, label: name }))]} onValueChange={(value) => { setEmployer(value ?? 'all'); setPage(0); }} />
         <AppSelect label={t('System', 'Système')} value={system} options={[{ value: 'all', label: t('All systems', 'Tous les systèmes', 'Alle Systeme') }, ...systems.map((name) => ({ value: name, label: name }))]} onValueChange={(value) => { setSystem(value ?? 'all'); setPage(0); }} />
       </Box>
+      {directory && <AppSelect label={t('Mission board', 'Tableau de missions', 'Missionstafel')} value={board}
+        options={[{ value: 'all', label: t('All channels', 'Tous les canaux', 'Alle Kanäle') },
+          { value: 'Career', label: 'Guild Hall' }, { value: 'Notice', label: 'Notice Board' }]}
+        onValueChange={value => { setBoard(value ?? 'all'); setPage(0); }} />}
       <AppCheckbox checked={includeUnreleased} onCheckedChange={(value) => { setIncludeUnreleased(value); setPage(0); }} label={t('Include unreleased and work-in-progress records', 'Inclure les contrats non publiés et en développement', 'Unveröffentlichte und unfertige Einträge einbeziehen')} />
     </Stack></Panel>
     <Typography variant="body2" role="status" sx={{ color: 'text.secondary' }}>{visible.length} / {data.missions.length} {t('contract definitions', 'définitions de contrats', 'Auftragsdefinitionen')} · {t('Presence in this build does not confirm an offer is currently available.', 'La présence dans ce build ne confirme pas qu’une offre est actuellement disponible.', 'Dass ein Auftrag in diesem Build existiert, heißt nicht, dass er gerade angeboten wird.')}</Typography>
     {visible.length === 0 ? <SurfaceState title={t('No matching contracts', 'Aucun contrat correspondant', 'Keine passenden Aufträge')} description={t('Try another search or broaden the filters.', 'Essayez une autre recherche ou élargissez les filtres.', 'Versuche eine andere Suche oder erweitere die Filter.')} />
       : <Stack spacing={1.25}>{visible.slice(first, first + PAGE_SIZE).map((mission) => <Panel key={mission.id} title={clean(mission.title)} subtitle={[mission.employer ?? t('Unknown employer', 'Employeur inconnu'), ...mission.systems].join(' · ')} collapsible defaultCollapsed collapseLabel={t('Inspect contract', 'Consulter le contrat', 'Auftrag ansehen')}
         action={<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+          {directory?.[mission.id]?.board && <AppChip size="small" label={boardName(directory[mission.id])} variant="outlined" />}
           {(mission.notForRelease || mission.workInProgress) && <AppChip size="small" label={t('Unreleased / WIP', 'Non publié / WIP', 'Unveröffentlicht / WIP')} variant="outlined" />}
           {(/~mission\(/.test(mission.title) || ('titleIsTemplated' in mission && mission.titleIsTemplated === true)) && <AppChip size="small" label={t('Dynamic title', 'Nom dynamique', 'Dynamischer Titel')} variant="outlined" />}
-        </Box>}><ContractDetails mission={mission} tracks={tracks} tagTitles={tagTitles} /></Panel>)}</Stack>}
+        </Box>}><ContractDetails route={directory?.[mission.id]} mission={mission} tracks={tracks} tagTitles={tagTitles} /></Panel>)}</Stack>}
     {visible.length > PAGE_SIZE && <Box component="nav" aria-label={t('Contract pages', 'Pages des contrats', 'Auftragsseiten')} sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
       <AppButton disabled={currentPage === 0} variant="secondary" onClick={() => setPage(currentPage - 1)}>{t('Previous', 'Précédent', 'Zurück')}</AppButton>
       <Typography variant="body2">{first + 1}–{Math.min(first + PAGE_SIZE, visible.length)} / {visible.length}</Typography>
