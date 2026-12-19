@@ -32,7 +32,7 @@ export function MissionOperationShelf() {
   const { t } = useI18n();
   const { data, loading, error, retry } = useMissionSnapshot<MissionOperationsData>('operations');
   return <section className="mission-operation-shelf" aria-label={t('Operations & events', 'Opérations & événements', 'Operationen & Events')}>
-    <div className="mission-section-heading"><h2>{t('Operations & events', 'Opérations & événements', 'Operationen & Events')}</h2><span>{t('Unlocks, blueprints & walkthroughs', 'Déblocages, blueprints & parcours', 'Freischaltungen, Blueprints & Abläufe')}</span></div>
+    <div className="mission-section-heading"><h2>{t('Operations & events', 'Opérations & événements', 'Operationen & Events')}</h2></div>
     {loading ? <SurfaceState tone="loading" title={t('Loading operations…', 'Chargement des opérations…', 'Operationen werden geladen…')} /> : error || !data ? <SurfaceState tone="error" title={t('Operations unavailable', 'Opérations indisponibles', 'Operationen nicht verfügbar')} actionLabel={t('Retry', 'Réessayer', 'Erneut versuchen')} onAction={retry} /> : <div className="mission-operation-shelf-cards">{data.operations.map((operation) => <OperationCard key={operation.id} operation={operation} />)}</div>}
   </section>;
 }

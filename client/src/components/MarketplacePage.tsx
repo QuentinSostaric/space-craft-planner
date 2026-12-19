@@ -7,7 +7,6 @@ import { AppButton } from "./ui/controls";
 import { AppAlert, SurfaceState } from "./ui/feedback";
 import { PageHeader } from "./ui/page/PageHeader";
 import { PageLayout } from "./ui/page/PageLayout";
-import { AppChip } from "./ui/data-display/AppChip";
 import { CraftRequestDialog } from "./organizations";
 import { MarketplaceBrowse } from "./marketplace/MarketplaceBrowse";
 import { MarketplacePublications } from "./marketplace/MarketplacePublications";
@@ -94,18 +93,6 @@ export function MarketplacePage() {
             "Marketplace communautaire",
             "Community-Marktplatz",
           )}
-          description={t(
-            "Your next craft starts with another citizen.",
-            "Votre prochain craft commence avec un autre citoyen.",
-            "Dein nächster Craft beginnt mit einem anderen Citizen.",
-          )}
-          meta={
-            <AppChip
-              label={`${scope.toUpperCase()} · ${t("Player-to-player", "Entre joueurs", "Von Spieler zu Spieler")}`}
-              size="sm"
-              outlined
-            />
-          }
           actions={
             auth.user ? (
               <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
@@ -123,6 +110,21 @@ export function MarketplacePage() {
                     "Meine Craft-Anfragen",
                   )}
                 </AppButton>
+                {auth.account && (
+                  <AppButton
+                    variant="secondary"
+                    disabled={model.loading || model.busy}
+                    onClick={() => {
+                      void model.load();
+                    }}
+                  >
+                    {t(
+                      "Refresh offers",
+                      "Actualiser les offres",
+                      "Angebote aktualisieren",
+                    )}
+                  </AppButton>
+                )}
               </Stack>
             ) : undefined
           }
@@ -208,50 +210,6 @@ export function MarketplacePage() {
                 </Stack>
               </AppAlert>
             )}
-            <Paper
-              sx={{
-                p: 2,
-                display: "flex",
-                alignItems: "center",
-                gap: 2,
-                flexWrap: "wrap",
-              }}
-            >
-              <Box sx={{ flex: "1 1 240px" }}>
-                <AppChip
-                  label={t(
-                    "All Item Fabricator citizens",
-                    "Toute la communauté Item Fabricator",
-                    "Die gesamte Item-Fabricator-Community",
-                  )}
-                  tone="success"
-                  size="sm"
-                />
-                <Typography
-                  variant="body2"
-                  sx={{ mt: 1, color: "text.secondary" }}
-                >
-                  {t(
-                    "Blueprints, resource lots and contributors — including your own published offers.",
-                    "Blueprints, lots de ressources et contributeurs — y compris vos propres offres publiées.",
-                    "Blueprints, Ressourcenlose und Beitragende — einschließlich deiner veröffentlichten Angebote.",
-                  )}
-                </Typography>
-              </Box>
-              <AppButton
-                variant="secondary"
-                disabled={model.loading || model.busy}
-                onClick={() => {
-                  void model.load();
-                }}
-              >
-                {t(
-                  "Refresh offers",
-                  "Actualiser les offres",
-                  "Angebote aktualisieren",
-                )}
-              </AppButton>
-            </Paper>
             {model.actionError && (
               <AppAlert severity="error">{model.actionError}</AppAlert>
             )}

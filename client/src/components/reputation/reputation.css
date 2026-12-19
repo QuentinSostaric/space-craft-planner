@@ -137,7 +137,6 @@ html[data-theme='light'] .rep-page { --rep-lawful: #1d5f9a; --rep-unlawful: #b45
 .rep-tags { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; }
 .rep-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 1px 8px; border: 1px solid var(--sc-border-strong); border-radius: 11px; color: var(--sc-text-secondary); font: 500 11px 'JetBrains Mono', monospace; }
 .rep-tag--req { border-style: dashed; }
-.rep-tag--new { border-color: var(--sc-border-accent); color: var(--sc-primary); }
 .rep-tag--owned { border-color: color-mix(in srgb, var(--sc-success) 50%, transparent); color: var(--sc-success); }
 .rep-empty { margin: 0; padding: 12px 0; border-top: 1px solid var(--sc-border); color: var(--sc-text-secondary); }
 .rep-more { border-top: 1px solid var(--sc-border); }

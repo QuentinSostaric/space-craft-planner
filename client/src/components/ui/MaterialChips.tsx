@@ -78,16 +78,7 @@ export function MaterialChips({ slots, resources, resourceIds, maxVisible = 3 }:
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-      <Typography
-        variant="caption"
-        sx={{
-          fontSize: TEXT_LABEL_SM,
-          color: 'text.secondary',
-          fontWeight: 600,
-        }}
-      >
-        {t('Required materials', 'Matériaux requis')}
-      </Typography>
+      <span className="if-visually-hidden">{t('Required materials', 'Matériaux requis')}</span>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
         {visible.map((mat) => (
           <Box

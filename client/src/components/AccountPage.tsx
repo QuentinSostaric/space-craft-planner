@@ -58,43 +58,26 @@ export function AccountPage() {
     {
       id: 'overview',
       label: t('Overview', 'Aperçu', 'Übersicht'),
-      detail: t(
-        'Your workspace at a glance',
-        'Votre espace en un coup d’œil',
-        'Dein Arbeitsbereich im Überblick',
-      ),
       icon: PersonOutlineOutlinedIcon,
     },
     {
       id: 'inventory',
       label: t('Inventory', 'Inventaire', 'Inventar'),
-      detail: t(
-        'Blueprints, favorites & resources',
-        'Blueprints, favoris et ressources',
-        'Blueprints, Favoriten & Ressourcen',
-      ),
       icon: Inventory2OutlinedIcon,
     },
     {
       id: 'requests',
       label: t('Craft requests', 'Demandes de craft', 'Craft-Anfragen'),
-      detail: t('Coordinate with other crafters', 'Coordonnez vos crafts', 'Crafting gemeinsam planen'),
       icon: HandymanOutlinedIcon,
     },
     {
       id: 'orgs',
       label: t('Organizations', 'Organisations', 'Organisationen'),
-      detail: t('Memberships & sharing', 'Membres et partages', 'Mitgliedschaften & Freigaben'),
       icon: GroupsOutlinedIcon,
     },
     {
       id: 'settings',
       label: t('Settings', 'Paramètres', 'Einstellungen'),
-      detail: t(
-        'Connections, preferences & data',
-        'Connexions, préférences et données',
-        'Verbindungen, Einstellungen & Daten',
-      ),
       icon: TuneIcon,
     },
   ] as const;
@@ -301,7 +284,7 @@ export function AccountPage() {
                     pb: 1,
                   }}
                 >
-                  {sections.map(({ id, label, detail, icon: Icon }) => (
+                  {sections.map(({ id, label, icon: Icon }) => (
                     <Box
                       component="button"
                       type="button"
@@ -356,15 +339,6 @@ export function AccountPage() {
                         >
                           {label}
                         </Box>
-                        {wide && (
-                          <Box
-                            component="span"
-                            aria-hidden="true"
-                            sx={{ display: 'block', fontSize: '.7rem', mt: 0.25, color: 'text.secondary' }}
-                          >
-                            {detail}
-                          </Box>
-                        )}
                       </Box>
                       {id === 'requests' && pendingCraftRequestCount > 0 && (
                         <Box

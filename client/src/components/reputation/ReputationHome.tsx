@@ -49,7 +49,7 @@ function useCards(data: ReputationData): CardModel[] {
 }
 
 function OrganizationCard({ card }: { card: CardModel }) {
-  const { t, legality, tracks, missions, blueprints, contracts } = useReputationText();
+  const { t, tracks, missions, blueprints, contracts } = useReputationText();
   const { organization, track, value } = card;
   const foot = value === null
     ? [organization.contractCount ? contracts(organization.contractCount) : missions(organization.missionCount), card.total ? blueprints(card.total) : null].filter(Boolean).join(' · ')
@@ -57,10 +57,10 @@ function OrganizationCard({ card }: { card: CardModel }) {
   return <InternalLink href={organizationPath(organization)} className="rep-card">
     <span className="rep-card-head">
       <OrganizationMark organization={organization} />
-      <span className="rep-card-name"><strong>{organization.name}</strong><span>{legality(organization.legality)} · {tracks(organization.tracks.length)}</span></span>
+      <span className="rep-card-name"><strong>{organization.name}</strong>{organization.tracks.length > 1 && <span>{tracks(organization.tracks.length)}</span>}</span>
     </span>
     <span className="rep-card-rank">
-      <strong>{value === null ? t('Rank unknown', 'Rang inconnu', 'Rang unbekannt') : rankNameFor(track, value)}{organization.tracks.length > 1 && value !== null && <span> · {track.name}</span>}</strong>
+      {value !== null && <strong>{rankNameFor(track, value)}{organization.tracks.length > 1 && <span> · {track.name}</span>}</strong>}
       <ProvenanceBadge value={card.provenance} />
     </span>
     <RankBar track={track} value={value} />
@@ -192,7 +192,7 @@ export function ReputationHome() {
         <div className="rep-header-copy">
           <span className="rep-eyebrow">{t('Missions', 'Missions', 'Missionen')}</span>
           <h1>{t('Reputation', 'Réputation', 'Ruf')}</h1>
-          <p>{t('Your rank with each organisation, the missions it opens and the blueprints you can earn there.', 'Votre rang auprès de chaque organisation, les missions qu’il ouvre et les blueprints que vous pouvez y gagner.', 'Dein Rang bei jeder Organisation, die Missionen, die er freischaltet, und die Blueprints, die du dort verdienen kannst.')}</p>
+          <p>{t('Ranks, missions and blueprints by organisation.', 'Rangs, missions et blueprints par organisation.', 'Ränge, Missionen und Blueprints nach Organisation.')}</p>
         </div>
         <div className="rep-header-side">
           <div className="rep-known" aria-label={t(`Known ranks: ${known} of ${cards.length} organisations`, `Rangs connus : ${known} organisations sur ${cards.length}`, `Bekannte Ränge: ${known} von ${cards.length} Organisationen`)}>
@@ -240,9 +240,9 @@ export function ReputationHome() {
             })}
 
       <p className="rep-note">{t(
-        `Affinity scales are hidden because the game files give their ranks no names. Mission rules come from build ${MISSION_REFERENCE_BUILD}. Contracts and blueprints come from the selected dataset.`,
-        `Les échelles d’affinité sont masquées car les fichiers du jeu ne nomment pas leurs rangs. Les règles des missions viennent du build ${MISSION_REFERENCE_BUILD}. Les contrats et les blueprints proviennent du jeu de données sélectionné.`,
-        `Affinitätsskalen werden ausgeblendet, da die Spieldateien ihre Ränge nicht benennen. Die Missionsregeln stammen aus Build ${MISSION_REFERENCE_BUILD}. Aufträge und Blueprints stammen aus dem gewählten Datensatz.`,
+        `Mission rules: build ${MISSION_REFERENCE_BUILD}. Affinity scales are hidden: the game files do not name their ranks.`,
+        `Règles des missions : build ${MISSION_REFERENCE_BUILD}. Échelles d’affinité masquées : les fichiers du jeu ne nomment pas leurs rangs.`,
+        `Missionsregeln: Build ${MISSION_REFERENCE_BUILD}. Affinitätsskalen sind ausgeblendet: Die Spieldateien benennen ihre Ränge nicht.`,
       )}</p>
     </div>
     <RankEntryDialog data={data} open={entering} onOpenChange={setEntering} />

@@ -128,10 +128,10 @@ function ContractRow({ contract }: { contract: OperationContract }) {
   return <li className="op-contract">
     <span className="op-contract-title">
       <strong>{resolveMissionTokens(contract.title, lang)}</strong>
-      {pools.length > 0 && <small>{pools.length === 1 ? t('1 blueprint list', '1 liste de blueprints', '1 Blueprint-Liste') : t(`${pools.length} blueprint lists`, `${pools.length} listes de blueprints`, `${pools.length} Blueprint-Listen`)}</small>}
+      {pools.length > 1 && <small>{t(`${pools.length} blueprint lists`, `${pools.length} listes de blueprints`, `${pools.length} Blueprint-Listen`)}</small>}
     </span>
-    <span className="op-contract-fee">{contract.buyInAmount ? t(`${number(contract.buyInAmount)} aUEC buy-in`, `${number(contract.buyInAmount)} aUEC d’accès`, `${number(contract.buyInAmount)} aUEC Zugang`) : t('Payout in game', 'Paiement en jeu', 'Auszahlung im Spiel')}</span>
-    <span className="op-contract-count">{countLabel(lang, blueprintCount, NOUNS.blueprint)}</span>
+    {Boolean(contract.buyInAmount) && <span className="op-contract-fee">{t(`${number(contract.buyInAmount!)} aUEC buy-in`, `${number(contract.buyInAmount!)} aUEC d’accès`, `${number(contract.buyInAmount!)} aUEC Zugang`)}</span>}
+    {blueprintCount > 0 && <span className="op-contract-count">{countLabel(lang, blueprintCount, NOUNS.blueprint)}</span>}
   </li>;
 }
 
@@ -153,9 +153,13 @@ function Contracts({ operation }: { operation: MissionOperation }) {
   }).filter((group) => group.contracts.length);
   const ungrouped = grouped ? operation.contracts.filter((contract) => !grouped.some((group) => group.contracts.includes(contract))) : operation.contracts;
   return <section className="op-section" aria-labelledby="op-contracts-title">
-    <div className="op-section-heading"><h2 id="op-contracts-title">{t('Related contracts', 'Contrats liés', 'Zugehörige Aufträge')}</h2><span>{hidden.length
-      ? t(`${operation.contracts.length} released · ${hidden.length} left out`, `${operation.contracts.length} publié${operation.contracts.length > 1 ? 's' : ''} · ${hidden.length} exclu${hidden.length > 1 ? 's' : ''}`, `${operation.contracts.length} veröffentlicht · ${hidden.length} ausgeschlossen`)
-      : operation.contracts.length}</span></div>
+    <div className="op-section-heading"><h2 id="op-contracts-title">{t('Related contracts', 'Contrats liés', 'Zugehörige Aufträge')}</h2><span>{[
+      hidden.length
+        ? t(`${operation.contracts.length} released · ${hidden.length} left out`, `${operation.contracts.length} publié${operation.contracts.length > 1 ? 's' : ''} · ${hidden.length} exclu${hidden.length > 1 ? 's' : ''}`, `${operation.contracts.length} veröffentlicht · ${hidden.length} ausgeschlossen`)
+        : operation.contracts.length,
+      // Said once for the list; contracts with an access fee show it on their own line.
+      operation.contracts.some((contract) => !contract.buyInAmount) && t('payout set in game', 'paiement fixé en jeu', 'Auszahlung im Spiel festgelegt'),
+    ].filter(Boolean).join(' · ')}</span></div>
     {grouped?.map((group) => <section key={group.label} className="op-contract-group" aria-label={group.label}>
       <h3 className="op-further-title">{group.label}<small>{group.meta}</small></h3>
       <ul className="op-contracts">{group.contracts.map((contract) => <ContractRow key={contract.id} contract={contract} />)}</ul>
@@ -269,11 +273,14 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
               `${progress.requiredDone} / ${progress.requiredTotal} ready`,
               `${progress.requiredDone} / ${progress.requiredTotal} prêt${progress.requiredDone > 1 ? 's' : ''}`,
               `${progress.requiredDone} / ${progress.requiredTotal} bereit`,
-            ) : t(
-              `${progress.requiredDone} of ${progress.requiredTotal} required steps completed`,
-              `${progress.requiredDone} étape${progress.requiredDone > 1 ? 's' : ''} requise${progress.requiredDone > 1 ? 's' : ''} sur ${progress.requiredTotal} terminée${progress.requiredDone > 1 ? 's' : ''}`,
-              `${progress.requiredDone} von ${progress.requiredTotal} erforderlichen Schritten abgeschlossen`,
-            )}</span>
+            ) : <>
+              <span aria-hidden="true">{progress.requiredDone} / {progress.requiredTotal}</span>
+              <span className="if-visually-hidden">{t(
+                `${progress.requiredDone} of ${progress.requiredTotal} required steps completed`,
+                `${progress.requiredDone} étape${progress.requiredDone > 1 ? 's' : ''} requise${progress.requiredDone > 1 ? 's' : ''} sur ${progress.requiredTotal} terminée${progress.requiredDone > 1 ? 's' : ''}`,
+                `${progress.requiredDone} von ${progress.requiredTotal} erforderlichen Schritten abgeschlossen`,
+              )}</span>
+            </>}</span>
           </div>
           <div className="op-progress" role="progressbar" aria-label={t('Operation progress', 'Progression de l’opération', 'Fortschritt der Operation')} aria-valuemin={0} aria-valuemax={progress.requiredTotal || 1} aria-valuenow={progress.requiredDone}
             aria-valuetext={t(`${progress.requiredDone} of ${progress.requiredTotal} required steps`, `${progress.requiredDone} étape${progress.requiredDone > 1 ? 's' : ''} requise${progress.requiredDone > 1 ? 's' : ''} sur ${progress.requiredTotal}`, `${progress.requiredDone} von ${progress.requiredTotal} erforderlichen Schritten`)}>
@@ -326,7 +333,7 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
                   : <AppButton variant="primary" className="op-complete" onClick={complete} endIcon={<i className="pi pi-check" aria-hidden="true" />}>{completeLabel}</AppButton>}
                 <AppButton variant="secondary" className="op-reset" disabled={!progress.checked.length} onClick={() => { progress.reset(); setInspecting(false); setNotice(t('Progress reset.', 'Progression réinitialisée.', 'Fortschritt zurückgesetzt.')); }}>{t('Reset', 'Réinitialiser', 'Zurücksetzen')}</AppButton>
               </div>
-              <p className="op-objective-status" role="status">{notice || t('Progress saved on this device.', 'Progression enregistrée sur cet appareil.', 'Fortschritt auf diesem Gerät gespeichert.')}</p>
+              <p className="op-objective-status" role="status">{notice || (progress.checked.length > 0 && t('Progress saved on this device.', 'Progression enregistrée sur cet appareil.', 'Fortschritt auf diesem Gerät gespeichert.'))}</p>
               {nextOpen && <p className="op-up-next"><span>{t('Then', 'Ensuite', 'Danach')}</span>{text(nextOpen.step.title)}</p>}
             </div>
           </div> : <p>{t('No objectives available.', 'Aucun objectif disponible.', 'Keine Ziele verfügbar.')}</p>}
@@ -338,8 +345,11 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
 
     <div className="op-row">
       <OperationUnlockPanel operation={operation} buildNumber={buildNumber} />
-      <Prep operation={operation} buildNumber={buildNumber} />
-      <GroupAdvice operation={operation} />
+      {/* Tactical Strike Groups: "Build the fleet" already lists the same loadout and roles, with the same checkboxes. */}
+      {operation.id !== 'tactical-strike-groups' && <>
+        <Prep operation={operation} buildNumber={buildNumber} />
+        <GroupAdvice operation={operation} />
+      </>}
     </div>
 
     <OperationBlueprintRewards operation={operation} buildNumber={buildNumber} />

@@ -23,7 +23,7 @@ export const EXTRA_NOTICES: Record<string, Text3[]> = {
     { en: 'Availability period: [not announced]. starcitizen.tools lists it as “Active”.', fr: 'Durée de disponibilité : [non annoncée]. starcitizen.tools l’indique « Active ».', de: 'Verfügbarkeitszeitraum: [nicht angekündigt]. starcitizen.tools führt sie als „Active“.' },
   ],
   'tactical-strike-groups': [
-    { en: 'Some components resist energy weapons: bring ballistics or ordnance. starcitizen.tools also reports relays hardened against energy and cooling units hardened against ballistics.', fr: 'Certains composants résistent aux armes à énergie : prévoyez du balistique ou des explosifs. starcitizen.tools signale aussi des relais durcis contre l’énergie et un refroidissement durci contre le balistique.', de: 'Einige Komponenten widerstehen Energiewaffen: Nimm ballistische Waffen oder Sprengstoff mit. Laut starcitizen.tools sind die Relais gegen Energie und die Kühlung gegen ballistische Waffen gehärtet.' },
+    { en: 'Relays hardened against energy, cooling units hardened against ballistics (starcitizen.tools).', fr: 'Relais durcis contre l’énergie, refroidissement durci contre le balistique (starcitizen.tools).', de: 'Relais gegen Energie gehärtet, Kühlung gegen ballistische Waffen gehärtet (starcitizen.tools).' },
     { en: 'Distortion in the tunnels: move fast inside (in-game briefing).', fr: 'Distorsion dans les tunnels : agissez vite à l’intérieur (briefing en jeu).', de: 'Verzerrung in den Tunneln: Handle drinnen schnell (Briefing im Spiel).' },
     { en: 'Vanduul fighters and a Mauler can arrive after the assault (starcitizen.tools); the Mauler bonus contract is not released in this build.', fr: 'Des chasseurs vanduul et un Mauler peuvent arriver après l’assaut (starcitizen.tools) ; le contrat bonus Mauler n’est pas publié dans ce build.', de: 'Nach dem Angriff können Vanduul-Jäger und ein Mauler auftauchen (starcitizen.tools); der Mauler-Bonusauftrag ist in diesem Build nicht veröffentlicht.' },
   ],
@@ -32,9 +32,6 @@ export const EXTRA_NOTICES: Record<string, Text3[]> = {
   ],
   'storm-breaker': [
     { en: 'Radiation: exposure builds up, so wear a resistant suit (4.2.0 patch notes).', fr: 'Radiation : l’exposition s’accumule, il faut une tenue résistante (notes de version 4.2.0).', de: 'Strahlung: Die Belastung summiert sich, trage also einen resistenten Anzug (Patchnotes 4.2.0).' },
-  ],
-  hathor: [
-    { en: 'Rayari thresholds apply to the gem orders, not to site access or Foxwell contracts.', fr: 'Les seuils Rayari concernent les commandes de gemmes, pas l’accès aux sites ni les contrats Foxwell.', de: 'Die Rayari-Schwellen gelten für die Edelstein-Aufträge, nicht für den Zugang zu den Anlagen oder die Foxwell-Aufträge.' },
   ],
   jumptown: [
     { en: 'Lawful delivery: the data names the “destination administrative goods terminal”, the comm-links the “nearest security post”. Follow the contract marker.', fr: 'Livraison légale : « terminal de marchandises administratif de destination » selon les données, « poste de sécurité le plus proche » selon les comm-links. Suivez le marqueur du contrat.', de: 'Legale Lieferung: Laut Daten das „administrative Warenterminal am Zielort“, laut Comm-Links der „nächste Sicherheitsposten“. Folge der Markierung des Auftrags.' },

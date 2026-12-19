@@ -484,10 +484,7 @@ export function FabricatorPage() {
     () => blueprints.find((bp) => bp.id === selectedId) ?? null,
     [blueprints, selectedId],
   );
-  useBreadcrumb(
-    selected ? [{ label: t('Blueprints', 'Blueprints', 'Blueprints'), href: '/blueprints' }, { label: selected.name }] : null,
-    t('Local simulation · nothing is saved until you add it to the planner', 'Simulation locale · rien n’est enregistré sans ajout au planificateur', 'Lokale Simulation · nichts wird gespeichert, bis du es zum Planer hinzufügst'),
-  );
+  useBreadcrumb(selected ? [{ label: t('Blueprints', 'Blueprints', 'Blueprints'), href: '/blueprints' }, { label: selected.name }] : null);
   const detailReady = Boolean(selected?.detailsLoaded);
 
   // Home and item detail share the shell view, so the shell cannot reset this scroll itself.
@@ -958,7 +955,6 @@ export function FabricatorPage() {
               label={t('Reputation needed', 'Réputation requise', 'Benötigter Ruf')}
               value={entry ? minimumStanding?.standingName ?? t('None', 'Aucune', 'Keiner') : '—'}
               loading={!missionRewards}
-              hint={t('to unlock a direct drop', 'pour débloquer une récompense directe', 'für eine direkte Belohnung')}
               icon={<VerifiedUserOutlinedIcon />}
             />
             <KpiTile
@@ -977,7 +973,6 @@ export function FabricatorPage() {
             <KpiTile
               label={t('Craft time', 'Temps de fabrication', 'Fertigungszeit')}
               value={craftTimeLabel}
-              hint={totalRequiredScu > 0 ? `${formatResourceQuantity(totalRequiredScu, 'scu', lang)} ${t('materials', 'de matériaux', 'Material')}` : undefined}
               icon={<AccessTimeOutlinedIcon />}
             />
           </Box>
@@ -994,15 +989,15 @@ export function FabricatorPage() {
             {detailReady ? (
               <BentoPanel
                 id="craft-configure" title={t('Craft simulator', 'Simulateur de fabrication', 'Fertigungssimulator')}
-                note={t('material quality · 0–1000', 'qualité des matériaux · 0–1000', 'Materialqualität · 0–1000')}
+                note="0–1000"
                 span={7}
                 right={
                   <>
-                    <Typography
-                      sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: allSlotsValid ? 'success.main' : 'warning.main' }}
-                    >
-                      {validSlotCount}/{selected.slots.length} {t('valid', 'valides')}
-                    </Typography>
+                    {!allSlotsValid && (
+                      <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'warning.main' }}>
+                        {validSlotCount}/{selected.slots.length} {t('valid', 'valides')}
+                      </Typography>
+                    )}
                     <Box sx={{ display: 'inline-flex', border: `1px solid ${theme.palette.ui.borderStrong}`, borderRadius: 'var(--sc-radius-panel)', overflow: 'hidden' }}>
                       <ButtonBase onClick={() => fillSlots(500)} title={t('Set every slot to 500', 'Mettre tous les slots à 500', 'Alle Slots auf 500 setzen')} sx={ghostButtonSx}>
                         500
@@ -1038,7 +1033,7 @@ export function FabricatorPage() {
                   ))}
                 </Box>
                 <RecipeAlternatives slots={selected.slots} />
-                <SlotTableHint />
+                <SlotTableHint slots={selected.slots} />
               </BentoPanel>
             ) : (
               <Skeleton variant="rectangular" height={280} sx={{ borderRadius: 'var(--sc-radius-panel)', gridColumn: { xs: 'span 12', lg: 'span 7' } }} />
@@ -1048,7 +1043,6 @@ export function FabricatorPage() {
             {detailReady && (
               <BentoPanel
                 id="craft-result" title={t('Projected result', 'Résultat prévu', 'Voraussichtliches Ergebnis')}
-                note={t('base → simulated · difference', 'base → simulation · écart', 'Basis → simuliert · Differenz')}
                 span={5}
                 right={
                   <>
@@ -1103,24 +1097,6 @@ export function FabricatorPage() {
                       }}
                     >
                       {loc(grade.label, lang)}{hasQuality ? ` · Q${qualityScore}` : ''}
-                    </Box>
-                    <Box sx={{ display: 'flex', gap: 1.5, textAlign: 'center' }}>
-                      <Box>
-                        <Typography sx={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: '0.74rem', color: 'text.secondary' }}>
-                          {craftTimeLabel}
-                        </Typography>
-                        <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.disabled' }}>
-                          {t('craft', 'fabrication', 'Fertigung')}
-                        </Typography>
-                      </Box>
-                      <Box>
-                        <Typography sx={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: '0.74rem', color: 'text.secondary' }}>
-                          {totalRequiredScu > 0 ? formatResourceQuantity(totalRequiredScu, 'scu', lang) : '—'}
-                        </Typography>
-                        <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.disabled' }}>
-                          {t('materials', 'matériaux')}
-                        </Typography>
-                      </Box>
                     </Box>
                   </Box>
 
@@ -1310,22 +1286,13 @@ export function FabricatorPage() {
                     </Typography>
                     <BentoHero
                       value={dismantleEffectiveRatio == null ? '—' : `${Math.round(dismantleEffectiveRatio * 100)}%`}
-                      unit={t('estimated', 'estimé', 'geschätzt')}
                       color={theme.palette.domain.orange}
                     />
                   </>
                 }
               >
                 <Box sx={{ px: 1.5, py: 1.125, borderBottom: `1px solid ${theme.palette.ui.border}` }}>
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 1,
-                      mb: 0.5,
-                    }}
-                  >
+                  {!dismantleIsDeterministic && (
                     <Box
                       component="span"
                       sx={{
@@ -1333,6 +1300,7 @@ export function FabricatorPage() {
                         alignItems: 'center',
                         height: 17,
                         px: 0.75,
+                        mb: 0.5,
                         border: `1px solid ${alpha(theme.palette.domain.orange, 0.5)}`,
                         borderRadius: 'var(--sc-radius-control)',
                         backgroundColor: alpha(theme.palette.domain.orange, 0.1),
@@ -1343,47 +1311,31 @@ export function FabricatorPage() {
                         letterSpacing: '0.08em',
                       }}
                     >
-                      {dismantleIsDeterministic
-                        ? t('CALCULATED ESTIMATE', 'ESTIMATION CALCULÉE', 'BERECHNETE SCHÄTZUNG')
-                        : t('VARIABLE RECIPE', 'RECETTE VARIABLE', 'VARIABLES REZEPT')}
+                      {t('VARIABLE RECIPE', 'RECETTE VARIABLE', 'VARIABLES REZEPT')}
                     </Box>
-                    <Typography sx={{ fontFamily: FONT_MONO, fontSize: '0.6875rem', color: 'text.disabled' }}>
-                      {qty > 1 ? t(`${qty} items`, `${qty} objets`, `${qty} Objekte`) : t('per item', 'par objet', 'pro Objekt')}
-                    </Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1 }}>
+                  )}
+                  <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 1, rowGap: 0.25 }}>
                     <Typography sx={{ fontSize: '0.72rem', fontWeight: 700 }}>
                       {dismantleIsDeterministic
                         ? t(
-                            `Minimum recipe composition × ${Math.round(dismantleEfficiency * 100)}% base efficiency`,
-                            `Composition minimale de la recette × ${Math.round(dismantleEfficiency * 100)} % d’efficacité de base`,
+                            `Theoretical minimum: recipe × ${Math.round(dismantleEfficiency * 100)}%`,
+                            `Minimum théorique : recette × ${Math.round(dismantleEfficiency * 100)} %`,
+                            `Theoretisches Minimum: Rezept × ${Math.round(dismantleEfficiency * 100)} %`,
                           )
                         : t(
                             'This recipe contains a material choice, so it has no single return estimate.',
-                            'Cette recette contient un choix de matériaux : elle n’a donc pas d’estimation unique.',
+                            'Cette recette contient un choix de matériaux : elle n’a donc pas d’estimation unique.',
                           )}
                     </Typography>
                     {dismantleIsDeterministic && (
                       <Typography sx={{ flexShrink: 0, fontFamily: FONT_MONO, fontSize: '0.6875rem', fontWeight: 800, color: theme.palette.domain.orange }}>
-                        ≈ {formatResourceQuantity(dismantleTotalYieldScu, 'scu', lang)}
+                        ≈ {formatResourceQuantity(dismantleTotalYieldScu, 'scu', lang)}{' '}
+                        <Box component="span" sx={{ fontWeight: 400, color: 'text.disabled' }}>
+                          {qty > 1 ? t(`for ${qty} items`, `pour ${qty} objets`, `für ${qty} Objekte`) : t('per item', 'par objet', 'pro Objekt')}
+                        </Box>
                       </Typography>
                     )}
                   </Box>
-                  {dismantleIsDeterministic && (
-                    <Typography
-                      sx={{
-                        fontFamily: FONT_MONO,
-                        fontSize: '0.6875rem',
-                        color: 'text.disabled',
-                        mt: 0.375,
-                      }}
-                    >
-                      {t(
-                        'The game provides the efficiency and blacklist; material amounts are inferred from the blueprint composition.',
-                        'Le jeu fournit l’efficacité et les matériaux exclus ; les quantités sont déduites de la composition du blueprint.',
-                      )}
-                    </Typography>
-                  )}
                 </Box>
 
                 {dismantleIsDeterministic && (
@@ -1401,7 +1353,7 @@ export function FabricatorPage() {
                       <span />
                       <Typography sx={materialHeadSx}>{t('Material', 'Matériau', 'Material')}</Typography>
                       <Typography sx={{ ...materialHeadSx, textAlign: 'right' }}>{t('Recipe', 'Recette', 'Rezept')}</Typography>
-                      <Typography sx={{ ...materialHeadSx, textAlign: 'right' }}>{t('Estimate', 'Estimation', 'Schätzung')}</Typography>
+                      <Typography sx={{ ...materialHeadSx, textAlign: 'right' }}>{t('Returned', 'Rendu', 'Ertrag')}</Typography>
                     </Box>
                     {dismantleRows.map((entry) => (
                       <Box
@@ -1464,8 +1416,9 @@ export function FabricatorPage() {
                         'Tous les matériaux de cette recette sont exclus du démontage : il ne rend rien.',
                       )
                     : t(
-                        'Nominal estimate only. The actual crafted instance may contain more allocated material; blacklisted resources always return zero.',
-                        'Estimation nominale uniquement. L’objet fabriqué peut contenir davantage de matière ; les ressources exclues ne rendent jamais rien.',
+                        'The crafted item may contain more material.',
+                        'L’objet fabriqué peut contenir davantage de matière.',
+                        'Das hergestellte Objekt kann mehr Material enthalten.',
                       )}
                 </Typography>
               </BentoPanel>

@@ -78,13 +78,6 @@ export function AccountOverviewPanel({ model }: { model: AccountController }) {
         <Typography component="h2" sx={{ fontSize: '1.4rem', fontFamily: FONT_DISPLAY, fontWeight: 750 }}>
           {t('Your workspace', 'Votre espace', 'Dein Bereich')}
         </Typography>
-        <Typography variant="body2" sx={{ mt: 0.5, color: 'text.secondary' }}>
-          {t(
-            'Everything you own and everyone you craft with, in one place.',
-            'Tout ce que vous possédez et les personnes avec qui vous fabriquez, au même endroit.',
-            'Deine Sammlung und deine Crafting-Kontakte an einem Ort.',
-          )}
-        </Typography>
       </Box>
       <Box
         sx={{
@@ -173,13 +166,6 @@ export function AccountOverviewPanel({ model }: { model: AccountController }) {
                   ? 'Une demande de fabrication attend votre réponse'
                   : `${pendingCraftRequestCount} demandes de fabrication attendent votre réponse`,
                 `${pendingCraftRequestCount} Craft-Anfragen warten auf deine Antwort`,
-              )}
-            </Typography>
-            <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
-              {t(
-                'Review the blueprint and resource arrangement before accepting.',
-                'Vérifiez le blueprint et les ressources prévues avant d’accepter.',
-                'Prüfe Blueprint und Ressourcenabsprache, bevor du annimmst.',
               )}
             </Typography>
           </Box>

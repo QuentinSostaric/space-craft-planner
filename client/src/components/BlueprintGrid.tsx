@@ -258,6 +258,7 @@ export const BlueprintCard = memo(function BlueprintCard({
   isInInventory,
   isObtainable,
   isCompared = false,
+  buildShownAbove = false,
   organizationShareAction,
   extraQuickActions,
   resources,
@@ -276,6 +277,8 @@ export const BlueprintCard = memo(function BlueprintCard({
   isObtainable?: boolean;
   /** The blueprint sits in the comparison tray. */
   isCompared?: boolean;
+  /** The list already heads this group with its build: the card does not repeat it. */
+  buildShownAbove?: boolean;
   organizationShareAction?: {
     selected: boolean;
     busy?: boolean;
@@ -432,7 +435,7 @@ export const BlueprintCard = memo(function BlueprintCard({
             {isObtainable && <Box component="span" sx={{ color: 'secondary.main' }}>{t('Mission', 'Mission', 'Mission')}</Box>}
           </Box>
 
-          {blueprint.introducedInBuild && (
+          {!buildShownAbove && blueprint.introducedInBuild && (
             <Typography sx={{ color: 'text.disabled', fontSize: TEXT_LABEL }}>
               {blueprint.introductionIsBaseline
                 ? t('Observed by build', 'Présent dès la build', 'Seit Build beobachtet')
@@ -588,6 +591,7 @@ export const BlueprintCard = memo(function BlueprintCard({
   prev.isInInventory === next.isInInventory &&
   prev.actionsAlwaysVisible === next.actionsAlwaysVisible &&
   prev.isObtainable === next.isObtainable &&
+  prev.buildShownAbove === next.buildShownAbove &&
   prev.isCompared === next.isCompared &&
   prev.onToggleCompare === next.onToggleCompare &&
   prev.organizationShareAction?.selected === next.organizationShareAction?.selected &&
@@ -1052,6 +1056,53 @@ export function BlueprintGrid() {
   // loading the next batch while scrolling keeps the same key, so nothing replays.
   const resultsKey = `${catalogueView}|${blueprintSort}|${filteredBlueprints.length}|${filteredBlueprints[0]?.id ?? ''}|${filteredBlueprints[filteredBlueprints.length - 1]?.id ?? ''}`;
 
+  // Newest first reads build by build, so each build is named once above its
+  // cards. Any other order mixes builds and each card keeps its own line.
+  const visibleBlueprints = filteredBlueprints.slice(0, visibleCount);
+  const buildGroups = blueprintSort !== 'newest-desc' ? null : visibleBlueprints.reduce<Blueprint[][]>((groups, blueprint) => {
+    const last = groups[groups.length - 1];
+    if (last && (last[0].introducedInBuild ?? null) === (blueprint.introducedInBuild ?? null)) last.push(blueprint);
+    else groups.push([blueprint]);
+    return groups;
+  }, []);
+  const buildHeading = (blueprint: Blueprint) => !blueprint.introducedInBuild
+    ? t('Build unknown', 'Build inconnue', 'Build unbekannt')
+    : `${blueprint.introductionIsBaseline
+      ? t('Observed by build', 'Présent dès la build', 'Seit Build beobachtet')
+      : t('Catalogue since build', 'Catalogue depuis la build', 'Im Katalog seit Build')} ${blueprint.introducedInBuild}`;
+  const renderBlueprints = (blueprints: Blueprint[], offset: number, label: string) => (
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: catalogueView === 'rows' ? 'repeat(auto-fill, minmax(min(470px, 100%), 1fr))' : 'repeat(auto-fill, minmax(min(var(--workspace-card-width), 100%), 1fr))',
+        gap: 'var(--workspace-gap)',
+      }}
+      role="list"
+      aria-label={label}
+      className={catalogueView === 'rows' ? 'workspace-blueprint-register sc-stagger' : 'sc-stagger'}
+    >
+      {blueprints.map((blueprint, index) => (
+        <BlueprintCard
+          key={blueprint.id}
+          blueprint={blueprint}
+          isActive={activeBlueprint?.id === blueprint.id}
+          isFavorite={favoriteIdSet.has(blueprint.id)}
+          isInInventory={inventoryIdSet.has(blueprint.id)}
+          // The "Obtainable" view holds nothing but mission rewards: the tag would repeat its name.
+          isObtainable={librarySegment !== 'obtainable' && obtainableIds.has(blueprint.id)}
+          isCompared={comparedIds.has(blueprint.id)}
+          buildShownAbove={buildGroups !== null}
+          resources={resources}
+          priority={offset + index < initialCount}
+          onSelect={handleSelectBlueprint}
+          onToggleFavorite={toggleFavorite}
+          onToggleInventory={handleToggleInventory}
+          onToggleCompare={handleToggleCompare}
+        />
+      ))}
+    </Box>
+  );
+
   return (
     <PageLayout
       width="wide"
@@ -1059,11 +1110,6 @@ export function BlueprintGrid() {
     >
       <PageHeader
         title={t('Blueprints', 'Blueprints', 'Blueprints')}
-        description={t(
-          'Browse craftable items, simulate their quality and prepare your materials.',
-          'Parcourez les objets fabricables, simulez leur qualité et préparez vos matériaux.',
-          'Durchsuche herstellbare Objekte, simuliere ihre Qualität und bereite deine Materialien vor.',
-        )}
         actions={(
           <HeaderStats
             label={t('Library summary', 'Résumé de la bibliothèque', 'Bibliotheksübersicht')}
@@ -1122,34 +1168,15 @@ export function BlueprintGrid() {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               {hasVisibleBlueprints && (
                 <Box>
-                  <Box
-                    key={resultsKey}
-                    sx={{
-                      display: 'grid',
-                      gridTemplateColumns: catalogueView === 'rows' ? 'repeat(auto-fill, minmax(min(470px, 100%), 1fr))' : 'repeat(auto-fill, minmax(min(var(--workspace-card-width), 100%), 1fr))',
-                      gap: 'var(--workspace-gap)',
-                    }}
-                    role="list"
-                    aria-label={t('Blueprint list', 'Liste des blueprints', 'Blueprint-Liste')}
-                    className={catalogueView === 'rows' ? 'workspace-blueprint-register sc-stagger' : 'sc-stagger'}
-                  >
-                    {filteredBlueprints.slice(0, visibleCount).map((blueprint, index) => (
-                      <BlueprintCard
-                        key={blueprint.id}
-                        blueprint={blueprint}
-                        isActive={activeBlueprint?.id === blueprint.id}
-                        isFavorite={favoriteIdSet.has(blueprint.id)}
-                        isInInventory={inventoryIdSet.has(blueprint.id)}
-                        isObtainable={obtainableIds.has(blueprint.id)}
-                        isCompared={comparedIds.has(blueprint.id)}
-                        resources={resources}
-                        priority={index < initialCount}
-                        onSelect={handleSelectBlueprint}
-                        onToggleFavorite={toggleFavorite}
-                        onToggleInventory={handleToggleInventory}
-                        onToggleCompare={handleToggleCompare}
-                      />
-                    ))}
+                  <Box key={resultsKey} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    {buildGroups
+                      ? buildGroups.map((group) => (
+                        <Box key={group[0].introducedInBuild ?? 'unknown'} component="section" aria-label={buildHeading(group[0])} sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                          <Typography component="h2" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>{buildHeading(group[0])}</Typography>
+                          {renderBlueprints(group, visibleBlueprints.indexOf(group[0]), t('Blueprint list', 'Liste des blueprints', 'Blueprint-Liste'))}
+                        </Box>
+                      ))
+                      : renderBlueprints(visibleBlueprints, 0, t('Blueprint list', 'Liste des blueprints', 'Blueprint-Liste'))}
                   </Box>
                   {/* Sentinel: triggers next batch when it enters the scroll container */}
                   {visibleCount < filteredBlueprints.length && (
