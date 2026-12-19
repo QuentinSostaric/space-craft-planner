@@ -158,3 +158,11 @@ regexes = [
   '''^storm_datafac_datapad5_m1_body$''',
   '''^storm_resfac_datapad1_m2_body$''',
 ]
+
+# Public Star Map location ID of Maria Pure of Heart, from the LIVE catalogue.
+[[rules.allowlists]]
+description = "Lorville hospital location in the HUD map resolution test"
+condition = "AND"
+paths = ['''^client/src/overlay/questPlaces\.test\.ts$''']
+regexTarget = "secret"
+regexes = ['''^hospital_stanton1_lorville$''']
