@@ -1,4 +1,5 @@
 import type {
+  AcquisitionContract,
   AcquisitionGraphEntry,
   AcquisitionStanding,
   AggregatedResource,
@@ -706,6 +707,26 @@ export function getMaterialProviders(
 
 export function ls(en: string, fr: string, de?: string): LocalizedString {
   return { en, fr, de };
+}
+
+export function contractTopStanding(contract: AcquisitionContract): AcquisitionStanding | null {
+  return (contract.minimumRequiredStandings ?? []).reduce<AcquisitionStanding | null>(
+    (top, gate) => !top || (gate.minReputation ?? 0) > (top.minReputation ?? 0) ? gate : top,
+    null,
+  );
+}
+
+// Each contract must satisfy all its gates, but any one contract can award the blueprint.
+export function minimumDropStanding(entry: AcquisitionGraphEntry): AcquisitionStanding | null {
+  let lowest: AcquisitionStanding | null = null;
+  for (const faction of entry.factions ?? []) {
+    for (const contract of faction.contracts ?? []) {
+      const gate = contractTopStanding(contract);
+      if (!gate) return null;
+      if (!lowest || (gate.minReputation ?? 0) < (lowest.minReputation ?? 0)) lowest = gate;
+    }
+  }
+  return lowest ?? [...(entry.standings ?? [])].sort((a, b) => (a.minReputation ?? 0) - (b.minReputation ?? 0))[0] ?? null;
 }
 
 export function getStandingBucket(value: number | null | undefined): StandingBucket {

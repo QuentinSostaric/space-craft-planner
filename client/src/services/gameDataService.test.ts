@@ -52,3 +52,25 @@ it('keeps older mission datasets usable when optional mission data is absent', a
   expect(payload?.missionRewards?.missionPayouts).toBeNull();
   expect(payload?.missionRewards?.resourceObjectiveIndex).toEqual({});
 });
+
+it('drops the misidentified Freelancer DUR image for the MISC ore pod', async () => {
+  const { fetchPublishedBlueprintDetailById } = await import('./gameDataService');
+  const id = 'bp_craft_cargo_shipmining_pod_moleprospector_btgl';
+  const wrong = { imageUrl: 'https://media.starcitizen.tools/freelancer.webp', sourceSite: 'starcitizen.tools', sourcePageUrl: 'https://starcitizen.tools/Freelancer_DUR' };
+  const logo = { imageUrl: '/misc.svg', sourceSite: null, sourcePageUrl: null };
+  mocks.native.mockResolvedValue({ datasetId: 'live-test', blueprint: { id, media: { image: wrong, primaryVisual: wrong, manufacturerLogo: logo } } });
+  const result = await fetchPublishedBlueprintDetailById('live-test', id);
+  expect(result?.media).toEqual({ image: null, primaryVisual: null, manufacturerLogo: logo });
+});
+
+it('preserves a corrected pod image and other blueprints', async () => {
+  const { fetchPublishedBlueprintDetailById } = await import('./gameDataService');
+  const image = { imageUrl: '/pod.webp', sourceSite: 'starcitizen.tools', sourcePageUrl: 'https://starcitizen.tools/MISC_Enhanced_Ore_Pod' };
+  const media = { image, primaryVisual: image, manufacturerLogo: null };
+  const id = 'bp_craft_cargo_shipmining_pod_moleprospector_btgl';
+  mocks.native.mockResolvedValue({ datasetId: 'live-test', blueprint: { id, media } });
+  expect((await fetchPublishedBlueprintDetailById('live-test', id))?.media).toEqual(media);
+  const otherMedia = { ...media, image: { ...image, sourcePageUrl: 'https://starcitizen.tools/Freelancer_DUR' } };
+  mocks.native.mockResolvedValue({ datasetId: 'live-test', blueprint: { id: 'other', media: otherMedia } });
+  expect((await fetchPublishedBlueprintDetailById('live-test', 'other'))?.media).toEqual(otherMedia);
+});

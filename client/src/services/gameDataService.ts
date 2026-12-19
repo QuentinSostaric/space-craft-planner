@@ -42,8 +42,22 @@ function normalizeBlueprint(
   blueprint: Blueprint,
   detailsLoadedDefault: boolean,
 ): Blueprint {
+  // The published pod record points to the Freelancer DUR ship page.
+  // Keep the manufacturer logo until the exporter supplies a verified pod image.
+  const media = blueprint.media;
+  const isFreelancerDur = (asset: NonNullable<Blueprint['media']>['image']) =>
+    asset?.sourceSite === 'starcitizen.tools' &&
+    asset.sourcePageUrl === 'https://starcitizen.tools/Freelancer_DUR';
+  const correctedMedia = blueprint.id === 'bp_craft_cargo_shipmining_pod_moleprospector_btgl' && media
+    ? {
+        ...media,
+        image: isFreelancerDur(media.image) ? null : media.image,
+        primaryVisual: isFreelancerDur(media.primaryVisual) ? null : media.primaryVisual,
+      }
+    : media;
   return {
     ...blueprint,
+    media: correctedMedia,
     slots: (blueprint.slots ?? []).map(normalizeSlot),
     detailsLoaded: blueprint.detailsLoaded ?? detailsLoadedDefault,
   };

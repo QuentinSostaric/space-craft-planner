@@ -14,7 +14,7 @@ import { getMainContentScrollRoot, useInfiniteScroll } from '../hooks/useInfinit
 import { GameIcon } from './ui/GameIcon';
 import { RarityBadge } from './ui/RarityBadge';
 import { MaterialChips } from './ui/MaterialChips';
-import { getObtainableBlueprintIds, getStandingBucket, isResourceSlot, recipeOptions } from '../utils/crafting';
+import { getObtainableBlueprintIds, getStandingBucket, minimumDropStanding, isResourceSlot, recipeOptions } from '../utils/crafting';
 import { compareBlueprintRecency } from '../utils/blueprintRecency';
 import { BlueprintExplorer } from './BlueprintExplorer';
 import { ShipComponentCard } from './ShipComponentCard';
@@ -862,7 +862,7 @@ export function BlueprintGrid() {
         if (acquisitionScaleFilter && !entry.derivedScales.includes(acquisitionScaleFilter)) {
           return false;
         }
-        if (acquisitionStandingFilter !== 'all' && getStandingBucket(entry.maxReputation) !== acquisitionStandingFilter) {
+        if (acquisitionStandingFilter !== 'all' && getStandingBucket(minimumDropStanding(entry)?.minReputation) !== acquisitionStandingFilter) {
           return false;
         }
         return true;

@@ -25,13 +25,14 @@ import {
   formatProbabilityPercent,
   formatResourceQuantity,
   getAcquisitionEntry,
+  contractTopStanding,
+  minimumDropStanding,
 } from '../utils/crafting';
 import { itemSlugFromPathname, navigateToPath, toSlug } from '../utils/slug';
 import { shouldHandleInternalLinkClick } from '../utils/spaLinks';
 import { useBreadcrumb } from '../services/breadcrumb';
 import { qualityGrade } from '../utils/qualityGrade';
 import type {
-  AcquisitionContract,
   AggregatedResource,
   MaterialSourceEntry,
   MaterialSources,
@@ -95,12 +96,6 @@ function writeProgress(map: ProgressMap) {
 function isRealTier(tier: MissionStandingTier): boolean {
   const name = tier.displayName ?? '';
   return name.length > 0 && !name.includes('PLACEHOLDER') && (tier.minReputation ?? -1) >= 0;
-}
-
-function contractTopStanding(contract: AcquisitionContract) {
-  const standings = contract.minimumRequiredStandings ?? [];
-  if (standings.length === 0) return null;
-  return [...standings].sort((a, b) => (b.minReputation ?? 0) - (a.minReputation ?? 0))[0];
 }
 
 function missionContractTopStanding(contract: MissionContract) {
@@ -660,9 +655,7 @@ export function FabricatorPage() {
     ?? (primaryVisualUrl && primaryVisualUrl !== manufacturerLogoUrl ? primaryVisualUrl : null);
   const heroImage = itemRender ?? primaryVisualUrl ?? manufacturerLogoUrl;
   const heroIsManufacturer = !itemRender && Boolean(heroImage);
-  const topStanding = entry?.standings?.length
-    ? [...entry.standings].sort((a, b) => (b.minReputation ?? 0) - (a.minReputation ?? 0))[0]
-    : null;
+  const minimumStanding = entry ? minimumDropStanding(entry) : null;
 
   const validSlotCount = selected
     ? selected.slots.filter((slot) => {
@@ -963,7 +956,7 @@ export function FabricatorPage() {
             />
             <KpiTile
               label={t('Reputation needed', 'Réputation requise', 'Benötigter Ruf')}
-              value={entry ? topStanding?.standingName ?? t('None', 'Aucune', 'Keiner') : '—'}
+              value={entry ? minimumStanding?.standingName ?? t('None', 'Aucune', 'Keiner') : '—'}
               loading={!missionRewards}
               hint={t('to unlock a direct drop', 'pour débloquer une récompense directe', 'für eine direkte Belohnung')}
               icon={<VerifiedUserOutlinedIcon />}
