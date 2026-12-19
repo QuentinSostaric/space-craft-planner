@@ -42,15 +42,22 @@ export function qualityTone(theme: Theme, quality: number | undefined): string {
  */
 const SLOT_GRID = '26px minmax(0, 1fr) auto';
 
-/** Hint under the simulator rows: how to set a value and what the green range means. */
-export function SlotTableHint() {
+/** Lowest quality (as a percentage) from which a slot's modifiers apply. */
+function optimalStartPercent(slot: MaterialSlot): number {
+  const deadZoneEnd = slot.modifiers.length > 0 ? Math.min(...slot.modifiers.map((m) => m.qualityStart)) : 0;
+  return Math.round((slot.minQuality ?? deadZoneEnd) / 10);
+}
+
+/** Explains the green range, only when a slot has a range narrower than the whole scale. */
+export function SlotTableHint({ slots }: { slots: MaterialSlot[] }) {
   const { t } = useI18n();
+  if (!slots.some((slot) => slot.modifiers.length > 0 && optimalStartPercent(slot) > 0)) return null;
   return (
     <Typography sx={{ px: 1.5, py: 1.25, fontSize: '0.75rem', color: 'text.secondary', lineHeight: 1.5 }}>
       {t(
-        'Drag or type a value. The green range marks the material’s optimal quality.',
-        'Glissez ou saisissez une valeur. La plage verte indique la qualité optimale du matériau.',
-        'Ziehe oder tippe einen Wert ein. Der grüne Bereich zeigt die optimale Qualität des Materials.',
+        'The green range marks the material’s optimal quality.',
+        'La plage verte indique la qualité optimale du matériau.',
+        'Der grüne Bereich zeigt die optimale Qualität des Materials.',
       )}
     </Typography>
   );
@@ -74,8 +81,7 @@ export function SlotRow({
   const current = quality ?? 500;
   const tone = qualityTone(theme, quality);
   const requirementName = getSlotRequirementName(slot);
-  const deadZoneEnd = slot.modifiers.length > 0 ? Math.min(...slot.modifiers.map((m) => m.qualityStart)) : 0;
-  const optimalStart = Math.round((slot.minQuality ?? deadZoneEnd) / 10);
+  const optimalStart = optimalStartPercent(slot);
   const minQuality = slot.minQuality ?? 0;
   const meetsMin = minQuality === 0 || (assigned && current >= minQuality);
   const multiplier = slot.quantityMultiplier;
@@ -151,12 +157,15 @@ export function SlotRow({
             {hasMultiplier && (
               <Box component="span" title={t('Quantity multiplier', 'Multiplicateur de quantité', 'Mengenmultiplikator')} sx={{ color: 'text.disabled', fontWeight: 700 }}>×{multiplier}</Box>
             )}
-            <Box component="span" sx={{ color: optimalFrom === null ? 'text.disabled' : 'success.main' }}>
-              {optimalFrom === null
-                // Slots without modifiers still count in the quality index but move no stat.
-                ? t('no effect on stats', 'sans effet sur les statistiques', 'ohne Einfluss auf Werte')
-                : t(`opt. ${optimalFrom}–100%`, `opt. ${optimalFrom}–100 %`, `opt. ${optimalFrom}–100 %`)}
-            </Box>
+            {/* A range covering the whole scale says nothing, so only a narrower one is written out. */}
+            {optimalFrom !== 0 && (
+              <Box component="span" sx={{ color: optimalFrom === null ? 'text.disabled' : 'success.main' }}>
+                {optimalFrom === null
+                  // Slots without modifiers still count in the quality index but move no stat.
+                  ? t('no effect on stats', 'sans effet sur les statistiques', 'ohne Einfluss auf Werte')
+                  : t(`opt. ${optimalFrom}–100%`, `opt. ${optimalFrom}–100 %`, `opt. ${optimalFrom}–100 %`)}
+              </Box>
+            )}
           </Box>
         </Box>
 
@@ -439,22 +448,29 @@ export function StatMeterRow({ meter }: { meter: StatMeter }) {
           {meter.label}
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, flexShrink: 0, fontFamily: FONT_MONO }}>
-          <Typography
-            title={t('Base value', 'Valeur de base', 'Basiswert')}
-            sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}
-          >
-            {formatStatValue(meter.key, meter.base)}
-          </Typography>
-          <Typography sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}>→</Typography>
+          {/* An unchanged stat shows its value once; the base appears when there is something to compare. */}
+          {!meter.neutral && (
+            <>
+              <Typography
+                title={t('Base value', 'Valeur de base', 'Basiswert')}
+                sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}
+              >
+                {formatStatValue(meter.key, meter.base)}
+              </Typography>
+              <Typography sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}>→</Typography>
+            </>
+          )}
           <Typography
             title={t('Projected value', 'Valeur projetée', 'Voraussichtlicher Wert')}
             sx={{ fontSize: '0.72rem', fontWeight: 700, color: 'text.primary' }}
           >
             <ValueFeedback value={formatStatValue(meter.key, meter.final)} />
           </Typography>
-          <Typography sx={{ fontSize: '0.6875rem', fontWeight: 700, color }}>
-            {meter.neutral ? '—' : `${meter.improved ? '▲' : '▼'}${Math.abs(meter.deltaPct).toFixed(0)}%`}
-          </Typography>
+          {!meter.neutral && (
+            <Typography sx={{ fontSize: '0.6875rem', fontWeight: 700, color }}>
+              {`${meter.improved ? '▲' : '▼'}${Math.abs(meter.deltaPct).toFixed(0)}%`}
+            </Typography>
+          )}
         </Box>
       </Box>
       <Box

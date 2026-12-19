@@ -253,6 +253,8 @@ test('populated reputation routes show complete rank cards and usable mission li
 });
 
 test('Fabricator panels let the page scroll instead of trapping the wheel', async ({ page }) => {
+  // Short enough for the page to overflow: without that, there is nothing to scroll.
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 640 });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'CQ7 Rifle', exact: true })).toBeVisible();
   const pageScroll = page.locator('#main-content');
@@ -262,6 +264,7 @@ test('Fabricator panels let the page scroll instead of trapping the wheel', asyn
     await body.hover();
     const before = await pageScroll.evaluate(element => element.scrollTop);
     const maximum = await pageScroll.evaluate(element => element.scrollHeight - element.clientHeight);
+    expect(maximum).toBeGreaterThan(0);
     const delta = before > maximum / 2 ? -120 : 120;
     await page.mouse.wheel(0, delta);
     await expect.poll(() => pageScroll.evaluate(element => element.scrollTop)).not.toBe(before);

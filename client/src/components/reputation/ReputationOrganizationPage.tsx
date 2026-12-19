@@ -48,7 +48,7 @@ function MissionRow({ mission }: { mission: RankMission }) {
   </li>;
 }
 
-function BlueprintTile({ blueprint, isNew }: { blueprint: RankBlueprint; isNew: boolean }) {
+function BlueprintTile({ blueprint }: { blueprint: RankBlueprint }) {
   const { t, lang } = useReputationText();
   const { blueprints = [], inventoryIds = [] } = useCraft();
   const known = blueprints.find((candidate) => candidate.id === blueprint.id || candidate.name === blueprint.name);
@@ -57,8 +57,8 @@ function BlueprintTile({ blueprint, isNew }: { blueprint: RankBlueprint; isNew: 
   const body = <>
     <strong>{blueprint.name}</strong>
     <span className="rep-tags">
-      {owned ? <span className="rep-tag rep-tag--owned">{t('Owned', 'Déjà obtenu', 'Bereits erhalten')}</span> : isNew && <span className="rep-tag rep-tag--new">{t('New', 'Nouveau', 'Neu')}</span>}
-      {chance && <span className="rep-tag">{t(`${chance} list`, `liste à ${chance}`, `Liste ${chance}`)}</span>}
+      {owned && <span className="rep-tag rep-tag--owned">{t('Owned', 'Déjà obtenu', 'Bereits erhalten')}</span>}
+      {chance && <span className="rep-tag" title={t('List chance', 'Chance de la liste', 'Chance der Liste')}>{chance}</span>}
     </span>
   </>;
   return known ? <InternalLink href={`/item/${toSlug(known.name)}`} className="rep-blueprint">{body}</InternalLink> : <div className="rep-blueprint">{body}</div>;
@@ -75,7 +75,7 @@ function RankCard({ track, estimate }: { track: ReputationTrack; estimate: Track
   const next = index >= 0 ? track.ranks[index + 1] : track.ranks[0];
   const counted = estimate?.contributions.length ?? 0;
   const detail = !estimate || estimate.provenance === 'none'
-    ? t('Not entered. Choose your rank to see what it opens.', 'Non renseigné. Choisissez votre rang pour voir ce qu’il ouvre.', 'Nicht eingetragen. Wähle deinen Rang, um zu sehen, was er freischaltet.')
+    ? null
     : estimate.provenance === 'entered'
       ? t(`Entered on ${date(estimate.saved?.at ?? null)}.`, `Saisi le ${date(estimate.saved?.at ?? null)}.`, `Eingetragen am ${date(estimate.saved?.at ?? null)}.`)
       : estimate.provenance === 'estimated'
@@ -102,7 +102,7 @@ function RankCard({ track, estimate }: { track: ReputationTrack; estimate: Track
       <span className="rep-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progressToNext(track, value)})` }} /></span>
       {next && <span className="rep-muted">{t(`${points(next.min - value)} to ${next.name}`, `Encore ${points(next.min - value)} avant ${next.name}`, `Noch ${points(next.min - value)} bis ${next.name}`)}</span>}
     </>}
-    <p className="rep-provenance"><ProvenanceBadge value={estimate?.provenance ?? 'none'} /><span>{detail}</span></p>
+    <p className="rep-provenance"><ProvenanceBadge value={estimate?.provenance ?? 'none'} />{detail && <span>{detail}</span>}</p>
     <AppButton variant="secondary" ariaPressed={editing} onClick={() => { setEditing(!editing); setMessage(''); }}>{value === null ? t('Enter my rank', 'Renseigner mon rang', 'Meinen Rang eintragen') : t('Correct my rank', 'Corriger mon rang', 'Meinen Rang korrigieren')}</AppButton>
     {editing && <div className="rep-edit">
       <label>{t('Rank', 'Rang', 'Rang')}
@@ -251,12 +251,12 @@ function OrganizationView({ organization }: { organization: ReputationOrganizati
         </section>
 
         <section className="rep-panel" aria-labelledby="rep-blueprints">
-          <div className="rep-panel-head"><h2 id="rep-blueprints">{t('Blueprints to earn', 'Blueprints à gagner', 'Erhältliche Blueprints')}</h2><span className="rep-muted">{contents.newBlueprints.length ? t(`${contents.newBlueprints.length} new at this rank`, `${contents.newBlueprints.length} nouveaux à ce rang`, `${contents.newBlueprints.length} neu auf diesem Rang`) : ''}</span></div>
+          <div className="rep-panel-head"><h2 id="rep-blueprints">{t('New blueprints at this rank', 'Nouveaux blueprints à ce rang', 'Neue Blueprints auf diesem Rang')}</h2>{contents.blueprints.length > 0 && <span className="rep-muted">{t('list chance', 'chance de la liste', 'Chance der Liste')}</span>}</div>
           {contractsPending ? <p className="rep-empty">{t('Loading blueprint lists…', 'Chargement des listes de blueprints…', 'Blueprint-Listen werden geladen…')}</p>
-            : contents.newBlueprints.length ? <div className="rep-blueprints">{contents.newBlueprints.map((blueprint) => <BlueprintTile key={blueprint.id} blueprint={blueprint} isNew />)}</div>
+            : contents.newBlueprints.length ? <div className="rep-blueprints">{contents.newBlueprints.map((blueprint) => <BlueprintTile key={blueprint.id} blueprint={blueprint} />)}</div>
               : <p className="rep-empty">{t('No new blueprint at this rank.', 'Aucun nouveau blueprint à ce rang.', 'Kein neuer Blueprint auf diesem Rang.')}</p>}
           {!contractsPending && contents.blueprints.length > contents.newBlueprints.length && <details className="rep-more"><summary>{t(`All blueprints possible at this rank (${contents.blueprints.length})`, `Tous les blueprints possibles à ce rang (${contents.blueprints.length})`, `Alle möglichen Blueprints auf diesem Rang (${contents.blueprints.length})`)}</summary>
-            <div className="rep-blueprints">{contents.blueprints.filter((blueprint) => !newIds.has(blueprint.id)).map((blueprint) => <BlueprintTile key={blueprint.id} blueprint={blueprint} isNew={false} />)}</div></details>}
+            <div className="rep-blueprints">{contents.blueprints.filter((blueprint) => !newIds.has(blueprint.id)).map((blueprint) => <BlueprintTile key={blueprint.id} blueprint={blueprint} />)}</div></details>}
         </section>
       </div>
 

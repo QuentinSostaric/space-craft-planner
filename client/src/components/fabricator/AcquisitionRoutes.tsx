@@ -15,7 +15,7 @@ import type {
   MissionReputationScope,
   MissionStandingTier,
 } from '../../types';
-import { BentoHero, BentoPanel } from './BentoPanel';
+import { BentoPanel } from './BentoPanel';
 import { AppOverlayPanel } from '../ui/overlays';
 import { NOUNS, countLabel } from '../../utils/plural';
 
@@ -103,10 +103,12 @@ function missionSecondaryLine(
   contract: MissionContract,
   t: (en: string, fr: string) => string,
   lang: Lang,
+  routeGiver: string | null | undefined,
 ): string {
   const parts: string[] = [];
   const giver = contract.contractorDisplayName ?? contract.employer?.displayName ?? null;
-  if (giver) parts.push(giver);
+  // The selected route already names its giver: repeating it pushed the difficulty out of sight.
+  if (giver && giver !== routeGiver) parts.push(giver);
   const localities = contract.availability?.localities ?? [];
   if (localities.length > 0) parts.push(localities.join(' · '));
 
@@ -313,7 +315,7 @@ function RewardPool({ contract }: { contract: MissionContract }) {
 }
 
 /** One grind contract inside a tier column — a link through to its mission page. */
-function GrindRow({ contract }: { contract: MissionContract }) {
+function GrindRow({ contract, routeGiver }: { contract: MissionContract; routeGiver: string | null | undefined }) {
   const theme = useTheme();
   const { t, lang } = useI18n();
   const rewardCount = contract.rewardedBlueprints?.length ?? 0;
@@ -394,7 +396,7 @@ function GrindRow({ contract }: { contract: MissionContract }) {
             textOverflow: 'ellipsis',
           }}
         >
-          {missionSecondaryLine(contract, t, lang) || t('No locality data', 'Pas de localité connue')}
+          {missionSecondaryLine(contract, t, lang, routeGiver) || t('No locality data', 'Pas de localité connue')}
         </Typography>
       </Box>
       </Box>
@@ -629,7 +631,6 @@ export function AcquisitionRoutes({
 
   if (!lane) return null;
 
-  const bestOverall = Math.max(0, ...lanes.map((l) => l.bestChance));
 
   return (
     /*
@@ -647,9 +648,7 @@ export function AcquisitionRoutes({
     <BentoPanel
       id={id}
       title={t('Acquisition routes', 'Routes d’acquisition', 'Beschaffungswege')}
-      note={`${lanes.length} ${lanes.length === 1 ? t('faction drops this', 'faction peut le donner', 'Fraktion vergibt ihn') : t('factions drop this', 'factions peuvent le donner', 'Fraktionen vergeben ihn')}`}
       span={12}
-      right={<BentoHero value={formatProbabilityPercent(bestOverall)} unit={t('best drop', 'meilleure chance', 'beste Chance')} color={magenta} />}
     >
       {/* Route selector */}
       <Box
@@ -781,7 +780,7 @@ export function AcquisitionRoutes({
                       textOverflow: 'ellipsis',
                     }}
                   >
-                    {isTarget ? t('Drops the blueprint', 'Peut donner ce blueprint', 'Kann diesen Blueprint geben') : `${t('Rank', 'Rang', 'Rang')} ${index + 1}`}
+                    {t('Rank', 'Rang', 'Rang')} {index + 1}
                   </Typography>
                   <Typography
                     sx={{
@@ -850,11 +849,12 @@ export function AcquisitionRoutes({
                   ))}
                   {laneTier.grindContracts.length > 0
                     ? laneTier.grindContracts.map((contract, contractIndex) => (
-                        <GrindRow key={contractKey(contract, contractIndex)} contract={contract} />
+                        <GrindRow key={contractKey(contract, contractIndex)} contract={contract} routeGiver={lane.faction.contractorDisplayName} />
                       ))
                     : !isTarget && (
                         <Typography sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}>
-                          {t('No grind contracts listed here', 'Aucun contrat répétable listé ici', 'Hier sind keine wiederholbaren Aufträge aufgeführt')}
+                          <span aria-hidden="true">—</span>
+                          <span className="if-visually-hidden">{t('No grind contracts listed here', 'Aucun contrat répétable listé ici', 'Hier sind keine wiederholbaren Aufträge aufgeführt')}</span>
                         </Typography>
                       )}
                 </Box>

@@ -87,7 +87,7 @@ function AccessRoute({ operation, goal, track, data }: { operation: MissionOpera
   const hasRankGate = valid && standings.some((standing) => standing.gated && standing.minReputation! > current && standing.minReputation! <= goal.targetReputation);
   return <>
     <div className="operation-unlock-target">
-      <div><span className="operation-unlock-label">{t('Who to work for', 'Pour qui travailler', 'Für wen du arbeitest')}</span><strong>{track.factionName}</strong><span className="operation-unlock-category">{t('Category', 'Catégorie')} · {track.scopeName === 'Standing' ? t('Standing · general reputation', 'Rang · réputation générale', 'Ansehen · allgemeiner Ruf') : track.scopeName}</span></div>
+      <div><span className="operation-unlock-label">{t('Who to work for', 'Pour qui travailler', 'Für wen du arbeitest')}</span><strong>{track.factionName}</strong>{track.scopeName !== 'Standing' && <span className="operation-unlock-category">{t('Category', 'Catégorie')} · {track.scopeName}</span>}</div>
       <div className="operation-unlock-rank"><span className="operation-unlock-label">{t('Required rank', 'Rang requis', 'Erforderlicher Rang')}</span><strong>{requiredRank?.name ?? t('Reputation threshold', 'Seuil de réputation', 'Rufschwelle')}</strong><span>{number(goal.targetReputation)} {t('points', 'points', 'Punkte')}</span></div>
     </div>
 
@@ -137,7 +137,7 @@ function AccessRoute({ operation, goal, track, data }: { operation: MissionOpera
     {hasRankGate && <p className="operation-unlock-help">{t('A rank on this path also requires an additional promotion condition.', 'Un rang de ce parcours exige aussi une condition de promotion supplémentaire.', 'Ein Rang auf diesem Weg erfordert zusätzlich eine Beförderungsbedingung.')}</p>}
     </div>
     </details>
-    <div className="operation-unlock-footer"><p>{gap === 0 ? t('Reputation alone does not confirm that the contract is currently available. Check the other access requirements above.', 'La réputation seule ne confirme pas que le contrat est actuellement disponible. Vérifiez aussi les autres conditions d’accès ci-dessus.', 'Der Ruf allein bestätigt nicht, dass der Auftrag gerade verfügbar ist. Prüfe auch die anderen Zugangsbedingungen oben.') : t('The operation must also be available on your server.', 'L’opération doit aussi être disponible sur votre serveur.', 'Die Operation muss außerdem auf deinem Server verfügbar sein.')}</p><AppButton href={plannerHref} variant="ghost" size="sm" onClick={(event) => { if (!shouldHandleInternalLinkClick(event)) return; event.preventDefault(); navigateToPath(plannerHref, { mainView: 'missions' }); }}>{t('Advanced planner', 'Planificateur avancé', 'Erweiterter Planer')}</AppButton></div>
+    <div className="operation-unlock-footer">{gap === 0 && <p>{t('Reputation alone does not confirm that the contract is currently available. Check the other access requirements above.', 'La réputation seule ne confirme pas que le contrat est actuellement disponible. Vérifiez aussi les autres conditions d’accès ci-dessus.', 'Der Ruf allein bestätigt nicht, dass der Auftrag gerade verfügbar ist. Prüfe auch die anderen Zugangsbedingungen oben.')}</p>}<AppButton href={plannerHref} variant="ghost" size="sm" onClick={(event) => { if (!shouldHandleInternalLinkClick(event)) return; event.preventDefault(); navigateToPath(plannerHref, { mainView: 'missions' }); }}>{t('Advanced planner', 'Planificateur avancé', 'Erweiterter Planer')}</AppButton></div>
   </>;
 }
 
@@ -173,7 +173,6 @@ function OperationAccessData({ operation, buildNumber }: { operation: MissionOpe
         onValueChange={(value) => setGoalIndex(Number(value))}
         ariaLabel={t('Access to unlock', 'Accès à débloquer', 'Freizuschaltender Zugang')}
       />
-      <p className="operation-unlock-scope">{text(goal.title)}</p>
     </div> : goals.length > 1 ? <div className="operation-unlock-choice"><AppSelect label={t('Access to unlock', 'Accès à débloquer', 'Freizuschaltender Zugang')} value={goalIndex} options={goals.map((entry, index) => ({ value: index, label: text(entry.title) }))} onValueChange={(value) => { if (value !== null) setGoalIndex(value); }} /></div> : operation.id !== 'tactical-strike-groups' && <p className="operation-unlock-scope">{text(goal.title)}</p>}
     <AccessRoute key={`${data.build.buildNumber}:${track.id}:${goal.targetReputation}`} operation={operation} goal={goal} track={track} data={data} />
   </>;
@@ -192,6 +191,6 @@ export function OperationUnlockPanel({ operation, buildNumber }: { operation: Mi
   };
   return <section className="operation-unlock" aria-labelledby={titleId}>
     <h2 id={titleId}><i className={`pi ${hasGoals ? 'pi-lock' : 'pi-sign-in'}`} aria-hidden="true" />{t('Unlock this operation', 'Débloquer cette opération', 'Diese Operation freischalten')}</h2>
-    {hasGoals ? <OperationAccessData key={operation.id} operation={operation} buildNumber={buildNumber} /> : <p className="operation-unlock-help">{accessNotes[operation.id] && <>{text(accessNotes[operation.id])}<br /></>}{t('No reputation threshold is confirmed for this operation.', 'Aucun seuil de réputation n’est confirmé pour cette opération.', 'Für diese Operation ist keine Rufschwelle bestätigt.')} {operation.kind === 'event' ? t('Watch for the event contract when it is active on your server.', 'Surveillez le contrat de l’événement lorsqu’il est actif sur votre serveur.', 'Achte auf den Event-Auftrag, wenn er auf deinem Server aktiv ist.') : t('Follow its access and preparation requirements below.', 'Consultez ses conditions d’accès et de préparation ci-dessous.', 'Beachte die Zugangs- und Vorbereitungsanforderungen unten.')}</p>}
+    {hasGoals ? <OperationAccessData key={operation.id} operation={operation} buildNumber={buildNumber} /> : <p className="operation-unlock-help">{accessNotes[operation.id] && <>{text(accessNotes[operation.id])}<br /></>}{t('No reputation threshold is confirmed for this operation.', 'Aucun seuil de réputation n’est confirmé pour cette opération.', 'Für diese Operation ist keine Rufschwelle bestätigt.')}{operation.kind === 'event' && <> {t('Watch for the event contract when it is active on your server.', 'Surveillez le contrat de l’événement lorsqu’il est actif sur votre serveur.', 'Achte auf den Event-Auftrag, wenn er auf deinem Server aktiv ist.')}</>}</p>}
   </section>;
 }

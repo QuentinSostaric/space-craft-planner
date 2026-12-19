@@ -37,7 +37,8 @@ export function PageHeader({
       <Box
         sx={{
           display: 'flex',
-          alignItems: reading ? 'flex-start' : 'center',
+          // A column centres its items: on a phone, a title without a description would leave the left edge.
+          alignItems: reading ? 'flex-start' : { xs: 'flex-start', sm: 'center' },
           justifyContent: 'space-between',
           flexDirection: { xs: 'column', sm: reading ? 'column' : 'row' },
           gap: 1.5,

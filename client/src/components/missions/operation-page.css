@@ -265,6 +265,7 @@ html[data-theme='light'] .op-decor { color: var(--op-accent-light); opacity: .12
 
 .op-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .op-row > * { min-width: 0; }
+.op-row > :only-child { grid-column: 1 / -1; }
 .op-row > .operation-unlock { padding: 18px; border: 1px solid var(--sc-border); border-radius: var(--sc-radius-panel); background: var(--sc-surface-1); }
 .op-row .operation-unlock-target { flex-direction: column; gap: 12px; }
 .op-row .operation-unlock-target strong { font-size: 17px; }
@@ -284,12 +285,12 @@ html[data-theme='light'] .op-decor { color: var(--op-accent-light); opacity: .12
 .op-roles li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13.5px; line-height: 1.45; }
 .op-roles li > span { display: grid; place-items: center; width: 30px; height: 26px; border-radius: var(--sc-radius-control); background: color-mix(in srgb, var(--op-accent) 16%, transparent); color: var(--op-ink); font: 600 11px 'JetBrains Mono', monospace; }
 
-.op-contract { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; min-height: 52px; }
+.op-contract { grid-template-columns: minmax(0, 1fr); grid-auto-columns: auto; grid-auto-flow: column; align-items: center; gap: 16px; min-height: 52px; }
 .op-contract-title { display: grid; gap: 2px; min-width: 0; }
 .op-contract-title strong { overflow-wrap: anywhere; }
 .op-contract-title small { color: var(--sc-text-secondary); font-size: 12px; }
 .op-contract-fee, .op-contract-count { font: 500 12px 'JetBrains Mono', monospace; color: var(--sc-text-secondary) !important; white-space: nowrap; }
-@media (max-width: 600px) { .op-contract { grid-template-columns: minmax(0, 1fr) auto; } .op-contract-count { display: none; } }
+@media (max-width: 600px) { .op-contract { grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: row; gap: 4px 16px; } .op-contract-title { grid-column: 1 / -1; } }
 
 .op-pager a { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .op-pager a span { color: var(--sc-text-secondary); font-size: 13px; }

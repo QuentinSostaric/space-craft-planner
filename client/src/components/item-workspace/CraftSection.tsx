@@ -141,7 +141,6 @@ function computeFieldData(blueprint: Blueprint) {
   const attachDef = blueprint.identity?.attachDef;
   const inv = blueprint.identity?.inventoryOccupancy;
   const itemType = blueprint.baseStats.weaponType || blueprint.baseStats.armorType || null;
-  const sizeVal = attachDef?.size != null ? String(attachDef.size) : null;
   const volumeVal = inv?.microScu != null ? `${formatMicroScu(inv.microScu)} microSCU` : null;
   const gridSizeVal = inv?.gridSize?.x && inv?.gridSize?.y ? `${inv.gridSize.x} × ${inv.gridSize.y}` : null;
   const footprintVal = inv?.dimensions?.x && inv?.dimensions?.y && inv?.dimensions?.z
@@ -150,14 +149,14 @@ function computeFieldData(blueprint: Blueprint) {
   const attackProfile = [attachDef?.type, attachDef?.subType].filter(Boolean).map(humanizeToken).join(' / ') || null;
   const ammoType = blueprint.baseStats.ammoType || blueprint.baseStats.ammoFlavor || null;
   const armorSlot = blueprint.baseStats.armorSlot || null;
+  // The item type and size are already in the page header, next to the manufacturer.
   const technicalTags = [
-    attachDef?.size != null ? `Size ${attachDef.size}` : null,
     attachDef?.grade != null ? `Grade ${attachDef.grade}` : null,
     ...(attachDef?.tags ?? []).map(humanizeToken),
     ...(attachDef?.requiredTags ?? []).map(humanizeToken),
-  ].filter(Boolean) as string[];
-  const hasFieldData = !!(itemType || sizeVal || volumeVal || gridSizeVal || footprintVal || attackProfile || ammoType || armorSlot || technicalTags.length > 0);
-  return { itemType, sizeVal, volumeVal, gridSizeVal, footprintVal, attackProfile, ammoType, armorSlot, technicalTags, hasFieldData };
+  ].filter((tag): tag is string => Boolean(tag) && tag?.toLowerCase() !== itemType?.toLowerCase());
+  const hasFieldData = !!(volumeVal || gridSizeVal || footprintVal || attackProfile || ammoType || armorSlot || technicalTags.length > 0);
+  return { volumeVal, gridSizeVal, footprintVal, attackProfile, ammoType, armorSlot, technicalTags, hasFieldData };
 }
 
 /** Manufacturer / category / rarity / slots rows, reusable outside the panel. */
@@ -185,7 +184,7 @@ export function hasBlueprintFieldData(blueprint: Blueprint): boolean {
 /** The Field Data rows + technical tags, reusable outside the accordion. */
 export function FieldDataBody({ blueprint }: { blueprint: Blueprint }) {
   const { t } = useI18n();
-  const { itemType, sizeVal, volumeVal, gridSizeVal, footprintVal, attackProfile, ammoType, armorSlot, technicalTags } = computeFieldData(blueprint);
+  const { volumeVal, gridSizeVal, footprintVal, attackProfile, ammoType, armorSlot, technicalTags } = computeFieldData(blueprint);
   return (
     <>
       <Box
@@ -201,8 +200,6 @@ export function FieldDataBody({ blueprint }: { blueprint: Blueprint }) {
             ? t('Observed by build', 'Présent dès la build', 'Seit Build beobachtet')
             : t('Added to catalogue in build', 'Ajout au catalogue : build', 'Im Katalog seit Build')}
           value={blueprint.introducedInBuild} />}
-        {itemType && <FieldRow label={t('Item Type', 'Type objet')} value={itemType} />}
-        {sizeVal && <FieldRow label={t('Size', 'Taille')} value={sizeVal} />}
         {volumeVal && <FieldRow label={t('Volume', 'Volume')} value={volumeVal} />}
         {gridSizeVal && <FieldRow label={t('Grid Size', 'Taille grille')} value={gridSizeVal} />}
         {footprintVal && <FieldRow label={t('Footprint', 'Encombrement')} value={footprintVal} />}

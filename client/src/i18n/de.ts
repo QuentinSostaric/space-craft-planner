@@ -348,7 +348,6 @@ export const GERMAN_FALLBACKS: Record<string, string> = {
   'Reset 500': 'Zurücksetzen 500',
   'Max quality': 'Max-Qualität',
   'Field Data': 'Objektdaten',
-  'Item Type': 'Gegenstandstyp',
   'Size': 'Größe',
   'Volume': 'Volumen',
   'Grid Size': 'Rastergröße',
