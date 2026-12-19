@@ -1,4 +1,29 @@
-# Missions : datamining et proposition fonctionnelle
+# Missions et réputation
+
+## LIVE 5.0 du 18 décembre 2026
+
+Le build `13468618` (version interne `5.0.205.33738`) contient 2 952 définitions de missions et 50 axes de réputation. Le répertoire affiche par défaut les 2 090 définitions sans indicateur de développement ou de non-publication. Les sept guides couvrent 37 étapes et 39 contrats, avec 12 autres définitions écartées. La présence d’un contrat dans ces fichiers ne garantit pas sa disponibilité sur un serveur.
+
+Les seuils de la progression Contractor sont désormais de 0, 350, 750, 1 650, 4 800, 10 250 et 21 150 points. Le premier rang porte le nom Applicant. Pour les contrats accessibles en fonction du rang et des introductions, les tests du planificateur vérifient les exemples suivants en supposant la réussite complète des missions proposées.
+
+| Objectif | Seuil | Parcours calculé depuis 0 |
+| --- | ---: | --- |
+| Shubin, droits partagés QV | 350 | 4 commandes de minage, sans supposer l’introduction terminée |
+| Rayari, commandes de matériaux irradiés | 750 | 8 réussites, introduction comprise |
+| InterSec, Tactical Strike Groups | 1 650 | 10 réussites, introduction comprise |
+
+## Mise à jour des données
+
+Les pages Missions et Réputation utilisent deux fichiers issus de la même extraction LIVE. Le numéro de build, la version interne et la date du manifeste sont regroupés dans `client/src/data/missionReference.ts`. Les fichiers publiés pour les anciens builds conservent leur nom et leur contenu.
+
+1. Dans l’exporteur, générer `mission-intelligence-<build>.json` et `mission-operations.json` dans le même répertoire. Vérifier les paliers, les introductions et les conditions des opérations avec les fichiers de ce build.
+2. Reporter le numéro, la version et la date du manifeste dans `missionReference.ts`. Exécuter `node scripts/importMissionResearch.mjs <répertoire des deux exports>` avec Node 24. Le script contrôle le canal LIVE, le schéma, la version, le numéro de build, le libellé et les effectifs.
+3. Vérifier les libellés des trois langues et les parcours calculés avec les nouvelles valeurs. Exécuter `node --test tests/mission-snapshots.test.mjs`, `npm run test:client`, `npm run typecheck`, `npm run ui:guard` et `npm run test:e2e --workspace client -- operations.spec.ts reputation.spec.ts`.
+4. En preview, vérifier la correspondance avec le catalogue LIVE et les liens de récompenses. Sur une autre build ou en PTU, vérifier que les liens vers un catalogue différent restent désactivés.
+
+## Étude initiale du build 12519617
+
+Les résultats, exemples de calcul et chiffres ci-dessous décrivent l’étude initiale de 2026. Pour les seuils actuels, consulter les fichiers du build indiqué dans `missionReference.ts`.
 
 Branche : `codex/mission-intelligence`, dans l’app et l’exporter.
 

@@ -1,20 +1,26 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
+import { matchesMissionReference, MISSION_REFERENCE_BUILD as buildNumber } from '../client/src/data/missionReference.ts';
 
 // Import explicitly generated research, never aliases or a different game build.
 const sourceDirectory = process.argv[2];
 if (!sourceDirectory) throw new Error('Usage: node scripts/importMissionResearch.mjs <exporter/work/mission-intelligence>');
-const buildNumber = '12519617';
 const destination = resolve('client/public/data');
 const intelligence = JSON.parse(await readFile(resolve(sourceDirectory, `mission-intelligence-${buildNumber}.json`), 'utf8'));
 const operations = JSON.parse(await readFile(resolve(sourceDirectory, 'mission-operations.json'), 'utf8'));
 for (const data of [intelligence, operations]) {
-  if (data.schemaVersion !== 1 || String(data.build?.buildNumber) !== buildNumber || data.build?.channel !== 'live') {
-    throw new Error('The research snapshot must describe LIVE build 12519617, schema 1.');
+  if (data.schemaVersion !== 1 || !matchesMissionReference(data.build)) {
+    throw new Error(`The research snapshot must describe LIVE build ${buildNumber}, schema 1.`);
   }
 }
-if (!Array.isArray(intelligence.tracks) || !Array.isArray(intelligence.missions) || !Array.isArray(operations.operations)) throw new Error('Invalid research shape');
+for (const [entries, count] of [
+  [intelligence.tracks, intelligence.summary?.trackCount],
+  [intelligence.missions, intelligence.summary?.missionCount],
+  [operations.operations, operations.summary?.operationCount],
+]) {
+  if (!Array.isArray(entries) || !entries.length || entries.length !== count) throw new Error('Incomplete mission research snapshot');
+}
 
 const cleanText = (text) => typeof text === 'string' ? text.replace(/<\/?(?:EM\d+|BOLD|ITALIC|FONT)[^>]*>/gi, '').trim() : text;
 const displayTitle = (mission) => {

@@ -50,6 +50,7 @@ export type MaterialSlotQuantityUnit = 'scu' | 'count';
 export type ResourceSourceMethod = 'ship-mining' | 'vehicle-mining' | 'hand-mining';
 
 export interface MaterialSlot {
+  alternatives?: MaterialSlot[];
   id: string;
   label: LocalizedString;
   requirementType: MaterialSlotRequirementType;
@@ -536,6 +537,13 @@ export const GPP_LOWER_IS_BETTER = new Set<string>([
 export type ItemCategory =
   | 'fps-weapon'
   | 'fps-magazine'
+  | 'fps-attachment'
+  | 'fps-tool'
+  | 'fps-consumable'
+  | 'mining-gadget'
+  | 'mining-module'
+  | 'mining-pod'
+  | 'mission-item'
   | 'fps-armor'
   | 'fps-helmet'
   | 'fps-undersuit'
@@ -603,6 +611,13 @@ export type MissionSort =
   | 'chance-desc';
 
 export const CATEGORY_LABELS: Record<ItemCategory, LocalizedString> = {
+  'fps-attachment': { en: 'Weapon attachment', fr: 'Accessoire d’arme', de: 'Waffenzubehör' },
+  'fps-tool': { en: 'Tool', fr: 'Outil', de: 'Werkzeug' },
+  'fps-consumable': { en: 'Consumable', fr: 'Consommable', de: 'Verbrauchsgegenstand' },
+  'mining-gadget': { en: 'Mining gadget', fr: 'Gadget de minage', de: 'Bergbaugerät' },
+  'mining-module': { en: 'Mining module', fr: 'Module de minage', de: 'Bergbaumodul' },
+  'mining-pod': { en: 'Mining bag', fr: 'Sac de minerai', de: 'Erzbehälter' },
+  'mission-item': { en: 'Mission item', fr: 'Objet de mission', de: 'Missionsgegenstand' },
   'fps-weapon': { en: 'FPS Weapon', fr: 'Arme FPS', de: 'FPS-Waffe' },
   'fps-magazine': { en: 'Magazine', fr: 'Chargeur', de: 'Magazin' },
   'fps-armor': { en: 'FPS Armor', fr: 'Armure FPS', de: 'FPS-Rüstung' },

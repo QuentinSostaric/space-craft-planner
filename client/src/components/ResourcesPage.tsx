@@ -11,7 +11,7 @@ import { BlueprintCard } from './BlueprintGrid';
 import { DatasetTooOldNotice } from './ui/DatasetTooOldNotice';
 import { ScaleBadge } from './ui/RarityBadge';
 import { ResourceIcon } from './ui/ResourceIcon';
-import { isPlaceholderResource, isResourceSlot } from '../utils/crafting';
+import { isPlaceholderResource, isResourceSlot, recipeOptions } from '../utils/crafting';
 import {
   StarCitizenLicensedIcon,
   getLocationIconName,
@@ -233,7 +233,7 @@ function buildFallbackResourceInsights(
 
   for (const blueprint of blueprints) {
     const seenResourceIds = new Set<string>();
-    for (const slot of blueprint.slots) {
+    for (const slot of recipeOptions(blueprint.slots)) {
       if (!isResourceSlot(slot)) {
         continue;
       }
@@ -315,7 +315,7 @@ function summarizeResourceCraftDemand(
   let mixed = false;
 
   for (const blueprint of blueprints) {
-    for (const slot of blueprint.slots) {
+    for (const slot of recipeOptions(blueprint.slots)) {
       if (!isResourceSlot(slot)) {
         continue;
       }
@@ -1354,7 +1354,7 @@ export function ResourcesPage() {
       return { quantity: publishedInsight.totalScuPerCraftSum, quantityUnit: 'scu' as const, coverage: null };
     }
     const total = selectedInsight?.blueprintUsageCount ?? selectedBlueprints.length;
-    const loaded = selectedBlueprints.filter((blueprint) => blueprint.slots.some((slot) =>
+    const loaded = selectedBlueprints.filter((blueprint) => recipeOptions(blueprint.slots).some((slot) =>
       isResourceSlot(slot) && slot.requiredResource.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') === selectedResource?.id,
     )).length;
     return {

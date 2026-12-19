@@ -5,7 +5,7 @@ import type { ItemCategory } from '../../types';
 import { CATEGORY_LABELS } from '../../types';
 import { loc, useI18n } from '../../i18n/I18nContext';
 import { GameIcon } from './GameIcon';
-import type { GameIconName } from './GameIcon';
+import { CATEGORY_ICON } from './categoryIcon';
 import { FONT_MONO, TEXT_LABEL} from '../../theme';
 
 // ─── Quality badge ────────────────────────────────────────────────────────────
@@ -57,25 +57,6 @@ export function MinQualityBadge({ minQuality, size = 'md' }: MinQualityBadgeProp
 }
 
 // ─── Category badge ───────────────────────────────────────────────────────────
-const CAT_GAME_ICON: Record<ItemCategory, GameIconName> = {
-  'fps-weapon':    'weapons',
-  'fps-magazine':  'ammos',
-  'fps-armor':     'armor',
-  'fps-helmet':    'armor',
-  'fps-undersuit': 'utilities',
-  'fps-backpack':  'utilities',
-  powerplant:      'power-plants',
-  cooler:          'coolers',
-  'shield-generator': 'shields',
-  'quantum-drive': 'engines',
-  radar:           'radars',
-  'fuel-nozzle':   'utilities',
-  'ship-weapon':   'weapons',
-  'mining-laser':  'mining-lasers',
-  'salvage-head':  'salvage',
-  'tractor-beam':  'tractor-beams',
-};
-
 const CAT_HUE: Partial<Record<ItemCategory, number>> = {
   'fps-helmet':    220,
   'fps-backpack':  160,
@@ -98,7 +79,7 @@ export function CategoryBadge({ category, iconOnly = false, shimmer = false }: C
   const theme = useTheme();
   const fallbackLabel = String(category).replace(/[-_]+/g, ' ');
   const label = loc(CATEGORY_LABELS[category], lang) || fallbackLabel;
-  const iconName = CAT_GAME_ICON[category] ?? 'utilities';
+  const iconName = CATEGORY_ICON[category] ?? 'utilities';
   return (
     <AppChip
       icon={

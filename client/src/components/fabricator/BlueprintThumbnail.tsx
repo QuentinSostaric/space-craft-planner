@@ -1,14 +1,7 @@
 import { useState } from 'react';
 import type { Blueprint } from '../../types';
-import { GameIcon, type GameIconName } from '../ui/GameIcon';
-
-const CATEGORY_ICON: Partial<Record<Blueprint['category'], GameIconName>> = {
-  'fps-weapon': 'weapons', 'ship-weapon': 'weapons', 'fps-magazine': 'ammos',
-  'fps-armor': 'armor', 'fps-helmet': 'armor', powerplant: 'power-plants',
-  cooler: 'coolers', 'shield-generator': 'shields', 'quantum-drive': 'engines',
-  radar: 'radars', 'mining-laser': 'mining-lasers', 'salvage-head': 'salvage',
-  'tractor-beam': 'tractor-beams',
-};
+import { CATEGORY_ICON } from '../ui/categoryIcon';
+import { GameIcon } from '../ui/GameIcon';
 
 /** Use the item's actual render; a manufacturer mark is not an item preview. */
 export function BlueprintThumbnail({ blueprint }: { blueprint: Blueprint }) {

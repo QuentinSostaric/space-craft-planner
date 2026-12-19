@@ -24,6 +24,11 @@ for (const [id, action] of Object.entries(operations)) {
     const article = page.locator(`article.op-page[data-operation="${id}"]`);
     await expect(article).toBeVisible();
     await expect(article.getByRole('heading', { level: 1 })).toBeVisible();
+    if (id === 'hathor') {
+      await expect(article.getByText('Rayari · 350', { exact: true })).toBeVisible();
+      await expect(article.getByText('Rayari · 750', { exact: true })).toBeVisible();
+      await expect(article.getByText(/“Yellow Level” contracts require Applicant rank/)).toBeVisible();
+    }
 
     const progress = article.getByRole('progressbar', { name: 'Operation progress' });
     await expect(progress).toHaveAttribute('aria-valuenow', '0');

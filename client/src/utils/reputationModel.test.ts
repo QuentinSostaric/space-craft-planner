@@ -1,4 +1,4 @@
-import snapshotText from '../../public/data/mission-intelligence-12519617.json?raw';
+import snapshotText from '../../public/data/mission-intelligence-13468618.json?raw';
 import { describe, expect, it } from 'vitest';
 import type { MissionIntelligenceData, MissionIntelligenceMission } from '../types/missionIntelligence';
 import type { MissionContract, MissionRewardsData } from '../types';
@@ -157,8 +157,9 @@ describe('published research snapshot', () => {
   it('builds organisations with ranked tracks and resolves real contract titles', () => {
     const organizations = buildOrganizations(snapshot, null);
     const intersec = organizations.find((organization) => organization.name === 'InterSec Defense Solutions');
-    expect(intersec?.tracks[0].ranks.map((rank) => rank.name)).toEqual(['Neutral', 'Jr. Contractor', 'Contractor', 'Sr. Contractor', 'Veteran Contractor', 'Head Contractor', 'Elite Contractor']);
-    expect(organizations.every((organization) => organization.tracks.every((track) => !/placeholder/i.test(track.ranks.map((rank) => rank.name).join()))));
+    expect(intersec?.tracks[0].ranks.map((rank) => rank.name)).toEqual(['Applicant', 'Jr. Contractor', 'Contractor', 'Sr. Contractor', 'Veteran Contractor', 'Head Contractor', 'Elite Contractor']);
+    expect(intersec?.tracks[0].ranks.map((rank) => rank.min)).toEqual([0, 350, 750, 1650, 4800, 10250, 21150]);
+    expect(organizations.every((organization) => organization.tracks.every((track) => !/placeholder/i.test(track.ranks.map((rank) => rank.name).join())))).toBe(true);
     const shubin = organizations.find((organization) => organization.name === 'Shubin Interstellar')!;
     const contents = rankContents(shubin.tracks[0], 2, { intel: snapshot, contracts: [], organization: shubin });
     expect(contents.removed.length).toBeGreaterThan(0);

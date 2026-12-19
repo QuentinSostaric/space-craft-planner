@@ -13,7 +13,7 @@ import {
   buildShipComponentCardModel,
   isDisplayableShipComponent,
 } from '../utils/shipComponents';
-import { isResourceSlot, ls, STANDING_OPTIONS } from '../utils/crafting';
+import { isResourceSlot, recipeOptions, ls, STANDING_OPTIONS } from '../utils/crafting';
 import { DatasetTooOldNotice } from './ui/DatasetTooOldNotice';
 import type {
   CategoryFilter,
@@ -43,6 +43,13 @@ const CATEGORY_FILTERS: Array<{ value: CategoryFilter } & LocalizedOption> = [
   { value: 'fps-undersuit', label: ls('Undersuits', 'Combinaisons', 'Unteranzüge') },
   { value: 'fps-backpack', label: ls('Backpacks', 'Sacs à dos', 'Rucksäcke') },
   { value: 'fps-magazine', label: ls('Magazines', 'Chargeurs', 'Magazine') },
+  { value: 'fps-attachment', label: ls('Weapon attachments', 'Accessoires d’armes', 'Waffenzubehör') },
+  { value: 'fps-tool', label: ls('Tools', 'Outils', 'Werkzeuge') },
+  { value: 'fps-consumable', label: ls('Consumables', 'Consommables', 'Verbrauchsgegenstände') },
+  { value: 'mining-gadget', label: ls('Mining gadgets', 'Gadgets de minage', 'Bergbaugeräte') },
+  { value: 'mining-module', label: ls('Mining modules', 'Modules de minage', 'Bergbaumodule') },
+  { value: 'mining-pod', label: ls('Mining bags', 'Sacs de minerai', 'Erzbehälter') },
+  { value: 'mission-item', label: ls('Mission items', 'Objets de mission', 'Missionsgegenstände') },
   { value: 'powerplant', label: ls('Power plants', 'Centrales', 'Kraftwerke') },
   { value: 'cooler', label: ls('Coolers', 'Refroidisseurs', 'Kühler') },
   { value: 'shield-generator', label: ls('Shields', 'Boucliers', 'Schilde') },
@@ -218,7 +225,7 @@ export function BlueprintExplorer() {
         const res = resources.find((r) => r.id === id);
         set.add(res?.name ?? id);
       }
-      for (const slot of bp.slots) {
+      for (const slot of recipeOptions(bp.slots)) {
         if (isResourceSlot(slot) && slot.requiredResource) {
           set.add(slot.requiredResource);
         }

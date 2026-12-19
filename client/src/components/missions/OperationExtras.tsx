@@ -218,16 +218,18 @@ function AlignmentMoon({ moon, buildNumber }: { moon: string; buildNumber: strin
   </>;
 }
 
-function HathorAccess() {
-  const { t } = useI18n();
+function HathorAccess({ operation }: { operation: MissionOperation }) {
+  const { t, lang } = useI18n();
+  const [firstGems, carinite] = operation.accessGoals ?? [];
+  const employer = (points?: number) => points == null ? 'Rayari' : `Rayari · ${points.toLocaleString(lang)}`;
   const rows = [
-    { who: 'Rayari · 800', what: t('Jr. Contractor and the Rayari introduction: Saldynium and Jaclium orders, and the mixed lot with Carinite.', 'Jr. Contractor et introduction Rayari : commandes de Saldynium, de Jaclium et lot mixte avec Carinite.', 'Jr. Contractor und die Rayari-Einführung: Saldynium- und Jaclium-Aufträge sowie das gemischte Los mit Carinite.') },
-    { who: 'Rayari · 2 200', what: t('Contractor: the Carinite-only order.', 'Contractor : commande de Carinite seule.', 'Contractor: der Auftrag nur für Carinite.') },
-    { who: 'Foxwell', what: t('“Yellow Level” contracts at rank Neutral; “Red Level”: rank [not resolved in the data].', 'Contrats « Yellow Level » au rang Neutral ; « Red Level » : rang [non résolu dans les données].', '„Yellow Level“-Aufträge ab Rang Neutral; „Red Level“: Rang [in den Daten nicht aufgelöst].') },
+    { who: employer(firstGems?.targetReputation), what: t('Jr. Contractor and the Rayari introduction: Saldynium and Jaclium orders, and the mixed lot with Carinite.', 'Jr. Contractor et introduction Rayari : commandes de Saldynium, de Jaclium et lot mixte avec Carinite.', 'Jr. Contractor und die Rayari-Einführung: Saldynium- und Jaclium-Aufträge sowie das gemischte Los mit Carinite.') },
+    { who: employer(carinite?.targetReputation), what: t('Contractor: the Carinite-only order.', 'Contractor : commande de Carinite seule.', 'Contractor: der Auftrag nur für Carinite.') },
+    { who: 'Foxwell', what: t('“Yellow Level” contracts require Applicant rank. The rank for “Red Level” contracts is unknown.', 'Les contrats « Yellow Level » demandent le rang Applicant. Le rang requis pour « Red Level » reste inconnu.', '„Yellow Level“-Aufträge erfordern den Rang Applicant. Der Rang für „Red Level“ ist unbekannt.') },
     { who: t('Others', 'Autres', 'Andere'), what: t('Northrock and Headhunters: no threshold given.', 'Northrock et Headhunters : aucun seuil indiqué.', 'Northrock und Headhunters: keine Schwelle angegeben.') },
   ];
   return <Card title={t('Access by employer', 'Accès par employeur', 'Zugang nach Auftraggeber')}>
-    <dl className="op-cast">{rows.map((row) => <div key={row.who}><dt>{row.who}</dt><dd>{row.what}</dd></div>)}</dl>
+    <dl className="op-cast">{rows.map((row) => <div key={row.what}><dt>{row.who}</dt><dd>{row.what}</dd></div>)}</dl>
   </Card>;
 }
 
@@ -277,7 +279,7 @@ export function OperationExtras({ operation, buildNumber, states, onSelect }: { 
     case 'tactical-strike-groups': panels.push(<AvailableNow key="now" states={states} onSelect={onSelect} />, <FleetRoles key="fleet" operationId={operation.id} buildNumber={buildNumber} />); break;
     case 'asd-onyx': panels.push(<OnyxCore key="core" />); break;
     case 'storm-breaker': panels.push(<SameCase key="case" />); break;
-    case 'hathor': panels.push(<AlignmentTracker key="align" buildNumber={buildNumber} />, <HathorAccess key="access" />); break;
+    case 'hathor': panels.push(<AlignmentTracker key="align" buildNumber={buildNumber} />, <HathorAccess key="access" operation={operation} />); break;
     case 'jumptown': panels.push(<JumptownLab key="lab" />, <JumptownHistory key="history" />); break;
     default: break;
   }

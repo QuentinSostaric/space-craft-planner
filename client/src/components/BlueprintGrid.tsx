@@ -14,7 +14,7 @@ import { getMainContentScrollRoot, useInfiniteScroll } from '../hooks/useInfinit
 import { GameIcon } from './ui/GameIcon';
 import { RarityBadge } from './ui/RarityBadge';
 import { MaterialChips } from './ui/MaterialChips';
-import { getObtainableBlueprintIds, getStandingBucket, isResourceSlot } from '../utils/crafting';
+import { getObtainableBlueprintIds, getStandingBucket, isResourceSlot, recipeOptions } from '../utils/crafting';
 import { compareBlueprintRecency } from '../utils/blueprintRecency';
 import { BlueprintExplorer } from './BlueprintExplorer';
 import { ShipComponentCard } from './ShipComponentCard';
@@ -36,11 +36,10 @@ import { NOUNS, countLabel, pluralWord } from '../utils/plural';
 import type {
   AcquisitionGraphEntry,
   Blueprint,
-  ItemCategory,
   Resource,
   ShipComponentEntry,
 } from '../types';
-import type { GameIconName } from './ui/GameIcon';
+import { CATEGORY_ICON } from './ui/categoryIcon';
 import { FONT_HEADING, FONT_MONO, TEXT_LABEL } from '../theme';
 import { toSlug } from '../utils/slug';
 import { shouldHandleInternalLinkClick } from '../utils/spaLinks';
@@ -48,25 +47,6 @@ import { trackEvent } from '../analytics/posthog';
 import './fabricator/fabricator-focus.css';
 
 const EMPTY_ID_SET: ReadonlySet<string> = new Set<string>();
-
-const CAT_ICON: Record<ItemCategory, GameIconName> = {
-  'fps-weapon':    'weapons',
-  'fps-magazine':  'ammos',
-  'fps-armor':     'armor',
-  'fps-helmet':    'armor',
-  'fps-undersuit': 'utilities',
-  'fps-backpack':  'utilities',
-  powerplant:      'power-plants',
-  cooler:          'coolers',
-  'shield-generator': 'shields',
-  'quantum-drive': 'engines',
-  radar:           'radars',
-  'fuel-nozzle':   'utilities',
-  'ship-weapon':   'weapons',
-  'mining-laser':  'mining-lasers',
-  'salvage-head':  'salvage',
-  'tractor-beam':  'tractor-beams',
-};
 
 const CAT_LABEL = CATEGORY_LABEL;
 
@@ -139,7 +119,7 @@ function getBlueprintSearchHaystack(blueprint: Blueprint): string {
     blueprint.baseStats.armorType,
     blueprint.baseStats.armorSlot,
     ...(blueprint.requiredResourceIds ?? []),
-    ...blueprint.slots.map((slot) => slot.requirementName || slot.requiredResource),
+    ...recipeOptions(blueprint.slots).map((slot) => slot.requirementName || slot.requiredResource),
   ]
     .filter(Boolean)
     .join(' ')
@@ -413,7 +393,7 @@ export const BlueprintCard = memo(function BlueprintCard({
                 }}
               />
             ) : (
-              <GameIcon name={CAT_ICON[blueprint.category]} size={40} shimmer={false} />
+              <GameIcon name={CATEGORY_ICON[blueprint.category]} size={40} shimmer={false} />
             )}
           </Box>
         </Box>
@@ -821,7 +801,7 @@ export function BlueprintGrid() {
         .replace(/^-+|-+$/g, '');
       list = list.filter((bp) =>
         (bp.requiredResourceIds?.includes(normalizedMaterial) ?? false) ||
-        bp.slots.some((slot) => isResourceSlot(slot) && slot.requiredResource === materialFilter),
+        recipeOptions(bp.slots).some((slot) => isResourceSlot(slot) && slot.requiredResource === materialFilter),
       );
     }
 

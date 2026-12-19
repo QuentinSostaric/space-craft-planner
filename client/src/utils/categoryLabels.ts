@@ -3,6 +3,13 @@ import { ls } from './crafting';
 
 /** Singular name of an item category, in the three interface languages. */
 export const CATEGORY_LABEL: Record<ItemCategory, ReturnType<typeof ls>> = {
+  'fps-attachment': ls('Weapon attachment', 'Accessoire d’arme', 'Waffenzubehör'),
+  'fps-tool': ls('Tool', 'Outil', 'Werkzeug'),
+  'fps-consumable': ls('Consumable', 'Consommable', 'Verbrauchsgegenstand'),
+  'mining-gadget': ls('Mining gadget', 'Gadget de minage', 'Bergbaugerät'),
+  'mining-module': ls('Mining module', 'Module de minage', 'Bergbaumodul'),
+  'mining-pod': ls('Mining bag', 'Sac de minerai', 'Erzbehälter'),
+  'mission-item': ls('Mission item', 'Objet de mission', 'Missionsgegenstand'),
   'fps-weapon': ls('Weapon', 'Arme', 'Waffe'),
   'fps-magazine': ls('Magazine', 'Chargeur', 'Magazin'),
   'fps-armor': ls('Armor', 'Armure', 'Rüstung'),

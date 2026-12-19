@@ -5,7 +5,7 @@ import { AddIcon, CloseIcon, RemoveIcon } from '../../ui/icons';
 import { AppSlider } from '../ui/controls';
 import { ResourceIcon } from '../ui/ResourceIcon';
 import { GameIcon } from '../ui/GameIcon';
-import type { GameIconName } from '../ui/GameIcon';
+import { CATEGORY_ICON } from '../ui/categoryIcon';
 import { loc, useI18n } from '../../i18n/I18nContext';
 import { FONT_DISPLAY, FONT_MONO } from '../../theme';
 import type { Blueprint, ItemCategory, ItemStats, MaterialSlot, NumericItemStatKey } from '../../types';
@@ -25,25 +25,6 @@ import {
 import { BUILD_INDEX_MAX } from '../../hooks/useCraftSimulator';
 
 const QUALITY_STEP = 50;
-
-const CAT_ICON: Record<ItemCategory, GameIconName> = {
-  'fps-weapon': 'weapons',
-  'fps-magazine': 'ammos',
-  'fps-armor': 'armor',
-  'fps-helmet': 'armor',
-  'fps-undersuit': 'utilities',
-  'fps-backpack': 'utilities',
-  powerplant: 'power-plants',
-  cooler: 'coolers',
-  'shield-generator': 'shields',
-  'quantum-drive': 'engines',
-  radar: 'radars',
-  'fuel-nozzle': 'utilities',
-  'ship-weapon': 'weapons',
-  'mining-laser': 'mining-lasers',
-  'salvage-head': 'salvage',
-  'tractor-beam': 'tractor-beams',
-};
 
 /** Quality → tone. Mirrors the thresholds used across the craft UI. */
 export function qualityTone(theme: Theme, quality: number | undefined): string {
@@ -148,7 +129,7 @@ export function SlotRow({
         {isResourceSlot(slot) ? (
           <ResourceIcon name={slot.requiredResource} size={16} />
         ) : (
-          <GameIcon name={category ? CAT_ICON[category] : 'utilities'} size={14} />
+          <GameIcon name={category ? CATEGORY_ICON[category] : 'utilities'} size={14} />
         )}
       </Box>
 

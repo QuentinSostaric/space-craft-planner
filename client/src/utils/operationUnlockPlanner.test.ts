@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import snapshot from '../../public/data/mission-intelligence-12519617.json';
-import operations from '../../public/data/mission-operations-12519617.json';
+import snapshot from '../../public/data/mission-intelligence-13468618.json';
+import operations from '../../public/data/mission-operations-13468618.json';
 import type { MissionIntelligenceData, MissionIntelligenceMission } from '../types/missionIntelligence';
 import type { MissionOperation } from '../types/missionOperations';
 import { planOperationUnlockRoute, type OperationUnlockInput } from './operationUnlockPlanner';
@@ -25,10 +25,11 @@ describe('planOperationUnlockRoute', () => {
   it('reconstructs the verified InterSec route from zero with the introduction exactly once', () => {
     const result = planOperationUnlockRoute(input());
     expect(result.route.status).toBe('optimal');
-    expect(result.route.totalRuns).toBe(36);
+    expect(intersecGoal.targetReputation).toBe(1650);
+    expect(result.route.totalRuns).toBe(10);
     expect(result.route.steps[0]).toMatchObject({ missionId: introId, count: 1, reputationBefore: 0, reputationAfter: 100 });
     expect(result.route.steps.filter((step) => step.missionId === introId)).toHaveLength(1);
-    expect(result.route.finalReputation).toBeGreaterThanOrEqual(5800);
+    expect(result.route.finalReputation).toBeGreaterThanOrEqual(intersecGoal.targetReputation);
     expect(result.introduction).toMatchObject({ planned: true, completed: false, reputationGain: 100 });
     expect(result.missingCompletionTags).toEqual([]);
     expect(result.route.totalMinutes).toBeNull();
@@ -39,19 +40,19 @@ describe('planOperationUnlockRoute', () => {
     }
   });
 
-  it('does not infer introduction completion from reputation already above the operation threshold', () => {
-    const result = planOperationUnlockRoute(input({ currentReputation: 5800 }));
+  it('does not infer introduction completion from reputation already at the operation threshold', () => {
+    const result = planOperationUnlockRoute(input({ currentReputation: 1650 }));
     expect(result.route.status).toBe('optimal');
     expect(result.route.steps).toHaveLength(1);
     expect(result.route.steps[0].missionId).toBe(introId);
-    expect(result.route.finalReputation).toBe(5900);
+    expect(result.route.finalReputation).toBe(1750);
   });
 
   it('uses explicitly confirmed history without adding the introduction reward again', () => {
-    const result = planOperationUnlockRoute(input({ currentReputation: 5800, introductionCompleted: true }));
+    const result = planOperationUnlockRoute(input({ currentReputation: 1650, introductionCompleted: true }));
     expect(result.route.status).toBe('optimal');
     expect(result.route.totalRuns).toBe(0);
-    expect(result.route.finalReputation).toBe(5800);
+    expect(result.route.finalReputation).toBe(1650);
     expect(result.introduction).toMatchObject({ planned: false, completed: true });
   });
 
@@ -62,7 +63,7 @@ describe('planOperationUnlockRoute', () => {
       { completionTags: ['other-tag'] },
       { onceOnly: null },
     ]) {
-      const result = planOperationUnlockRoute(input({ data: alterMission(introId, changes), currentReputation: 5800 }));
+      const result = planOperationUnlockRoute(input({ data: alterMission(introId, changes), currentReputation: 1650 }));
       expect(result.route.status).toBe('unreachable');
       expect(result.route.totalRuns).toBe(0);
       expect(result.missingCompletionTags).toEqual([introTag]);
@@ -79,29 +80,39 @@ describe('planOperationUnlockRoute', () => {
       { ...highGain, id: 'new-history', completionTags: ['unmodeled-result'] },
     ];
     const result = planOperationUnlockRoute(input({ data: { ...data, missions: [...data.missions, ...additions] } }));
-    expect(result.route.totalRuns).toBe(36);
+    expect(result.route.totalRuns).toBe(10);
     expect(result.route.steps.some((step) => additions.some((mission) => mission.id === step.missionId))).toBe(false);
   });
 
-  it('leaves the Shubin introduction gap explicit, and plans after player confirmation of its completion', () => {
+  it('uses available Shubin orders without claiming the blocked introduction was completed', () => {
     const first = planOperationUnlockRoute(input({ track: shubin, goal: shubinGoal }));
-    expect(first.route.status).toBe('unreachable');
+    expect(shubinGoal.targetReputation).toBe(350);
+    expect(first.route.status).toBe('optimal');
+    expect(first.route.totalRuns).toBe(4);
+    expect(first.route.finalReputation).toBe(400);
+    for (const step of first.route.steps) {
+      const mission = data.missions.find((entry) => entry.id === step.missionId)!;
+      expect(mission.requiredCompletionTags).toEqual([]);
+      expect(mission.plannerBlockers).toEqual([]);
+    }
     expect(first.introduction).toMatchObject({ blocked: true, planned: false, reputationGain: 100 });
     const confirmed = planOperationUnlockRoute(input({ track: shubin, goal: shubinGoal, currentReputation: 100, introductionCompleted: true }));
     expect(confirmed.route.status).toBe('optimal');
-    expect(confirmed.route.totalRuns).toBe(7);
-    expect(confirmed.route.finalReputation).toBe(800);
+    expect(confirmed.route.totalRuns).toBe(3);
+    expect(confirmed.route.finalReputation).toBe(400);
   });
 
   it('reconstructs the independent Rayari introduction and resource contracts', () => {
-    const track = data.tracks.find((entry) => entry.factionName === 'Rayari Incorporated')!;
-    const result = planOperationUnlockRoute(input({
-      track,
-      goal: { ...intersecGoal, factionReputationGuid: track.factionGuid, scopeGuid: track.scopeGuid, targetReputation: 2200, completionTag: 'ab960018-6478-4e5d-9c74-175662c57129' },
-    }));
+    const goal = (operations.operations.find((operation) => operation.id === 'storm-breaker') as unknown as MissionOperation).accessGoals![0];
+    const track = data.tracks.find((entry) => entry.factionGuid === goal.factionReputationGuid && entry.scopeGuid === goal.scopeGuid)!;
+    expect(track.factionName).toBe('Rayari Incorporated');
+    expect(goal.targetReputation).toBe(750);
+    expect(goal.completionTag).toBe('ab960018-6478-4e5d-9c74-175662c57129');
+    const result = planOperationUnlockRoute(input({ track, goal }));
     expect(result.route.status).toBe('optimal');
     expect(result.route.steps[0]).toMatchObject({ missionId: '1035d0f0-82e7-4cee-8d10-789925b3d138', count: 1, reputationAfter: 100 });
-    expect(result.route.finalReputation).toBeGreaterThanOrEqual(2200);
+    expect(result.route.totalRuns).toBe(8);
+    expect(result.route.finalReputation).toBeGreaterThanOrEqual(goal.targetReputation);
   });
 
   it('validates the selected track and input reputation without mutating the shared snapshot', () => {

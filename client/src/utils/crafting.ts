@@ -215,6 +215,11 @@ export function clampQualityValue(value: number | undefined): number | undefined
   return Math.max(0, Math.min(1000, Math.round(value)));
 }
 
+/** Include substitutes for discovery only. Totals and plans use the selected ingredient. */
+export function recipeOptions(slots: MaterialSlot[]): MaterialSlot[] {
+  return slots.flatMap(slot => [slot, ...(slot.alternatives ?? [])]);
+}
+
 export function isResourceSlot(slot: MaterialSlot): boolean {
   return Boolean(slot.requiredResource?.trim()) && !isPlaceholderResourceSlot(slot);
 }

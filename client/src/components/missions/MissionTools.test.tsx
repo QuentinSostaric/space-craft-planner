@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MISSION_REFERENCE_BUILD, MISSION_REFERENCE_VERSION } from '../../data/missionReference';
 import { fireEvent, renderWithProviders, screen, within } from '../../test/render';
 import type { MissionIntelligenceData, MissionIntelligenceMission } from '../../types/missionIntelligence';
 import type { MissionOperation, MissionOperationsData } from '../../types/missionOperations';
@@ -10,14 +11,14 @@ import { WorkspaceToolbar } from '../WorkspaceToolbar';
 const snapshots = vi.hoisted(() => ({ intelligence: null as unknown, operations: null as unknown }));
 const { catalogue } = vi.hoisted(() => ({ catalogue: [] as { id: string; name: string; category: string }[] }));
 
-vi.mock('../../hooks/useMissionSnapshot', () => ({
-  MISSION_REFERENCE_BUILD: '12519617',
+vi.mock('../../hooks/useMissionSnapshot', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../hooks/useMissionSnapshot')>(),
   useMissionSnapshot: (kind: 'intelligence' | 'operations') => ({
     data: snapshots[kind], loading: false, error: false, retry: vi.fn(),
   }),
 }));
 vi.mock('../../store/CraftContext', () => ({
-  useCraft: () => ({ activeDataset: { buildNumber: '12519617', channel: 'live' }, blueprints: catalogue }),
+  useCraft: () => ({ activeDataset: { buildNumber: MISSION_REFERENCE_BUILD, channel: 'live' }, blueprints: catalogue }),
 }));
 
 const trackId = 'test-faction:test-scope';
@@ -35,7 +36,7 @@ function mission(id: string, title: string, gain: number): MissionIntelligenceMi
 function intelligence(): MissionIntelligenceData {
   return {
     schemaVersion: 1,
-    build: { label: 'test', version: '4.10', buildNumber: '12519617', channel: 'live' },
+    build: { label: 'test', version: MISSION_REFERENCE_VERSION, buildNumber: MISSION_REFERENCE_BUILD, channel: 'live' },
     summary: {},
     tracks: [{
       id: trackId, factionGuid: 'test-faction', factionName: 'Test Faction',
@@ -59,9 +60,9 @@ function operation(id: string, title: string): MissionOperation {
   };
 }
 
-function operations(buildNumber = '12519617'): MissionOperationsData {
+function operations(buildNumber: string = MISSION_REFERENCE_BUILD): MissionOperationsData {
   return {
-    schemaVersion: 1, build: { label: 'test', version: '4.10', buildNumber, channel: 'live' },
+    schemaVersion: 1, build: { label: 'test', version: MISSION_REFERENCE_VERSION, buildNumber, channel: 'live' },
     summary: { operationCount: 2, contractCount: 0, stepCount: 4 },
     operations: [operation('one', 'Operation One'), operation('two', 'Operation Two')],
   };
@@ -74,6 +75,13 @@ beforeEach(() => {
 });
 
 describe('mission reputation controls', () => {
+  it('shows the reference build and the manifest date in the planner', () => {
+    renderWithProviders(<MissionProgressionPanel />);
+    expect(screen.getByText('LIVE 5.0 · 13468618')).toBeInTheDocument();
+    expect(screen.getByText('5.0 LIVE')).toBeInTheDocument();
+    expect(screen.getByText(/Game data · Dec 18, 2026/)).toBeInTheDocument();
+  });
+
   it('invalidates the old route after time edits and computes a different route in count mode', () => {
     renderWithProviders(<MissionProgressionPanel />);
     fireEvent.click(screen.getByRole('button', { name: 'Fastest time' }));
@@ -111,7 +119,7 @@ describe('mission reputation controls', () => {
   });
 
   it('recognizes operation access points that the player has already reached', () => {
-    localStorage.setItem(`itemfab:mission-route:12519617:${trackId}`, JSON.stringify({ current: '20', target: '50' }));
+    localStorage.setItem(`itemfab:mission-route:${MISSION_REFERENCE_BUILD}:${trackId}`, JSON.stringify({ current: '20', target: '50' }));
     window.history.replaceState({}, '', `/missions?view=reputation&track=${encodeURIComponent(trackId)}&target=10`);
     renderWithProviders(<MissionProgressionPanel />);
     fireEvent.click(screen.getByRole('button', { name: 'Calculate my route' }));
@@ -156,7 +164,7 @@ describe('operation guidance', () => {
       targetReputation: 50, note: 'Reach the reputation threshold.',
     }];
     snapshots.operations = data;
-    localStorage.setItem(`itemfab:mission-route:12519617:${trackId}`, JSON.stringify({ current: '4', target: '10' }));
+    localStorage.setItem(`itemfab:mission-route:${MISSION_REFERENCE_BUILD}:${trackId}`, JSON.stringify({ current: '4', target: '10' }));
     window.history.replaceState({}, '', '/missions?operation=one');
     renderWithProviders(<MissionWorkspace catalog={<div>Contract catalog</div>} />);
     expect(screen.getByText('Test Faction')).toBeInTheDocument();
@@ -203,7 +211,7 @@ describe('operation guidance', () => {
     expect(screen.queryByText('Operation complete', { exact: true })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Activate laser' })).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'Operation progress' })).toHaveAttribute('aria-valuenow', '1');
-    expect(JSON.parse(localStorage.getItem('itemfab:operation:12519617:one') ?? '[]')).toEqual(['switches']);
+    expect(JSON.parse(localStorage.getItem(`itemfab:operation:${MISSION_REFERENCE_BUILD}:one`) ?? '[]')).toEqual(['switches']);
   });
 
   it('lets the player inspect the route without changing progress and resumes the first incomplete step after completion', () => {
@@ -231,7 +239,7 @@ describe('operation guidance', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reopen step' }));
     expect(screen.getByRole('button', { name: 'Complete step' })).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'Operation progress' })).toHaveAttribute('aria-valuenow', '1');
-    expect(JSON.parse(localStorage.getItem('itemfab:operation:12519617:one') ?? '[]')).toEqual(['laser']);
+    expect(JSON.parse(localStorage.getItem(`itemfab:operation:${MISSION_REFERENCE_BUILD}:one`) ?? '[]')).toEqual(['laser']);
   });
 
   it('keeps reward groups usable when an extracted blueprint has no resolved name', () => {
@@ -318,7 +326,7 @@ describe('operation guidance', () => {
   });
 
   it('does not reuse old-build or unknown-step completion marks', () => {
-    localStorage.setItem('itemfab:operation:12519617:one', JSON.stringify(['switches', 'removed-step']));
+    localStorage.setItem(`itemfab:operation:${MISSION_REFERENCE_BUILD}:one`, JSON.stringify(['switches', 'removed-step']));
     const view = renderWithProviders(<MissionOperationsPanel />);
     expect(screen.getByRole('progressbar', { name: 'Operation progress' })).toHaveAttribute('aria-valuenow', '1');
     expect(screen.getByRole('heading', { name: 'Activate laser' })).toBeInTheDocument();
@@ -351,7 +359,7 @@ describe('operation guidance', () => {
     renderWithProviders(<MissionOperationsPanel />);
     fireEvent.click(screen.getByRole('checkbox', { name: 'Bring a mining laser' }));
     expect(screen.getByText('1 / 1 ready')).toBeInTheDocument();
-    expect(JSON.parse(localStorage.getItem('itemfab:operation-prep:12519617:one') ?? '[]')).toEqual([0]);
+    expect(JSON.parse(localStorage.getItem(`itemfab:operation-prep:${MISSION_REFERENCE_BUILD}:one`) ?? '[]')).toEqual([0]);
   });
 
   it('shows operation text in German and links to the next operation', () => {
@@ -414,7 +422,7 @@ describe('reputation pages', () => {
     fireEvent.change(screen.getByRole('combobox', { name: /^Standing/ }), { target: { value: '1' } });
     expect(screen.getByRole('link', { name: /Test Faction/ })).toHaveTextContent('Contractor');
     expect(screen.getByRole('link', { name: /Test Faction/ })).toHaveTextContent('Entered');
-    expect(JSON.parse(localStorage.getItem('itemfab:mission-route:12519617:test-faction:test-scope') ?? '{}')).toMatchObject({ current: 10 });
+    expect(JSON.parse(localStorage.getItem(`itemfab:mission-route:${MISSION_REFERENCE_BUILD}:test-faction:test-scope`) ?? '{}')).toMatchObject({ current: 10 });
   });
 
   it('estimates a rank from contracts read in Game.log and browses missions rank by rank', () => {

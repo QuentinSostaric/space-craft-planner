@@ -14,7 +14,7 @@ test('reputation home lists organisations, saves an entered rank and opens the o
 
   await page.getByRole('button', { name: 'Enter my ranks' }).click();
   const dialog = page.getByRole('dialog', { name: 'Enter my ranks' });
-  await dialog.locator('fieldset', { hasText: 'InterSec Defense Solutions' }).getByRole('combobox').first().selectOption({ label: 'Contractor · 2,200 pts' });
+  await dialog.locator('fieldset', { hasText: 'InterSec Defense Solutions' }).getByRole('combobox').first().selectOption({ label: 'Contractor · 750 pts' });
   await dialog.getByRole('button', { name: /close/i }).click();
   await expect(card).toContainText('Contractor');
   await expect(card).toContainText('Entered');

@@ -38,7 +38,7 @@ export interface OperationUnlockResult {
 }
 
 // These entry contracts and their success completion tags were checked against
-// build 12519617 XML. Amounts, standing boundaries, and every other restriction
+// the XML for builds 12519617 and 13468618. Amounts, standing boundaries, and every other restriction
 // are still read from the selected snapshot, never supplied by this registry.
 const INTRODUCTIONS: Record<string, { missionId: string; tag: string }> = {
   'a9ab3e4f-30a3-4816-a1dd-4df51fd6678c': {

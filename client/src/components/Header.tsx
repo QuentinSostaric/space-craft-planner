@@ -75,7 +75,10 @@ function formatDatasetBuildDate(
   return `${day} ${month} ${year}`;
 }
 
-function formatLiveDatasetVersion(version: string): string {
+function formatLiveDatasetVersion({ version, branch }: { version: string; branch: string | null }): string {
+  // The third component of the internal version is not the public patch number.
+  const alpha = branch?.match(/^sc-alpha-(\d+\.\d+\.\d+)(?:-|$)/i);
+  if (alpha) return alpha[1];
   return version.match(/^(\d+\.\d+(?:\.\d+)?)/)?.[1] ?? version;
 }
 
@@ -194,13 +197,13 @@ export function Header() {
     navigateToPath(missionPathFromSlug(slug), { mainView: 'missions', missionSlug: slug });
   };
 
-  const liveVersion = activeDataset.datasetId ? formatLiveDatasetVersion(activeDataset.version) : null;
+  const liveVersion = activeDataset.datasetId ? formatLiveDatasetVersion(activeDataset) : null;
   // Shown once the version is known: "Latest" flashing to "4.10.0" read as a change.
   const activeVersionLabel = activeChannel === 'ptu' ? (activeDataset.datasetId ? activeDataset.version : null) : liveVersion;
   const liveDataset = availableDatasets.find((dataset) => dataset.channel === 'live');
   const channelChoices = [
     {
-      key: 'live', channel: 'live' as const, label: `LIVE${liveDataset ? ` ${formatLiveDatasetVersion(liveDataset.version)}` : ''}`,
+      key: 'live', channel: 'live' as const, label: `LIVE${liveDataset ? ` ${formatLiveDatasetVersion(liveDataset)}` : ''}`,
       detail: liveDataset ? formatDatasetBuildDate(liveDataset.buildDateStamp, liveDataset.importedAt, lang) : null,
       active: activeChannel === 'live', disabled: !availableChannels.has('live'),
       select: () => { void setActiveDatasetChannel('live'); },

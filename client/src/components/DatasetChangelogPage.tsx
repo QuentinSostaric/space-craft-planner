@@ -475,6 +475,7 @@ function filterFlatChangeRows(rows: FlatChangeRow[], searchQuery: string, status
 function blueprintMaterialSignature(blueprint: Blueprint) {
   return (blueprint.slots ?? []).map((slot) => ({
     id: slot.id,
+    alternatives: slot.alternatives,
     requirementType: slot.requirementType,
     requirementName: slot.requirementName,
     requiredResource: slot.requiredResource,

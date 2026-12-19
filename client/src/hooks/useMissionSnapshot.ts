@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { matchesMissionReference, MISSION_REFERENCE_BUILD } from '../data/missionReference';
+
+export { MISSION_REFERENCE_BUILD };
 
 // Research snapshots are immutable and explicitly tied to their source build.
 // They do not replace the selected public dataset or its blueprint catalog.
-export const MISSION_REFERENCE_BUILD = '12519617';
 const snapshots = new Map<string, unknown>();
 
 export function useMissionSnapshot<T>(kind: 'intelligence' | 'operations') {
@@ -19,7 +21,7 @@ export function useMissionSnapshot<T>(kind: 'intelligence' | 'operations') {
       .then(async (response) => {
         if (!response.ok) throw new Error('Mission snapshot unavailable');
         const data = await response.json();
-        if (data.schemaVersion !== 1 || String(data.build?.buildNumber) !== MISSION_REFERENCE_BUILD || data.build?.channel !== 'live'
+        if (data.schemaVersion !== 1 || !matchesMissionReference(data.build)
           || (kind === 'intelligence' ? !Array.isArray(data.tracks) || !Array.isArray(data.missions) : !Array.isArray(data.operations))) {
           throw new Error('Unsupported mission snapshot');
         }

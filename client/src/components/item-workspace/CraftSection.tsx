@@ -1,3 +1,4 @@
+import { RecipeAlternatives } from '../ui/RecipeAlternatives';
 import { Box, Divider, Stack, Typography, alpha, useTheme, motion } from '../../ui/system';
 import { Accordion, AccordionDetails, AccordionSummary } from '../ui/primitives';
 import { AppChip } from '../ui/data-display/AppChip';
@@ -319,6 +320,7 @@ export function CraftSection({
             ))}
           </Stack>
 
+          <RecipeAlternatives slots={blueprint.slots} />
           {blueprint.slots.length > 0 && (
             <>
               <Divider sx={{ my: 1.5, borderColor: theme.palette.ui.border }} />

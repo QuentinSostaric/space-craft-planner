@@ -239,7 +239,11 @@ export function ReputationHome() {
               </section>;
             })}
 
-      <p className="rep-note">{t('Affinity scales are not shown: the game files give their ranks no names. Mission rules come from build 12519617; contracts and blueprints from the selected dataset.', 'Les échelles d’affinité ne sont pas affichées : les fichiers du jeu ne nomment pas leurs rangs. Règles des missions : build 12519617 ; contrats et blueprints : dataset sélectionné.', 'Affinitätsskalen werden nicht angezeigt: Die Spieldateien benennen ihre Ränge nicht. Missionsregeln: Build 12519617; Aufträge und Blueprints: gewählter Datensatz.')}</p>
+      <p className="rep-note">{t(
+        `Affinity scales are hidden because the game files give their ranks no names. Mission rules come from build ${MISSION_REFERENCE_BUILD}. Contracts and blueprints come from the selected dataset.`,
+        `Les échelles d’affinité sont masquées car les fichiers du jeu ne nomment pas leurs rangs. Les règles des missions viennent du build ${MISSION_REFERENCE_BUILD}. Les contrats et les blueprints proviennent du jeu de données sélectionné.`,
+        `Affinitätsskalen werden ausgeblendet, da die Spieldateien ihre Ränge nicht benennen. Die Missionsregeln stammen aus Build ${MISSION_REFERENCE_BUILD}. Aufträge und Blueprints stammen aus dem gewählten Datensatz.`,
+      )}</p>
     </div>
     <RankEntryDialog data={data} open={entering} onOpenChange={setEntering} />
   </PageLayout>;

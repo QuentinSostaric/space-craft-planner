@@ -1,3 +1,4 @@
+import { RecipeAlternatives } from './ui/RecipeAlternatives';
 import { Box, ButtonBase, IconButton, Paper, Skeleton, Typography, alpha, useTheme, motion } from '../ui/system';
 import { useScrollSpy } from '../hooks/useScrollSpy';
 import { useSlidingIndicator } from './ui/controls/useSlidingIndicator';
@@ -1096,6 +1097,7 @@ export function FabricatorPage() {
                     />
                   ))}
                 </Box>
+                <RecipeAlternatives slots={selected.slots} />
                 <SlotTableHint />
               </BentoPanel>
             ) : (
