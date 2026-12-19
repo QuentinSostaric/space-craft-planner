@@ -1,7 +1,7 @@
 //! Independent route and inventory hints from the active client's Game.log.
 //! Only consume complete new records. Never retain journal text.
 use regex::Regex;
-use std::fs::{self, Metadata};
+use std::fs::{self, File, Metadata};
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -28,15 +28,25 @@ struct Cursor {
 }
 
 #[cfg(unix)]
-fn identity(meta: &Metadata) -> (u64, u64) {
+fn identity(_: &File, meta: &Metadata) -> Option<(u64, u64)> {
     use std::os::unix::fs::MetadataExt;
-    (meta.dev(), meta.ino())
+    Some((meta.dev(), meta.ino()))
 }
 
 #[cfg(windows)]
-fn identity(meta: &Metadata) -> (u64, u64) {
-    use std::os::windows::fs::MetadataExt;
-    (meta.creation_time(), 0)
+fn identity(file: &File, _: &Metadata) -> Option<(u64, u64)> {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Storage::FileSystem::{
+        GetFileInformationByHandle, BY_HANDLE_FILE_INFORMATION,
+    };
+    // NTFS can preserve creation time when Game.log is replaced (file tunneling).
+    let mut info = BY_HANDLE_FILE_INFORMATION::default();
+    // SAFETY: the file outlives the borrowed handle and info is writable.
+    if unsafe { GetFileInformationByHandle(file.as_raw_handle(), &mut info) } == 0 {
+        return None;
+    }
+    let index = (u64::from(info.nFileIndexHigh) << 32) | u64::from(info.nFileIndexLow);
+    Some((u64::from(info.dwVolumeSerialNumber), index))
 }
 
 impl Route {
@@ -83,9 +93,12 @@ impl Route {
         if !meta.is_file() {
             return None;
         }
+        let mut log = crate::open_regular_file(&path).ok()?;
+        let meta = log.metadata().ok()?;
+        let file = identity(&log, &meta)?;
         if self.cursor.as_ref().is_some_and(|c| {
             c.path == path
-                && c.file == identity(&meta)
+                && c.file == file
                 && c.size == meta.len()
                 && c.modified == meta.modified().ok()
         }) {
@@ -94,9 +107,6 @@ impl Route {
         if !crate::is_valid_sc_channel(dir) {
             return None;
         }
-        let mut log = crate::open_regular_file(&path).ok()?;
-        let meta = log.metadata().ok()?;
-        let file = identity(&meta);
         let size = meta.len();
         let modified = meta.modified().ok();
         let Some(cursor) = self.cursor.as_mut().filter(|c| {

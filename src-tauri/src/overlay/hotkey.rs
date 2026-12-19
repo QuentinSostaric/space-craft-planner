@@ -1,5 +1,5 @@
 //! One scoped native shortcut. The overlay owns this handle only while usable.
-//! No input hook, keyboard state scan or event subscription on the game.
+//! No hooks or game event subscriptions. Windows samples only the bound chord.
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
@@ -292,14 +292,61 @@ mod platform {
     use std::ptr::null_mut;
     use windows_sys::Win32::UI::{
         Input::KeyboardAndMouse::{
-            RegisterHotKey, UnregisterHotKey, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT,
-            VK_END, VK_F1, VK_HOME, VK_INSERT, VK_NEXT, VK_PAUSE, VK_PRIOR, VK_SCROLL,
+            GetAsyncKeyState, RegisterHotKey, UnregisterHotKey, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT,
+            MOD_SHIFT, VK_CONTROL, VK_END, VK_F1, VK_HOME, VK_INSERT, VK_LWIN, VK_MENU, VK_NEXT,
+            VK_PAUSE, VK_PRIOR, VK_RWIN, VK_SCROLL, VK_SHIFT,
         },
         WindowsAndMessaging::{PeekMessageW, MSG, PM_REMOVE, WM_HOTKEY},
     };
 
+    use std::time::Duration;
     const ID: i32 = 1;
-    pub(super) struct Registration;
+    pub(super) struct Registration {
+        key: u16,
+        shortcut: Shortcut,
+        state: PressState,
+    }
+
+    fn down(key: u16) -> bool {
+        // SAFETY: query only the current high bit for this virtual key.
+        unsafe { GetAsyncKeyState(i32::from(key)) < 0 }
+    }
+
+    fn matches_modifiers(shortcut: Shortcut) -> bool {
+        down(VK_CONTROL) == shortcut.ctrl
+            && down(VK_SHIFT) == shortcut.shift
+            && down(VK_MENU) == shortcut.alt
+            && !down(VK_LWIN)
+            && !down(VK_RWIN)
+    }
+
+    #[derive(Default)]
+    struct PressState {
+        held: bool,
+        last: Option<std::time::Instant>,
+    }
+
+    impl PressState {
+        fn observe(
+            &mut self,
+            now: std::time::Instant,
+            down: bool,
+            matches: bool,
+            message: bool,
+        ) -> bool {
+            let rising = down && !self.held && matches;
+            self.held = down;
+            if !(message || rising)
+                || self
+                    .last
+                    .is_some_and(|last| now.duration_since(last) < Duration::from_millis(80))
+            {
+                return false;
+            }
+            self.last = Some(now);
+            true
+        }
+    }
 
     impl Registration {
         pub(super) fn bind(shortcut: Shortcut) -> Option<Self> {
@@ -326,11 +373,19 @@ mod platform {
             };
             // SAFETY: null HWND binds to the calling thread. No window is borrowed.
             let ok = unsafe { RegisterHotKey(null_mut(), ID, flags, key.into()) };
-            (ok != 0).then(|| Self)
+            (ok != 0).then(|| Self {
+                key,
+                shortcut,
+                state: PressState {
+                    held: down(key),
+                    last: None,
+                },
+            })
         }
 
         pub(super) fn drain(&mut self, on_press: &impl Fn(u32)) -> Option<()> {
             let mut msg = MSG::default();
+            let mut received = None;
             // SAFETY: valid message storage, only our worker's own message queue.
             while unsafe { PeekMessageW(&mut msg, null_mut(), WM_HOTKEY, WM_HOTKEY, PM_REMOVE) }
                 != 0
@@ -339,11 +394,39 @@ mod platform {
                     return None;
                 }
                 if msg.wParam == ID as usize {
-                    on_press(msg.time);
+                    received = Some(msg.time);
                 }
+            }
+            // Some games consume keyboard messages. Use the bound key's rising
+            // edge as a fallback, coalescing any delayed WM_HOTKEY for that press.
+            let pressed = down(self.key);
+            if self.state.observe(
+                std::time::Instant::now(),
+                pressed,
+                pressed && matches_modifiers(self.shortcut),
+                received.is_some(),
+            ) {
+                on_press(received.unwrap_or_default());
             }
             Some(())
         }
+    }
+
+    #[test]
+    fn one_action_per_press_even_if_messages_arrive_late_or_not_at_all() {
+        let start = std::time::Instant::now();
+        let mut state = PressState::default();
+        let mut observe =
+            |ms, key, mods, msg| state.observe(start + Duration::from_millis(ms), key, mods, msg);
+        assert!(observe(0, true, true, false));
+        assert!(!observe(16, true, true, true));
+        assert!(!observe(500, true, true, false));
+        assert!(!observe(550, false, false, false));
+        assert!(!observe(600, true, false, false));
+        assert!(!observe(650, true, true, false));
+        assert!(!observe(700, false, false, false));
+        assert!(observe(800, false, false, true));
+        assert!(observe(1000, true, true, true));
     }
 
     impl Drop for Registration {
