@@ -11,7 +11,10 @@ export type { SharedBlueprintOfferCardProps, SharedOfferOwner } from './sharedOf
 
 export function SharedBlueprintOfferCard({ blueprint, owner, contextLabel, requestState = 'available', busy = false, onRequest, onOpenBlueprint, onManageSharing, onViewRequests, extraAction, selectionPreview = false }: SharedBlueprintOfferCardProps) {
   const { t, lang } = useI18n();
-  const image = sanitizeExternalHttpsUrl(blueprint.media?.image?.imageUrl ?? blueprint.media?.primaryVisual?.imageUrl ?? blueprint.media?.manufacturerLogo?.imageUrl);
+  const source = blueprint.media?.image?.imageUrl ?? blueprint.media?.primaryVisual?.imageUrl ?? blueprint.media?.manufacturerLogo?.imageUrl;
+  const image = source && /^\/icons\/game\/manufacturers\/[a-z0-9-]+\.png$/u.test(source)
+    ? source
+    : sanitizeExternalHttpsUrl(source);
   const hasOpenRequest = requestState === 'pending' || requestState === 'accepted';
   return <Paper component="article" aria-label={`${blueprint.name} · ${owner.displayName || owner.handle}`} sx={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '100%' }}>
     <Box sx={{ height: 130, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'background.default', borderBottom: '1px solid', borderColor: 'divider' }}>

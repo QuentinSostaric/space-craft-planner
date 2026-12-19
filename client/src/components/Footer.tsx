@@ -48,10 +48,20 @@ export function Footer() {
         </Box>
         <Typography component="span" aria-hidden="true" sx={{ color: 'text.disabled', fontSize: 'inherit' }}>·</Typography>
         <Typography component="span" sx={{ color: 'text.secondary', fontSize: 'inherit' }}>
-          {t('External media credit:', 'Crédit des médias externes :')}{' '}
-          <Box component="a" sx={{ color: 'brand.blue', textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center', '&:hover': { textDecoration: 'underline' } }} href="https://starcitizen.tools" target="_blank" rel="noopener noreferrer">
-            starcitizen.tools
-          </Box>
+          {t('External images from', 'Images externes de', 'Externe Bilder von')}{' '}
+          {[
+            ['starcitizen.tools', 'https://starcitizen.tools'],
+            ['Cornerstone', 'https://finder.cstone.space/'],
+            ['Star Citizen Wiki', 'https://star-citizen.wiki/'],
+            [t('Codiga community', 'la communauté Codiga', 'der Codiga-Community'), 'https://codiga.fr/mentions-legales#usage-visuels'],
+          ].map(([label, href], index) => (
+            <span key={href}>
+              {index > 0 && ', '}
+              <Box component="a" sx={{ color: 'brand.blue', textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center', '&:hover': { textDecoration: 'underline' } }} href={href} target="_blank" rel="noopener noreferrer">
+                {label}
+              </Box>
+            </span>
+          ))}
         </Typography>
         <Typography component="span" aria-hidden="true" sx={{ color: 'text.disabled', fontSize: 'inherit' }}>·</Typography>
         <Typography component="span" sx={{ color: 'text.secondary', fontSize: 'inherit' }}>

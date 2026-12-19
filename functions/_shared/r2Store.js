@@ -16,10 +16,6 @@ function buildCacheKey(scope, key) {
   return new Request(`https://game-data-cache.internal/${scope}/${key}`);
 }
 
-function shouldUseWorkerCache(ttl) {
-  return ttl >= TTL_IMMUTABLE;
-}
-
 async function putCachedJson(scope, key, text, ttl) {
   await caches.default.put(
     buildCacheKey(scope, key),
@@ -34,7 +30,9 @@ async function putCachedJson(scope, key, text, ttl) {
 
 export async function getJson(env, key, ttl = TTL_MUTABLE, request = null) {
   const scope = resolveRuntimeStorageScope(env, request);
-  if (shouldUseWorkerCache(ttl)) {
+  // Preview data can be republished for the same build while images are reviewed.
+  const cacheable = scope === 'prod' && ttl >= TTL_IMMUTABLE;
+  if (cacheable) {
     const cached = await caches.default.match(buildCacheKey(scope, key));
     if (cached) {
       return cached.json();
@@ -52,7 +50,7 @@ export async function getJson(env, key, ttl = TTL_MUTABLE, request = null) {
   }
 
   const text = await object.text();
-  if (shouldUseWorkerCache(ttl)) {
+  if (cacheable) {
     await putCachedJson(scope, key, text, ttl);
   }
   return JSON.parse(text);

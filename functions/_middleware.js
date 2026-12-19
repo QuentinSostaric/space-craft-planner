@@ -1,3 +1,4 @@
+import { resolveRuntimeStorageScope } from './_shared/runtimeBuckets.js';
 import {
   appendVaryHeader,
   buildHomeLinkHeader,
@@ -78,6 +79,10 @@ export async function onRequest(context) {
 
   const response = await context.next();
   const headers = applySecurityHeaders(new Headers(response.headers));
+  // Preview builds can receive new catalogue images without a new game build number.
+  if (url.pathname.startsWith('/api/game-data/public/') && resolveRuntimeStorageScope(env, request) === 'dev') {
+    headers.set('Cache-Control', 'no-store');
+  }
   // SPA route responses must never inherit immutable caching from an asset fallback.
   if (headers.get('Content-Type')?.toLowerCase().includes('text/html')) {
     headers.set('Cache-Control', 'no-store');

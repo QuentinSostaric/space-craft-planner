@@ -12,6 +12,21 @@ const blueprint: Blueprint = { id: 'rifle', name: 'Account Rifle', manufacturer:
 const owner: SharedOfferOwner = { handle: 'OtherCitizen', displayName: 'Other Citizen', rank: 'Member' };
 
 describe('shared offer components', () => {
+  it('accepts bundled manufacturer PNGs and rejects arbitrary local paths', () => {
+    const offer = (imageUrl: string) => {
+      const logo = { imageUrl, sourcePageUrl: null, sourceSite: 'local-game-files' };
+      const media = { image: null, primaryVisual: logo, manufacturerLogo: logo };
+      return <SharedBlueprintOfferCard blueprint={{ ...blueprint, media }} owner={owner} />;
+    };
+    const path = '/icons/game/manufacturers/cds.png';
+    const { container, rerender } = renderWithProviders(offer(path));
+    expect(container.querySelector('img')).toHaveAttribute('src', path);
+    for (const invalid of ['//example.org/icon.png', '/api/profile.png', '/icons/game/manufacturers/../icon.png']) {
+      rerender(offer(invalid));
+      expect(container.querySelector('img')).toBeNull();
+    }
+  });
+
   it('keeps the named owner and request action visible without hovering', async () => {
     const user = userEvent.setup();
     const onRequest = vi.fn();
