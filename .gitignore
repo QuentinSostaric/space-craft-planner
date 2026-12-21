@@ -70,3 +70,7 @@ src-tauri/signing.key.pub
 # AI assistant context (local only)
 AGENTS.md
 CLAUDE.md
+
+# Local CodeGraph indexes
+/.codegraph/
+/.codegraph-*/
