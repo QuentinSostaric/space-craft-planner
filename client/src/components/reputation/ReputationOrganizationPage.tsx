@@ -82,6 +82,7 @@ function RankCard({ track, estimate }: { track: ReputationTrack; estimate: Track
         ? t(`Entered on ${date(estimate.saved?.at ?? null)} (${points(estimate.saved?.value ?? 0)}), plus ${counted} contract effects read since in Game.log.`, `Saisi le ${date(estimate.saved?.at ?? null)} (${points(estimate.saved?.value ?? 0)}), plus ${counted} effets de contrats lus depuis dans Game.log.`, `Eingetragen am ${date(estimate.saved?.at ?? null)} (${points(estimate.saved?.value ?? 0)}), plus ${counted} seitdem in Game.log gelesene Auftragseffekte.`)
         : t(`Calculated from ${counted} contract effects read in Game.log, from the track’s starting value.`, `Calculé à partir de ${counted} effets de contrats lus dans Game.log, depuis la valeur de départ de la piste.`, `Aus ${counted} in Game.log gelesenen Auftragseffekten berechnet, ab dem Startwert des Bereichs.`);
 
+  const planner = { buildNumber: MISSION_REFERENCE_BUILD, intelTrackId: track.intelTrackId };
   const save = () => {
     const chosen = track.ranks[rank];
     const upper = track.ranks[rank + 1]?.min ?? track.ceiling ?? Infinity;
@@ -90,7 +91,7 @@ function RankCard({ track, estimate }: { track: ReputationTrack; estimate: Track
       setMessage(t(`Points must be between ${chosen.min} and ${Number.isFinite(upper) ? upper - 1 : '…'} for ${chosen.name}.`, `Pour ${chosen.name}, les points vont de ${chosen.min} à ${Number.isFinite(upper) ? upper - 1 : '…'}.`, `Für ${chosen.name} liegen die Punkte zwischen ${chosen.min} und ${Number.isFinite(upper) ? upper - 1 : '…'}.`));
       return;
     }
-    saveRank(track.key, typed ?? chosen.min, { buildNumber: MISSION_REFERENCE_BUILD, intelTrackId: track.intelTrackId });
+    saveRank(track.key, typed ?? chosen.min, planner);
     setMessage(t('Rank saved on this device.', 'Rang enregistré sur cet appareil.', 'Rang auf diesem Gerät gespeichert.'));
     setEditing(false);
   };
@@ -114,7 +115,7 @@ function RankCard({ track, estimate }: { track: ReputationTrack; estimate: Track
       <span className="rep-muted">{t('Your entry becomes the reference; contracts read later are added to it.', 'Votre saisie devient la référence ; les contrats lus ensuite s’y ajoutent.', 'Dein Eintrag wird zur Referenz; später gelesene Aufträge kommen hinzu.')}</span>
       <span className="rep-edit-actions">
         <AppButton variant="primary" onClick={save}>{t('Save', 'Enregistrer', 'Speichern')}</AppButton>
-        {estimate?.saved && <AppButton variant="ghost" onClick={() => { saveRank(track.key, null); setEditing(false); setMessage(t('Entry removed.', 'Saisie supprimée.', 'Eintrag entfernt.')); }}>{t('Remove my entry', 'Supprimer ma saisie', 'Eintrag entfernen')}</AppButton>}
+        {estimate?.saved && <AppButton variant="ghost" onClick={() => { saveRank(track.key, null, planner); setEditing(false); setMessage(t('Entry removed.', 'Saisie supprimée.', 'Eintrag entfernt.')); }}>{t('Remove my entry', 'Supprimer ma saisie', 'Eintrag entfernen')}</AppButton>}
       </span>
     </div>}
     <span role="status" className="rep-muted">{message}</span>

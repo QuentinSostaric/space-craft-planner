@@ -1,12 +1,13 @@
 import { RecipeAlternatives } from './ui/RecipeAlternatives';
 import { Box, ButtonBase, IconButton, Paper, Skeleton, Typography, alpha, useTheme, motion } from '../ui/system';
 import type { Theme } from '../ui/system';
-import { AppProgressBar } from './ui/feedback';
+import { AppProgressBar, SurfaceState } from './ui/feedback';
 import { AccessTimeOutlinedIcon, AddIcon, CheckIcon, DescriptionOutlinedIcon, FlagOutlinedIcon, PlaceOutlinedIcon, VerifiedUserOutlinedIcon, ChevronRightIcon, CloseIcon, Inventory2OutlinedIcon, PlaylistAddIcon, RemoveIcon, StarBorderIcon, StarIcon } from '../ui/icons';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useCraft } from '../store/CraftContext';
 import { loc, useI18n } from '../i18n/I18nContext';
 import { useCraftSimulator } from '../hooks/useCraftSimulator';
+import { useBlueprintDetails } from '../hooks/useBlueprintDetails';
 import { FONT_DISPLAY, FONT_MONO, TEXT_LABEL } from '../theme';
 import { FieldDataBody, hasBlueprintFieldData } from './item-workspace/CraftSection';
 import { StatImpactRadar } from './item-workspace/shared/StatImpactRadar';
@@ -365,7 +366,6 @@ export function FabricatorPage() {
     missionRewards,
     missionRewardsLoading,
     ensureMissionRewardsLoaded,
-    ensureBlueprintDetailLoaded,
     ensureFactionContractsLoaded,
     ensureResourceDataLoaded,
     factionContractsByFactionId,
@@ -502,11 +502,7 @@ export function FabricatorPage() {
     section?.scrollIntoView({ block: 'start' });
   }, [selectedId, detailReady]);
 
-  useEffect(() => {
-    if (selected && !selected.detailsLoaded) {
-      void ensureBlueprintDetailLoaded(selected.id);
-    }
-  }, [selected, ensureBlueprintDetailLoaded]);
+  const recipe = useBlueprintDetails({ detailId: selected?.id });
 
   useEffect(() => {
     if (selected) void ensureResourceDataLoaded();
@@ -904,6 +900,7 @@ export function FabricatorPage() {
                 variant="primary"
                 size="sm"
                 startIcon={planned ? <CheckIcon className="sc-pop" sx={{ fontSize: 14 }} /> : <AddIcon sx={{ fontSize: 14 }} />}
+                disabled={!detailReady}
                 onClick={() => {
                   addGoal(qualityScore, projectedStats, qty, selected, slotAssignments);
                   setPlannedAt(Date.now());
@@ -1040,6 +1037,14 @@ export function FabricatorPage() {
                 <RecipeAlternatives slots={selected.slots} />
                 <SlotTableHint />
               </BentoPanel>
+            ) : recipe.error ? (
+              <SurfaceState
+                tone="error"
+                title={t('Recipe unavailable', 'Recette indisponible', 'Rezept nicht verfügbar')}
+                actionLabel={t('Retry', 'Réessayer', 'Erneut versuchen')}
+                onAction={recipe.retry}
+                sx={{ gridColumn: 'span 12' }}
+              />
             ) : (
               <Skeleton variant="rectangular" height={280} sx={{ borderRadius: 'var(--sc-radius-panel)', gridColumn: { xs: 'span 12', lg: 'span 7' } }} />
             )}

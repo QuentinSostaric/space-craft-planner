@@ -1,6 +1,7 @@
 import { Box, Typography } from '../../ui/system';
-import { AppProgressBar } from '../ui/feedback';
-import { useEffect, useState } from 'react';
+import { AppProgressBar, SurfaceState } from '../ui/feedback';
+import { useState } from 'react';
+import { useBlueprintDetails } from '../../hooks/useBlueprintDetails';
 import { useCraft } from '../../store/CraftContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { useCraftSimulator } from '../../hooks/useCraftSimulator';
@@ -26,18 +27,14 @@ interface GoalEditModalProps {
 }
 
 export function GoalEditModal({ goal, onClose }: GoalEditModalProps) {
-  const { blueprints, updateGoal, ensureBlueprintDetailLoaded } = useCraft();
+  const { blueprints, updateGoal } = useCraft();
   const { t } = useI18n();
   const blueprint = blueprints.find((candidate) => candidate.id === goal.blueprintId);
   const [assignments, setAssignments] = useState<Record<string, number | undefined>>({
     ...goal.slotAssignments,
   });
 
-  useEffect(() => {
-    if (blueprint && !blueprint.detailsLoaded) {
-      void ensureBlueprintDetailLoaded(blueprint.id);
-    }
-  }, [blueprint, ensureBlueprintDetailLoaded]);
+  const { loading, error, retry } = useBlueprintDetails({ detailId: goal.blueprintId });
 
   const { qualityScore, projectedStats } = useCraftSimulator(
     blueprint?.detailsLoaded ? blueprint : null,
@@ -94,14 +91,21 @@ export function GoalEditModal({ goal, onClose }: GoalEditModalProps) {
       <Typography sx={{ color: 'text.secondary', fontFamily: FONT_MONO, mb: 1.5 }}>
         {t('Build index', 'Indice de qualité')}: <strong>{qualityScore}</strong>/1000
       </Typography>
-      {!blueprint.detailsLoaded ? (
+      {error && (
+        <SurfaceState tone="error"
+          title={t('Recipe unavailable', 'Recette indisponible', 'Rezept nicht verfügbar')}
+          actionLabel={t('Retry', 'Réessayer', 'Erneut versuchen')}
+          onAction={retry} />
+      )}
+      {loading && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
           <AppProgressBar label={t('Loading blueprint detail', 'Chargement du détail blueprint')} />
           <Typography sx={{ color: 'text.secondary' }}>
             {t('Loading blueprint detail...', 'Chargement du détail blueprint...')}
           </Typography>
         </Box>
-      ) : (
+      )}
+      {blueprint.detailsLoaded && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
           {blueprint.slots.map((slot: MaterialSlot) => {
             const assignedValue = assignments[slot.id];

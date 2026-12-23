@@ -8,10 +8,9 @@ import { injectGlobalCss } from './ui/system';
 import { useTheme } from './hooks/useTheme';
 import { ThemeModeContext } from './hooks/ThemeContext';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
-import { AuthProvider } from './auth/AuthContext';
+import { AuthProvider, useAuth } from './auth/AuthContext';
 import { AccountStateSync } from './auth/AccountStateSync';
-import { useAuth } from './auth/AuthContext';
-import { CraftProvider } from './store/CraftContext';
+import { CraftProvider, useCraft } from './store/CraftContext';
 import { ScLogProvider } from './hooks/ScLogSyncContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ActionToastProvider } from './components/ui/feedback/ActionToast';
@@ -24,157 +23,76 @@ import { OnboardingDialog } from './components/OnboardingDialog';
 import { AppUpdateSnackbar } from './components/AppUpdateSnackbar';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { AppUpdateContext, useAppUpdateState } from './hooks/useAppUpdate';
-import { useCraft } from './store/CraftContext';
-import { AnalyticsProvider, setAnalyticsContext, trackEvent, trackPageView } from './analytics/posthog';
+import { AnalyticsProvider, setAnalyticsContext, trackEvent, trackPageView, useAnalytics } from './analytics/posthog';
 import { AnalyticsIdentitySync } from './analytics/AnalyticsIdentitySync';
 import { ServerFlagsProvider } from './hooks/ServerFlagsContext';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import type { ReactNode, Ref } from 'react';
+import type { ComponentType, ReactNode, Ref } from 'react';
 import type { MainView } from './components/NavRail';
 import { mainViewFromPathname, navigateToPath } from './utils/slug';
 
-const LazyBlueprintsView = lazy(() =>
-  import('./components/BlueprintGrid').then(({ BlueprintGrid }) => ({
-    default: function BlueprintsView() {
-      return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
-          <BlueprintGrid />
-          <Footer />
-        </Box>
-      );
-    },
-  })),
-);
-
-const LazyMissionsView = lazy(() =>
-  import('./components/MissionsPanel').then(({ MissionsPanel }) => ({
-    default: function MissionsView() {
-      return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
-          <MissionsPanel />
-          <Footer />
-        </Box>
-      );
-    },
-  })),
-);
-
-const LazyResourcesView = lazy(() =>
-  import('./components/ResourcesPage').then(({ ResourcesPage }) => ({
-    default: function ResourcesView() {
-      return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
-          <ResourcesPage />
-          <Footer />
-        </Box>
-      );
-    },
-  })),
-);
-
-const LazyOrganizationsView = lazy(() =>
-  import('./components/OrganizationsPage').then(({ OrganizationsPage }) => ({
-    default: function OrganizationsView() {
-      return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
-          <OrganizationsPage />
-          <Footer />
-        </Box>
-      );
-    },
-  })),
-);
-
-const LazyMarketplaceView = lazy(() =>
-  import('./components/MarketplacePage').then(({ MarketplacePage }) => ({
-    default: function MarketplaceView() {
-      return <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}><MarketplacePage /><Footer /></Box>;
-    },
-  })),
-);
-
-const LazyPlannerView = lazy(() =>
-  import('./components/PlannerPage').then(({ PlannerPage }) => ({
-    default: function PlannerView() {
-      return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
-          <PlannerPage />
-          <Footer />
-        </Box>
-      );
-    },
-  })),
-);
-
-const LazyAccountView = lazy(() =>
-  import('./components/AccountPage').then(({ AccountPage }) => ({
-    default: function AccountView() {
-      return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
-          <AccountPage />
-          <Footer />
-        </Box>
-      );
-    },
-  })),
-);
+const MAIN_VIEWS: Record<MainView, {
+  path: string;
+  title: [en: string, fr: string, de?: string];
+  Page: ComponentType;
+}> = {
+  fabricator: {
+    path: '/',
+    title: ['Workbench', 'Atelier', 'Werkbank'],
+    Page: lazy(() => import('./components/FabricatorPage').then((module) => ({ default: module.FabricatorPage }))),
+  },
+  blueprints: {
+    path: '/blueprints',
+    title: ['Blueprints', 'Blueprints'],
+    Page: lazy(() => import('./components/BlueprintGrid').then((module) => ({ default: module.BlueprintGrid }))),
+  },
+  missions: {
+    path: '/missions',
+    title: ['Missions', 'Missions'],
+    Page: lazy(() => import('./components/MissionsPanel').then((module) => ({ default: module.MissionsPanel }))),
+  },
+  resources: {
+    path: '/resources',
+    title: ['Resources', 'Ressources', 'Ressourcen'],
+    Page: lazy(() => import('./components/ResourcesPage').then((module) => ({ default: module.ResourcesPage }))),
+  },
+  organizations: {
+    path: '/organizations',
+    title: ['Organizations', 'Organisations', 'Organisationen'],
+    Page: lazy(() => import('./components/OrganizationsPage').then((module) => ({ default: module.OrganizationsPage }))),
+  },
+  marketplace: {
+    path: '/marketplace',
+    title: ['Marketplace', 'Marketplace', 'Marktplatz'],
+    Page: lazy(() => import('./components/MarketplacePage').then((module) => ({ default: module.MarketplacePage }))),
+  },
+  planner: {
+    path: '/planner',
+    title: ['Planner', 'Planificateur', 'Planer'],
+    Page: lazy(() => import('./components/PlannerPage').then((module) => ({ default: module.PlannerPage }))),
+  },
+  changelog: {
+    path: '/changelog',
+    title: ['Changelog', 'Changements', 'Änderungen'],
+    Page: lazy(() => import('./components/DatasetChangelogPage').then((module) => ({ default: module.DatasetChangelogPage }))),
+  },
+  account: {
+    path: '/account',
+    title: ['Account', 'Compte', 'Konto'],
+    Page: lazy(() => import('./components/AccountPage').then((module) => ({ default: module.AccountPage }))),
+  },
+  privacy: {
+    path: '/privacy',
+    title: ['Privacy Policy', 'Politique de confidentialité', 'Datenschutzerklärung'],
+    Page: lazy(() => import('./components/PrivacyPolicyPage').then((module) => ({ default: module.PrivacyPolicyPage }))),
+  },
+};
 
 const LazyComparisonModal = lazy(() =>
   import('./components/ComparisonModal').then(({ ComparisonModal }) => ({
     default: ComparisonModal,
   })),
 );
-
-const LazyDatasetChangelogView = lazy(() =>
-  import('./components/DatasetChangelogPage').then(({ DatasetChangelogPage }) => ({
-    default: function ChangelogView() {
-      return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
-          <DatasetChangelogPage />
-          <Footer />
-        </Box>
-      );
-    },
-  })),
-);
-
-const LazyPrivacyView = lazy(() =>
-  import('./components/PrivacyPolicyPage').then(({ PrivacyPolicyPage }) => ({
-    default: function PrivacyView() {
-      return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
-          <PrivacyPolicyPage />
-          <Footer />
-        </Box>
-      );
-    },
-  })),
-);
-
-const LazyFabricatorView = lazy(() =>
-  import('./components/FabricatorPage').then(({ FabricatorPage }) => ({
-    default: function FabricatorView() {
-      return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
-          <FabricatorPage />
-          <Footer />
-        </Box>
-      );
-    },
-  })),
-);
-
-type ResolvedMainView =
-  | 'fabricator'
-  | 'blueprints'
-  | 'missions'
-  | 'resources'
-  | 'organizations'
-  | 'marketplace'
-  | 'planner'
-  | 'changelog'
-  | 'account'
-  | 'privacy';
 
 function BlueprintGridFallback() {
   return (
@@ -480,7 +398,7 @@ function ChangelogFallback() {
   );
 }
 
-function MainContentFallback({ view }: { view: ResolvedMainView }) {
+function MainContentFallback({ view }: { view: MainView }) {
   switch (view) {
     case 'missions':
       return <MissionsFallback />;
@@ -541,6 +459,7 @@ function ComparisonModalFallback() {
 }
 
 function MainContent({ mainView }: { mainView: MainView }) {
+  const { enabled: analyticsEnabled } = useAnalytics();
   const {
     activeBlueprint,
     activeChannel,
@@ -587,14 +506,15 @@ function MainContent({ mainView }: { mainView: MainView }) {
   }, [activeChannel]);
 
   useEffect(() => {
+    if (!analyticsEnabled) return;
     trackPageView(mainView);
     if (mainView === 'account') {
       trackEvent('account_page_opened');
     }
-  }, [mainView]);
+  }, [mainView, analyticsEnabled]);
 
   useEffect(() => {
-    if (!activeBlueprint) {
+    if (!analyticsEnabled || !activeBlueprint) {
       return;
     }
 
@@ -603,7 +523,7 @@ function MainContent({ mainView }: { mainView: MainView }) {
       blueprint_manufacturer: String(activeBlueprint.manufacturer ?? 'unknown'),
       blueprint_has_details: 'slots' in activeBlueprint,
     });
-  }, [activeBlueprint]);
+  }, [activeBlueprint, analyticsEnabled]);
 
   useEffect(() => {
     const count = inventoryIds.length;
@@ -652,53 +572,15 @@ function MainContent({ mainView }: { mainView: MainView }) {
     previousPlannerResourceCountRef.current = count;
   }, [plannerResourceRequirementCount]);
 
-  const resolvedView: ResolvedMainView =
-    mainView === 'missions'
-      ? 'missions'
-      : mainView === 'resources'
-        ? 'resources'
-      : mainView === 'marketplace'
-        ? 'marketplace'
-      : mainView === 'organizations'
-        ? 'organizations'
-      : mainView === 'planner'
-        ? 'planner'
-      : mainView === 'changelog'
-        ? 'changelog'
-      : mainView === 'account'
-        ? 'account'
-      : mainView === 'privacy'
-        ? 'privacy'
-      : mainView === 'fabricator'
-        ? 'fabricator'
-        : 'blueprints';
-
-  const SelectedView =
-    resolvedView === 'missions'
-      ? LazyMissionsView
-      : resolvedView === 'resources'
-        ? LazyResourcesView
-      : resolvedView === 'marketplace'
-        ? LazyMarketplaceView
-      : resolvedView === 'organizations'
-        ? LazyOrganizationsView
-      : resolvedView === 'planner'
-        ? LazyPlannerView
-      : resolvedView === 'changelog'
-        ? LazyDatasetChangelogView
-      : resolvedView === 'account'
-        ? LazyAccountView
-      : resolvedView === 'privacy'
-        ? LazyPrivacyView
-      : resolvedView === 'fabricator'
-        ? LazyFabricatorView
-        : LazyBlueprintsView;
-
+  const { Page } = MAIN_VIEWS[mainView];
   return (
-    <Suspense fallback={<MainContentFallback view={resolvedView} />}>
+    <Suspense fallback={<MainContentFallback view={mainView} />}>
       <Fade in timeout={180}>
         <Box sx={{ display: 'flex', flex: 1, flexDirection: 'column', minHeight: '100%' }}>
-          <SelectedView />
+          <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
+            <Page />
+            <Footer />
+          </Box>
         </Box>
       </Fade>
     </Suspense>
@@ -728,21 +610,6 @@ const APP_SHELL_MAIN_SX = {
   flexDirection: 'column',
   minHeight: 0,
 } as const;
-
-// Views not listed here (privacy) navigate to the site root, matching
-// the previous nested-ternary behaviour.
-const MAIN_VIEW_PATHS: Partial<Record<MainView, string>> = {
-  fabricator: '/',
-  blueprints: '/blueprints',
-  missions: '/missions',
-  resources: '/resources',
-  organizations: '/organizations',
-  marketplace: '/marketplace',
-  planner: '/planner',
-  changelog: '/changelog',
-  account: '/account',
-  privacy: '/privacy',
-};
 
 function SkipLink({ label }: { label: string }) {
   return (
@@ -866,26 +733,7 @@ function AppShell() {
       : mainView;
 
   useEffect(() => {
-    const pageTitle =
-      guardedMainView === 'fabricator'
-        ? t('Workbench', 'Atelier', 'Werkbank')
-        : guardedMainView === 'blueprints'
-          ? t('Blueprints', 'Blueprints')
-          : guardedMainView === 'missions'
-            ? t('Missions', 'Missions')
-            : guardedMainView === 'resources'
-              ? t('Resources', 'Ressources', 'Ressourcen')
-              : guardedMainView === 'marketplace'
-                ? t('Marketplace', 'Marketplace', 'Marktplatz')
-              : guardedMainView === 'organizations'
-                ? t('Organizations', 'Organisations', 'Organisationen')
-                : guardedMainView === 'planner'
-                  ? t('Planner', 'Planificateur', 'Planer')
-                  : guardedMainView === 'changelog'
-                    ? t('Changelog', 'Changements', 'Änderungen')
-                    : guardedMainView === 'account'
-                      ? t('Account', 'Compte', 'Konto')
-                      : t('Privacy Policy', 'Politique de confidentialité', 'Datenschutzerklärung');
+    const pageTitle = t(...MAIN_VIEWS[guardedMainView].title);
     document.title = `${pageTitle} · Item Fabricator`;
   }, [guardedMainView, t]);
 
@@ -905,8 +753,7 @@ function AppShell() {
 
   const handleChangeView = useCallback((view: MainView) => {
     const nextView = !user && view === 'organizations' ? 'account' : view;
-    const path = MAIN_VIEW_PATHS[nextView] ?? '/';
-    navigateToPath(path, { mainView: nextView });
+    navigateToPath(MAIN_VIEWS[nextView].path, { mainView: nextView });
   }, [user]);
 
   if (datasetLoading && activeDataset.blueprints.length === 0) {

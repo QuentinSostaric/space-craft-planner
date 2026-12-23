@@ -191,7 +191,7 @@ for (const workflowPath of [
   '.github/workflows/secrets-scan.yml',
 ]) {
   const workflow = readRepoFile(workflowPath);
-  for (const match of workflow.matchAll(/^\s*uses:\s*([^\s#]+)/gmu)) {
+  for (const match of workflow.matchAll(/^[ \t]*(?:-[ \t]+)?uses:[ \t]*([^\s#]+)/gmu)) {
     const reference = match[1];
     if (!reference.startsWith('./') && !/@[0-9a-f]{40}$/u.test(reference)) {
       reportFailure(`${workflowPath} contains a non-immutable action reference.`);

@@ -1,5 +1,4 @@
-import type { Blueprint, CraftGoal, PlannerTodoItem, ResourceMethod } from '../../types';
-import type { PlannerNote } from '../../components/PlannerPage';
+import type { Blueprint, CraftGoal, PlannerNote, PlannerTodoItem, ResourceMethod } from '../../types';
 import type { OverlayNeed } from '../types';
 
 export type PlannerPin = { kind: 'goal' | 'resource' | 'task' | 'note'; id: string };

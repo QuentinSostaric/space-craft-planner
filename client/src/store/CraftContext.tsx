@@ -169,7 +169,7 @@ interface CraftState {
   ensureResourceDataLoaded: (datasetId?: string) => Promise<void>;
   ensureShipComponentsLoaded: (datasetId?: string) => Promise<void>;
   ensureChangelogLoaded: (datasetId?: string) => Promise<void>;
-  ensureBlueprintDetailLoaded: (blueprintId: string, datasetId?: string) => Promise<void>;
+  ensureBlueprintDetailLoaded: (blueprintId: string, datasetId?: string) => Promise<boolean>;
   toggleFavorite: (blueprintId: string) => void;
   toggleInventory: (blueprintId: string) => void;
   replaceLocalBlueprintCollections: (nextState: {
@@ -511,12 +511,16 @@ export function CraftProvider({ children }: { children: ReactNode }) {
     Record<string, DatasetChangelog | null>
   >({});
   const [changelogLoading, setChangelogLoading] = useState(false);
-  const blueprintDetailsInflightRef = useRef<Set<string>>(new Set());
+  const blueprintDetailsInflightRef = useRef(new Map<string, Promise<boolean>>());
   const blueprintDetailsByDatasetIdRef = useRef<Record<string, Record<string, Blueprint>>>({});
   const [blueprintDetailsByDatasetId, setBlueprintDetailsByDatasetId] = useState<
     Record<string, Record<string, Blueprint>>
   >({});
-  const [activeBlueprint, setActiveBlueprintRaw] = useState<Blueprint | null>(null);
+  const [selectedBlueprint, setActiveBlueprintRaw] = useState<Blueprint | null>(null);
+  // An older request may resolve after switching datasets with the same blueprint ID.
+  const activeBlueprint = selectedBlueprint
+    ? blueprintDetailsByDatasetId[activeDataset.datasetId]?.[selectedBlueprint.id] ?? selectedBlueprint
+    : null;
   // Slug from URL on initial mount — resolved once blueprints load
   const pendingSlugRef = useRef<string | null>(itemSlugFromPathname(window.location.pathname));
   const [slotAssignments, setSlotAssignments] = useState<Record<string, number | undefined>>({});
@@ -1074,24 +1078,20 @@ export function CraftProvider({ children }: { children: ReactNode }) {
     async (blueprintId: string, requestedDatasetId?: string) => {
       const datasetId = requestedDatasetId ?? activeDataset.datasetId;
       if (!blueprintId || !datasetId) {
-        return;
+        return false;
       }
 
       if (blueprintDetailsByDatasetIdRef.current[datasetId]?.[blueprintId]) {
-        return;
+        return true;
       }
 
+      // The planner, the editor and the HUD need the same success or failure.
       const inflightKey = `${datasetId}::${blueprintId}`;
-      if (blueprintDetailsInflightRef.current.has(inflightKey)) {
-        return;
-      }
-      blueprintDetailsInflightRef.current.add(inflightKey);
+      const pending = blueprintDetailsInflightRef.current.get(inflightKey);
+      if (pending) return pending;
 
-      try {
-        const blueprint = await fetchPublishedBlueprintDetailById(datasetId, blueprintId);
-        if (!blueprint) {
-          return;
-        }
+      const request = fetchPublishedBlueprintDetailById(datasetId, blueprintId).then((blueprint) => {
+        if (!blueprint?.detailsLoaded || blueprint.id !== blueprintId) return false;
 
         startTransition(() => {
           setBlueprintDetailsByDatasetId((previous) => ({
@@ -1111,75 +1111,42 @@ export function CraftProvider({ children }: { children: ReactNode }) {
               blueprints: replaceBlueprintInList(previous.blueprints, blueprint),
             };
           });
-          setActiveBlueprintRaw((previous) =>
-            previous?.id === blueprintId ? blueprint : previous,
-          );
         });
-      } finally {
+        return true;
+      }).finally(() => {
         blueprintDetailsInflightRef.current.delete(inflightKey);
-      }
+      });
+      blueprintDetailsInflightRef.current.set(inflightKey, request);
+      return request;
     },
     [activeDataset.datasetId],
   );
 
-  const setActiveDatasetChannel = useCallback(
-    async (channel: DatasetChannel) => {
-      if (channel === activeDataset.channel && availableDatasets.length > 0 && !datasetError) {
-        return;
-      }
-
-      const datasets = availableDatasets.length > 0
-        ? [...availableDatasets].sort(compareDatasetSummaries)
-        : await fetchPublishedDatasetIndex().then((index) => [...index.datasets].sort(compareDatasetSummaries));
-
-      const targetDataset = pickDatasetForChannel(
-        channel,
-        datasets,
-      );
-
-      if (!targetDataset) {
-        setDatasetError(`No published dataset is available for channel "${channel}".`);
-        return;
-      }
-
+  const switchDataset = useCallback(
+    async (selection: { channel: DatasetChannel } | { datasetId: string }) => {
       setDatasetLoading(true);
       try {
-        await loadDataset(targetDataset, datasets);
-      } catch (error) {
-        setDatasetError(error instanceof Error ? error.message : 'Failed to switch dataset.');
-      } finally {
-        setDatasetLoading(false);
-      }
-    },
-    [activeDataset.channel, availableDatasets, datasetError, loadDataset],
-  );
+        let datasets = availableDatasets;
+        if (datasets.length === 0) {
+          const index = await fetchPublishedDatasetIndex();
+          datasets = [...index.datasets].sort(compareDatasetSummaries);
+        }
 
-  const setActiveDatasetId = useCallback(
-    async (datasetId: string) => {
-      if (!datasetId) {
-        return;
-      }
+        // An ID identifies the channel. Always load its latest published build.
+        const channel = 'channel' in selection
+          ? selection.channel
+          : findDatasetById(datasets, selection.datasetId)?.channel;
+        const target = channel && pickDatasetForChannel(channel, datasets);
+        if (!target) {
+          setDatasetError('channel' in selection
+            ? `No published dataset is available for channel "${selection.channel}".`
+            : `Unknown dataset "${selection.datasetId}".`);
+          return;
+        }
 
-      if (datasetId === activeDataset.datasetId && availableDatasets.length > 0 && !datasetError) {
-        return;
-      }
-
-      const datasets = availableDatasets.length > 0
-        ? [...availableDatasets].sort(compareDatasetSummaries)
-        : await fetchPublishedDatasetIndex().then((index) => [...index.datasets].sort(compareDatasetSummaries));
-      const requestedDataset = findDatasetById(datasets, datasetId);
-      const targetDataset = requestedDataset
-        ? pickDatasetForChannel(requestedDataset.channel, datasets)
-        : null;
-
-      if (!targetDataset) {
-        setDatasetError(`Unknown dataset "${datasetId}".`);
-        return;
-      }
-
-      setDatasetLoading(true);
-      try {
-        await loadDataset(targetDataset, datasets);
+        if (target.datasetId !== activeDataset.datasetId || datasetError) {
+          await loadDataset(target, datasets);
+        }
       } catch (error) {
         setDatasetError(error instanceof Error ? error.message : 'Failed to switch dataset.');
       } finally {
@@ -1187,6 +1154,16 @@ export function CraftProvider({ children }: { children: ReactNode }) {
       }
     },
     [activeDataset.datasetId, availableDatasets, datasetError, loadDataset],
+  );
+
+  const setActiveDatasetChannel = useCallback(
+    (channel: DatasetChannel) => switchDataset({ channel }),
+    [switchDataset],
+  );
+
+  const setActiveDatasetId = useCallback(
+    (datasetId: string) => datasetId ? switchDataset({ datasetId }) : Promise.resolve(),
+    [switchDataset],
   );
 
   const setActiveBlueprint = useCallback((bp: Blueprint | null) => {

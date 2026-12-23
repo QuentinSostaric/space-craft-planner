@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { useCraft } from '../../store/CraftContext';
-import { LS_KEYS, type Blueprint } from '../../types';
-import type { PlannerNote } from '../../components/PlannerPage';
+import { LS_KEYS, type PlannerNote } from '../../types';
 import { calcProjectedStats, calcQualityScore } from '../../hooks/useCraftSimulator';
+import { useBlueprintDetails } from '../../hooks/useBlueprintDetails';
 import { areStringArraysEqual, synchronizeOrderedIds } from '../../utils/reorder';
 import { navigateToPath } from '../../utils/slug';
 import { usePlannerLocal, usePlannerPrefs } from './local';
@@ -26,7 +26,7 @@ function ordered<T>(items: T[], key: (item: T) => string, order: string[]) {
 export function usePlannerLink(armed: boolean, closeSettings: () => void) {
   const craft = useCraft();
   const { activeDataset, blueprints, inventoryIds, plannerTodoItems: tasks,
-    plannerResourceRequirements, resourceProgress, ensureBlueprintDetailLoaded } = craft;
+    plannerResourceRequirements, resourceProgress } = craft;
   const [prefs, setPrefs] = usePlannerPrefs();
   const [goalOrder, setGoalOrder] = usePlannerLocal<string[]>(LS_KEYS.PLANNER_GOAL_ORDER, []);
   const [resourceOrder] = usePlannerLocal<string[]>(LS_KEYS.PLANNER_RESOURCE_ORDER, []);
@@ -35,8 +35,6 @@ export function usePlannerLink(armed: boolean, closeSettings: () => void) {
   const [session, setSession] = useState<number | null>(null);
   const current = useRef<number | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
   const enabled = !!session || !!(armed && prefs.visible && prefs.pin);
   const goals = useMemo(() => enabled ? ordered(craft.goals, g => g.id, goalOrder) : [],
     [enabled, craft.goals, goalOrder]);
@@ -62,37 +60,11 @@ export function usePlannerLink(armed: boolean, closeSettings: () => void) {
   }, [session, inventoryIds, blueprints]);
   const resources = useMemo(() => session ? [...new Set(activeDataset.resources
     .filter(r => !r.isPlaceholder).map(r => r.name))].sort() : [], [session, activeDataset.resources]);
-  const ids = useMemo(() => new Set([...goals.map(goal => goal.blueprintId), ...(detail ? [detail] : [])]), [goals, detail]);
-  const details = useMemo(() => {
-    const result: Record<string, Blueprint> = {};
-    if (session) for (const bp of blueprints) {
-      if (ids.has(bp.id) && bp.detailsLoaded) result[bp.id] = bp;
-    }
-    return result;
-  }, [session, ids, blueprints]);
-
-  // When tracking is off useOverlayPlan is not mounted. Load queue details
-  // on demand there too. Ignore completions from a previous editor or dataset.
-  const [retry, setRetry] = useState(0);
-  useEffect(() => {
-    if (!session) return;
-    let disposed = false;
-    let completion: number | undefined;
-    const missing = [...ids].filter(id => !details[id] && blueprints.some(bp => bp.id === id));
-    setLoading(missing.length > 0);
-    setError(false);
-    if (missing.length) {
-      const failed = () => {
-        if (!disposed) { setLoading(false); setError(true); }
-      };
-      // The store publishes loaded recipes in a React transition. A deduplicated
-      // request can resolve before that transition commits. Allow it to settle.
-      void Promise.all(missing.map(id => ensureBlueprintDetailLoaded(id))).then(() => {
-        if (!disposed) completion = window.setTimeout(failed, 1500);
-      }, failed);
-    }
-    return () => { disposed = true; window.clearTimeout(completion); };
-  }, [session, ids, details, blueprints, ensureBlueprintDetailLoaded, retry]);
+  // Reordering the queue does not change which details need loading.
+  const { details, loading, error, retry } = useBlueprintDetails({
+    goals: session ? craft.goals : undefined,
+    detailId: session ? detail : null,
+  });
 
   useEffect(() => {
     if (!session) return;
@@ -118,7 +90,7 @@ export function usePlannerLink(armed: boolean, closeSettings: () => void) {
       current.current = a.type === 'subscribe' ? id : null;
       setSession(current.current);
       setDetail(null);
-      setError(false);
+      retry();
       return;
     }
     if (current.current !== id || session !== id) return;
@@ -143,7 +115,7 @@ export function usePlannerLink(armed: boolean, closeSettings: () => void) {
         }
         break;
       case 'detail':
-        if (blueprints.some(bp => bp.id === a.id)) { setDetail(a.id); setRetry(n => n + 1); }
+        if (blueprints.some(bp => bp.id === a.id)) { setDetail(a.id); retry(); }
         break;
       case 'add': {
         const bp = blueprints.find(b => b.id === a.blueprintId && b.detailsLoaded);

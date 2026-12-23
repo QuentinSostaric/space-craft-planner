@@ -342,34 +342,44 @@ export function trackEntries(track: ReputationTrack, sources: TrackSources): Tra
   return entries;
 }
 
-function tagProducers(intel: MissionIntelligenceData | null): Map<string, string[]> {
-  const producers = new Map<string, string[]>();
+function rankMissionIndex(intel: MissionIntelligenceData | null) {
+  const trackNames = new Map<string, string>();
+  for (const track of intel?.tracks ?? []) {
+    trackNames.set(track.id, `${track.factionName} · ${humanizeScope(track.scopeName)}`);
+  }
+  const producers = new Map<string, Set<string>>();
   for (const mission of intel?.missions ?? []) {
     if (!isReleased(mission)) continue;
     for (const tag of mission.completionTags) {
-      const list = producers.get(tag) ?? [];
-      if (!list.includes(mission.title)) list.push(mission.title);
-      producers.set(tag, list);
+      const titles = producers.get(tag) ?? new Set<string>();
+      titles.add(mission.title);
+      producers.set(tag, titles);
     }
   }
-  return producers;
+  return { producers, trackNames };
 }
 
-function toRankMissions(entries: TrackEntry[], track: ReputationTrack, organization: ReputationOrganization, intel: MissionIntelligenceData | null, producers: Map<string, string[]>): RankMission[] {
-  const trackNames = new Map<string, string>();
-  for (const candidate of intel?.tracks ?? []) trackNames.set(candidate.id, `${candidate.factionName} · ${humanizeScope(candidate.scopeName)}`);
+function toRankMissions(
+  entries: TrackEntry[],
+  track: ReputationTrack,
+  organization: ReputationOrganization,
+  { producers, trackNames }: ReturnType<typeof rankMissionIndex>,
+): RankMission[] {
   const grouped = new Map<string, RankMission>();
   for (const entry of entries) {
     const groupKey = `${entry.title}::${entry.gain ?? 'unknown'}::${entry.blueprints.map((blueprint) => blueprint.id).sort().join(',')}`;
     const existing = grouped.get(groupKey);
     if (existing) { existing.count += 1; continue; }
     const mission = entry.mission;
-    const afterTitles: string[] = [];
+    const afterTitles = new Set<string>();
     let unknownPrerequisites = 0;
     for (const tag of mission?.requiredCompletionTags ?? []) {
       const titles = producers.get(tag);
-      if (!titles?.length) unknownPrerequisites += 1;
-      else for (const title of titles) if (!afterTitles.includes(title)) afterTitles.push(title);
+      if (!titles) {
+        unknownPrerequisites += 1;
+        continue;
+      }
+      for (const title of titles) afterTitles.add(title);
     }
     const specificLocation = Boolean(mission?.prerequisites.some((prerequisite) => /locationAvailable/.test(prerequisite.summary)))
       || entry.contract?.availability.derivedScale === 'specific-location';
@@ -379,7 +389,7 @@ function toRankMissions(entries: TrackEntry[], track: ReputationTrack, organizat
     grouped.set(groupKey, {
       key: entry.key, title: entry.title, count: 1, gain: entry.gain, blueprints: entry.blueprints,
       contractSlug: entry.contract?.contractDebugName ? { debugName: entry.contract.contractDebugName, employer: organization.groupName ?? organization.name } : null,
-      afterTitles, unknownPrerequisites, onceOnly: Boolean(mission?.onceOnly), specificLocation, otherTracks, min: entry.min,
+      afterTitles: [...afterTitles], unknownPrerequisites, onceOnly: Boolean(mission?.onceOnly), specificLocation, otherTracks, min: entry.min,
     });
   }
   return [...grouped.values()].sort((a, b) => (b.gain ?? -1) - (a.gain ?? -1) || a.title.localeCompare(b.title));
@@ -399,7 +409,7 @@ function blueprintsOf(entries: TrackEntry[]): RankBlueprint[] {
  * "removed" were offered below and are no longer offered here (upper bounds).
  */
 export function rankContents(track: ReputationTrack, rankIndex: number, sources: TrackSources, entries = trackEntries(track, sources)): RankContents {
-  const producers = tagProducers(sources.intel);
+  const index = rankMissionIndex(sources.intel);
   const at = track.ranks[rankIndex].min;
   const before = rankIndex > 0 ? track.ranks[rankIndex - 1].min : null;
   const offered = entries.filter((entry) => entry.offered(at));
@@ -412,9 +422,9 @@ export function rankContents(track: ReputationTrack, rankIndex: number, sources:
   const previousBlueprintIds = new Set(blueprintsOf(previous).map((blueprint) => blueprint.id));
   return {
     rankIndex,
-    offered: toRankMissions(offered, track, sources.organization, sources.intel, producers),
-    added: toRankMissions(added, track, sources.organization, sources.intel, producers),
-    removed: toRankMissions(removed, track, sources.organization, sources.intel, producers),
+    offered: toRankMissions(offered, track, sources.organization, index),
+    added: toRankMissions(added, track, sources.organization, index),
+    removed: toRankMissions(removed, track, sources.organization, index),
     blueprints,
     newBlueprints: blueprints.filter((blueprint) => !previousBlueprintIds.has(blueprint.id)),
   };
@@ -472,7 +482,15 @@ export function searchReputation(query: string, organizations: ReputationOrganiz
   const blueprints: ReputationSearchHit[] = [];
   const missions: ReputationSearchHit[] = [];
   if (needle.length < 2) return { organizationIds, blueprints, missions };
-  for (const organization of organizations) if (normalizeName(organization.name).includes(needle)) organizationIds.add(organization.id);
+  const tracksById = new Map<string, { organization: ReputationOrganization; track: ReputationTrack }>();
+  for (const organization of organizations) {
+    if (normalizeName(organization.name).includes(needle)) organizationIds.add(organization.id);
+    for (const track of organization.tracks) {
+      if (track.intelTrackId && !tracksById.has(track.intelTrackId)) {
+        tracksById.set(track.intelTrackId, { organization, track });
+      }
+    }
+  }
   for (const entry of graph) {
     if (!normalizeName(entry.blueprint.name).includes(needle)) continue;
     let best: ReputationSearchHit | null = null;
@@ -496,9 +514,10 @@ export function searchReputation(query: string, organizations: ReputationOrganiz
   for (const mission of intel?.missions ?? []) {
     if (!isReleased(mission) || seen.has(mission.title) || !normalizeName(mission.title).includes(needle)) continue;
     const trackId = mission.requirements[0]?.trackId ?? mission.reputationRewards[0]?.trackId;
-    const organization = organizations.find((candidate) => candidate.tracks.some((track) => track.intelTrackId === trackId));
-    const track = organization?.tracks.find((candidate) => candidate.intelTrackId === trackId);
-    if (!organization || !track || !trackId) continue;
+    if (!trackId) continue;
+    const match = tracksById.get(trackId);
+    if (!match) continue;
+    const { organization, track } = match;
     seen.add(mission.title);
     organizationIds.add(organization.id);
     if (missions.length < limit) missions.push({ key: mission.id, name: mission.title, organization, track, min: minimumOn(mission, trackId) ?? track.ranks[0].min });

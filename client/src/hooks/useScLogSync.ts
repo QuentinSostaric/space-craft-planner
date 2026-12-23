@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { isTauriRuntime } from '../services/apiBaseUrl';
 import { useCraft } from '../store/CraftContext';
@@ -47,7 +47,9 @@ const EMPTY_RESULT: ScLogSyncChannelResult = {
 export function useScLogSync(): ScLogSyncState {
   const available = isTauriRuntime();
   const { blueprints, activeDataset } = useCraft();
-  const { user, refreshSession, setAccountDatasetScope, accountDatasetScope } = useAuth();
+  const { user, refreshSession } = useAuth();
+  const latestRefresh = useRef(refreshSession);
+  const currentScan = useRef(0);
 
   const [installPaths, setInstallPaths] = useState<ScInstallPaths | null>(null);
   const [detecting, setDetecting] = useState(false);
@@ -56,6 +58,17 @@ export function useScLogSync(): ScLogSyncState {
   const [error, setError] = useState<string | null>(null);
   const [live, setLive] = useState<ScLogSyncChannelResult | null>(null);
   const [ptu, setPtu] = useState<ScLogSyncChannelResult | null>(null);
+
+  useLayoutEffect(() => { latestRefresh.current = refreshSession; }, [refreshSession]);
+
+  // A scan can outlive a login, including while a whole account snapshot is in flight.
+  useLayoutEffect(() => {
+    setStatus('idle');
+    setError(null);
+    setLive(null);
+    setPtu(null);
+    return () => { currentScan.current += 1; };
+  }, [user?.id]);
 
   const detectPaths = useCallback(async () => {
     if (!available) {
@@ -128,6 +141,8 @@ export function useScLogSync(): ScLogSyncState {
       return false;
     }
 
+    const scan = ++currentScan.current;
+    const cancelled = () => scan !== currentScan.current;
     setStatus('scanning');
     setError(null);
     setLive(null);
@@ -154,8 +169,10 @@ export function useScLogSync(): ScLogSyncState {
         return catalogs.get(scope)!;
       };
       for (const entry of entries) {
+        if (cancelled()) return false;
         try {
           const result = await scanChannel(entry.path, entry.scope, getCatalog);
+          if (cancelled()) return false;
           const previous = entry.scope === 'live' ? liveResult : ptuResult;
           const merged = {
             scanned: true,
@@ -171,12 +188,16 @@ export function useScLogSync(): ScLogSyncState {
         }
       }
 
+      if (cancelled()) return false;
       setStatus('syncing');
 
-      const previousScope = accountDatasetScope;
-
       const syncScope = async (scope: AccountDatasetScope, matchedIds: string[]) => {
+        if (cancelled()) return;
         const currentAccount = await fetchCurrentAccount(scope);
+        if (cancelled()) return;
+        if (currentAccount.providerUserId !== user.id || (currentAccount.datasetScope && currentAccount.datasetScope !== scope)) {
+          throw new Error('The active account or channel changed. Retry synchronization.');
+        }
         await saveCurrentAccountState(
           {
             favoriteBlueprintIds: currentAccount.favoriteBlueprintIds,
@@ -199,15 +220,17 @@ export function useScLogSync(): ScLogSyncState {
         catch (e) { issues.push(`Unable to save PTU inventory: ${String(e)}`); }
       }
 
-      // Restore original scope
-      setAccountDatasetScope(previousScope);
-      await refreshSession();
+      // Requests are explicitly scoped. Keep the channel currently selected by the user.
+      if (cancelled()) return false;
+      await latestRefresh.current();
+      if (cancelled()) return false;
 
       if (issues.length) throw new Error(`Synchronization incomplete. ${issues.join(' • ')}`);
       const pending = liveResult.pendingCatalog || ptuResult.pendingCatalog;
       setStatus(pending ? 'partial' : 'done');
       return !pending;
     } catch (e) {
+      if (cancelled()) return false;
       setStatus('error');
       setError(e instanceof Error ? e.message : String(e));
       return false;
@@ -218,9 +241,6 @@ export function useScLogSync(): ScLogSyncState {
     activeDataset.channel,
     scanChannel,
     user,
-    accountDatasetScope,
-    setAccountDatasetScope,
-    refreshSession,
   ]);
 
   return { available, installPaths, detecting, detectError, status, error, live, ptu, sync, detectPaths };

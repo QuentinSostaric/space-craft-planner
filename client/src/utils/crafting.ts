@@ -478,7 +478,8 @@ function aggregateResourceEntries(
     assignedQuality: number | undefined;
   }>,
 ): AggregatedResource[] {
-  const totals = new Map<string, AggregatedResource>();
+  type ResourceTotal = Omit<AggregatedResource, 'assignedQualityValues'> & { assignedQualityValues: Set<number> };
+  const totals = new Map<string, ResourceTotal>();
 
   for (const entry of entries) {
     const current = totals.get(entry.resourceName) ?? {
@@ -486,7 +487,7 @@ function aggregateResourceEntries(
       totalScu: 0,
       quantityUnit: entry.quantityUnit,
       minRequiredQuality: entry.minQuality ?? null,
-      assignedQualityValues: [],
+      assignedQualityValues: new Set<number>(),
       unassignedSlotCount: 0,
       slotCount: 0,
     };
@@ -499,8 +500,8 @@ function aggregateResourceEntries(
 
     if (entry.assignedQuality === undefined) {
       current.unassignedSlotCount += 1;
-    } else if (!current.assignedQualityValues.includes(entry.assignedQuality)) {
-      current.assignedQualityValues.push(entry.assignedQuality);
+    } else {
+      current.assignedQualityValues.add(entry.assignedQuality);
     }
 
     totals.set(entry.resourceName, current);
@@ -510,7 +511,7 @@ function aggregateResourceEntries(
     .map((entry) => ({
       ...entry,
       assignedQualityValues: [...entry.assignedQualityValues].sort((left, right) => left - right),
-      totalScu: Math.round(entry.totalScu * 1000) / 1000,
+      totalScu: Math.round(entry.totalScu * 1_000_000) / 1_000_000,
     }))
     .sort((left, right) => {
       if (right.totalScu !== left.totalScu) {
@@ -528,20 +529,33 @@ export function aggregateBlueprintResources(
     slots
       .filter(isResourceSlot)
       .map((slot) => ({
-      resourceName: slot.requiredResource,
-      quantityValue: getSlotQuantityValue(slot),
-      quantityUnit: slot.quantityUnit,
-      minQuality: slot.minQuality,
-      assignedQuality: clampQualityValue(assignments[slot.id]),
+        resourceName: slot.requiredResource,
+        quantityValue: getSlotQuantityValue(slot),
+        quantityUnit: slot.quantityUnit,
+        minQuality: slot.minQuality,
+        assignedQuality: clampQualityValue(assignments[slot.id]),
       })),
   );
 }
 
+/** Index only the requested recipes, even when the catalog contains thousands of blueprints. */
+export function indexGoalBlueprints(goals: CraftGoal[], blueprints: Blueprint[], detailId?: string | null) {
+  const pending = new Set(goals.map((goal) => goal.blueprintId));
+  if (detailId) pending.add(detailId);
+  const matches = new Map<string, Blueprint>();
+  for (const blueprint of blueprints) {
+    if (!pending.size) break;
+    if (pending.delete(blueprint.id)) matches.set(blueprint.id, blueprint);
+  }
+  return matches;
+}
+
 function collectGoalResourceEntries(goals: CraftGoal[], blueprints: Blueprint[]) {
   const entries = [];
+  const byId = indexGoalBlueprints(goals, blueprints);
 
   for (const goal of goals) {
-    const blueprint = blueprints.find((candidate) => candidate.id === goal.blueprintId);
+    const blueprint = byId.get(goal.blueprintId);
     if (!blueprint) {
       continue;
     }

@@ -1,6 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import { loc, useI18n } from '../../i18n/I18nContext';
 import { useMissionSnapshot } from '../../hooks/useMissionSnapshot';
+import { plannerKey } from '../../services/reputationStore';
+import { readMissionRouteSettings } from './missionRouteSettings';
 import type { MissionIntelligenceData, MissionIntelligenceMission, MissionIntelligenceTrack, MissionRouteInput } from '../../types/missionIntelligence';
 import type { MissionOperation, OperationText } from '../../types/missionOperations';
 import { getMissionRouteCandidates } from '../../utils/missionRoutePlanner';
@@ -14,10 +16,8 @@ import './operation-unlock.css';
 type AccessGoal = NonNullable<MissionOperation['accessGoals']>[number];
 
 function readCurrent(key: string, track: MissionIntelligenceTrack) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
-    if (typeof saved?.current === 'string' && saved.current.trim() && Number.isFinite(Number(saved.current))) return saved.current;
-  } catch { /* Start at the known initial reputation when storage is unavailable. */ }
+  const { current } = readMissionRouteSettings(key);
+  if (typeof current === 'string' && current.trim() && Number.isFinite(Number(current))) return current;
   return String(track.initialReputation ?? 0);
 }
 
@@ -36,7 +36,7 @@ function AccessRoute({ operation, goal, track, data }: { operation: MissionOpera
   const { t, lang } = useI18n();
   const text = useOperationText();
   const number = (value: number) => new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }).format(value);
-  const storageKey = `itemfab:mission-route:${data.build.buildNumber}:${track.id}`;
+  const storageKey = plannerKey(String(data.build.buildNumber), track.id);
   const [currentValue, setCurrentValue] = useState(() => readCurrent(storageKey, track));
   const introductionKey = `itemfab:operation-introduction:${data.build.buildNumber}:${track.id}`;
   const legacyIntroductionKey = `itemfab:operation-introduction:${data.build.buildNumber}:${operation.id}:${track.id}`;
@@ -72,8 +72,7 @@ function AccessRoute({ operation, goal, track, data }: { operation: MissionOpera
   function updateCurrent(value: string) {
     setCurrentValue(value);
     try {
-      const stored = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
-      const previous = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+      const previous = readMissionRouteSettings(storageKey);
       localStorage.setItem(storageKey, JSON.stringify({ ...previous, current: value }));
     } catch { /* The route remains usable during this visit. */ }
   }

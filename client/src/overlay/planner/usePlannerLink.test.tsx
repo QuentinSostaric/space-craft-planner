@@ -5,6 +5,7 @@ import { usePlannerLink } from './usePlannerLink';
 import type { PlannerAction, PlannerData } from './protocol';
 import { usePlannerPrefs } from './local';
 
+vi.hoisted(() => vi.resetModules());
 const calls = vi.hoisted(() => ({ send: vi.fn(async (_command: string, _args: { id: number; data: PlannerData }) => undefined) }));
 vi.mock('@tauri-apps/api/core', () => ({ invoke: calls.send }));
 vi.mock('../../store/CraftContext', () => ({ useCraft: () => store }));
@@ -19,6 +20,7 @@ const rifle: Blueprint = {
 const first: CraftGoal = { id: 'a', blueprintId: rifle.id, blueprintName: rifle.name, category: rifle.category,
   slotAssignments: {}, qualityScore: 0, quantity: 1, projectedStats: {}, createdAt: 1 };
 const store = {
+  datasetLoading: false,
   goals: [first, { ...first, id: 'b' }], inventoryIds: ['p4'], blueprints: [rifle],
   activeDataset: { resources: [{ name: 'Iron' }, { name: 'Filler', isPlaceholder: true }] },
   plannerTodoItems: [{ id: 'job', title: 'Mission', relatedBlueprintId: 'p4', completed: false }],
@@ -39,6 +41,45 @@ function setup() {
 }
 
 describe('planner main webview', () => {
+  it('requests each missing recipe once and ignores goals absent from the current catalog', () => {
+    const { blueprints, goals } = store;
+    store.blueprints = [{ ...rifle, detailsLoaded: false }, { ...rifle, id: 'other', detailsLoaded: false }];
+    store.goals = [...goals, { ...first, id: 'c', blueprintId: 'removed' }];
+    try {
+      const { view, send, data } = setup();
+      expect(store.ensureBlueprintDetailLoaded).not.toHaveBeenCalled();
+      send({ type: 'subscribe' });
+      expect(store.ensureBlueprintDetailLoaded).toHaveBeenCalledExactlyOnceWith(rifle.id);
+      expect(data().loading).toBe(true);
+      send({ type: 'move', id: 'b', direction: -1 });
+      expect(store.ensureBlueprintDetailLoaded).toHaveBeenCalledTimes(1);
+      store.blueprints = blueprints;
+      view.rerender();
+      expect(data().loading).toBe(false);
+      expect(data().details).toEqual({ [rifle.id]: rifle });
+      expect(store.ensureBlueprintDetailLoaded).toHaveBeenCalledTimes(1);
+    } finally {
+      store.blueprints = blueprints;
+      store.goals = goals;
+    }
+  });
+
+  it('reports an error when loading a requested recipe outside the queue fails', async () => {
+    const { blueprints } = store;
+    store.blueprints = [rifle, { ...rifle, id: 'other', detailsLoaded: false }];
+    store.ensureBlueprintDetailLoaded.mockRejectedValueOnce(new Error('offline'));
+    try {
+      const { send, data } = setup();
+      send({ type: 'subscribe' });
+      send({ type: 'detail', id: 'other' });
+      expect(store.ensureBlueprintDetailLoaded).toHaveBeenCalledExactlyOnceWith('other');
+      await waitFor(() => expect(data()).toMatchObject({ loading: false, error: true }));
+      expect(data().details).toEqual({ [rifle.id]: rifle });
+    } finally {
+      store.blueprints = blueprints;
+    }
+  });
+
   it('only publishes data within a subscription and rejects writes from previous sessions', () => {
     const { send, data, view } = setup();
     expect(calls.send).not.toHaveBeenCalled();

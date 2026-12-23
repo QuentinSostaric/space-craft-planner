@@ -27,9 +27,15 @@ export function useOperationProgress(operation: MissionOperation, buildNumber: s
   const [activeStep, setActiveStep] = useState(() => Math.max(0, firstOpen(checked)));
   const [undo, setUndo] = useState<{ checked: string[]; activeStep: number } | null>(null);
 
+  const [saveFailed, setSaveFailed] = useState(false);
   const save = (next: string[]) => {
     setChecked(next);
-    try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Remains usable without storage. */ }
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      setSaveFailed(false);
+    } catch {
+      setSaveFailed(true);
+    }
   };
 
   const states: StepState[] = useMemo(() => operation.steps.map((step, index) => {
@@ -70,7 +76,7 @@ export function useOperationProgress(operation: MissionOperation, buildNumber: s
   }
 
   return {
-    checked, states, activeStep, setActiveStep,
+    checked, states, activeStep, setActiveStep, saveFailed,
     requiredTotal: required.length, requiredDone, complete,
     canUndo: Boolean(undo),
     completeStep: complete_, reopen, restore, reset,

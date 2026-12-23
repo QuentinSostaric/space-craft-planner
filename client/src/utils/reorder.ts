@@ -7,16 +7,9 @@ export function areStringArraysEqual(a: string[], b: string[]): boolean {
 }
 
 export function synchronizeOrderedIds(order: string[], ids: string[]): string[] {
-  const validIds = new Set(ids);
-  const next = order.filter((id) => validIds.has(id));
-
-  for (const id of ids) {
-    if (!next.includes(id)) {
-      next.push(id);
-    }
-  }
-
-  return next;
+  const remaining = new Set(ids);
+  const saved = order.filter((id) => remaining.delete(id));
+  return [...saved, ...remaining];
 }
 
 export function moveIdBefore(order: string[], draggedId: string, targetId: string): string[] {

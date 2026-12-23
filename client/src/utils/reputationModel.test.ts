@@ -2,7 +2,7 @@ import snapshotText from '../../public/data/mission-intelligence-13468618.json?r
 import { describe, expect, it } from 'vitest';
 import type { MissionIntelligenceData, MissionIntelligenceMission } from '../types/missionIntelligence';
 import type { MissionContract, MissionRewardsData } from '../types';
-import { buildOrganizations, offeredAt, rankContents, rankIndexFor, routeInputFor, trackEntries } from './reputationModel';
+import { buildOrganizations, offeredAt, rankContents, rankIndexFor, routeInputFor, searchReputation, trackEntries } from './reputationModel';
 import { buildTitleIndex, estimateTrack, resolveEvents, titlePattern } from './reputationEstimate';
 import { planMissionRoute } from './missionRoutePlanner';
 
@@ -81,8 +81,8 @@ describe('reputation organisations', () => {
   });
 
   it('marks blueprints new at a rank and links prerequisites to the missions that produce them', () => {
-    const intro = mission('intro', 'Introduction', 100, 0, null, { completionTags: ['tag-intro'] });
-    const patrol = mission('patrol', 'Patrol', 150, 800, null, { requiredCompletionTags: ['tag-intro'] });
+    const intro = mission('intro', 'Introduction', 100, 0, null, { completionTags: ['tag-intro', 'tag-first'] });
+    const patrol = mission('patrol', 'Patrol', 150, 800, null, { requiredCompletionTags: ['tag-intro', 'tag-first', 'unknown'] });
     const data = intel([intro, patrol]);
     const { data: groups, contracts } = rewards([
       { contractDebugName: 'intro', rewardedBlueprints: [{ id: 'bp-a', name: 'Rifle A', category: null, manufacturer: null }] },
@@ -91,7 +91,20 @@ describe('reputation organisations', () => {
     const [organization] = buildOrganizations(data, groups);
     const contents = rankContents(organization.tracks[0], 1, { intel: data, contracts, organization });
     expect(contents.newBlueprints).toEqual([{ id: 'bp-b', name: 'Helmet B', chance: 0.25 }]);
-    expect(contents.added[0]).toMatchObject({ title: 'Patrol', afterTitles: ['Introduction'], gain: 150 });
+    expect(contents.added[0]).toMatchObject({ title: 'Patrol', afterTitles: ['Introduction'], unknownPrerequisites: 1, gain: 150 });
+  });
+
+  it('finds missions by requirement or reward and keeps the first visible result per title', () => {
+    const data = intel([
+      mission('hidden', 'Patrol', 20, 0, null, { notForRelease: true }),
+      mission('required', 'Patrol', null, 800),
+      mission('repeat', 'Patrol', 20, 0),
+      mission('reward', 'Patrol again', 20, null),
+    ]);
+    const organizations = buildOrganizations(data, null);
+    const result = searchReputation('Patrol', organizations, data, []);
+    expect(result.missions.map(({ key, min }) => [key, min])).toEqual([['required', 800], ['reward', 0]]);
+    expect(result.organizationIds).toEqual(new Set([organizations[0].id]));
   });
 
   it('plans the next rank by treating an employer introduction chain as done, and says so', () => {

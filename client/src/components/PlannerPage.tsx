@@ -5,7 +5,7 @@ import { AddIcon, CheckIcon, ContentCopyIcon, DeleteOutlineIcon, DescriptionOutl
 import { useMemo, useState } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { usePlannerLocal } from '../overlay/planner/local';
-import { LS_KEYS } from '../types';
+import { LS_KEYS, type PlannerNote } from '../types';
 import { AppButton, AppSelect, AppTextArea, AppTextField } from './ui/controls';
 import { AppDialog } from './ui/overlays';
 import { PageHeader, PageLayout } from './ui/page';
@@ -16,15 +16,6 @@ import { PlannerSavedWork, PlannerStats } from './planner/PlannerSavedWork';
 import { NOUNS, countLabel } from '../utils/plural';
 
 const NOTE_TAGS = ['note', 'mining', 'craft', 'route', 'missions', 'economy'];
-
-export interface PlannerNote {
-  id: string;
-  title: string;
-  body: string;
-  tag: string;
-  pinned: boolean;
-  updatedAt: number;
-}
 
 const DEFAULT_NOTES: PlannerNote[] = [];
 

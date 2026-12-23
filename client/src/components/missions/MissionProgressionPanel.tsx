@@ -9,6 +9,8 @@ import { Panel } from '../ui/Panel';
 import { PageHeader, PageLayout } from '../ui/page';
 import { PageStatCard } from '../ui/PageStatCard';
 import { useMissionSnapshot } from '../../hooks/useMissionSnapshot';
+import { plannerKey } from '../../services/reputationStore';
+import { readMissionRouteSettings } from './missionRouteSettings';
 import { getMissionRouteCandidates, planMissionRoute } from '../../utils/missionRoutePlanner';
 import type { MissionIntelligenceData, MissionIntelligenceTrack, MissionRouteInput, MissionRouteMode, MissionRouteResult } from '../../types/missionIntelligence';
 import { MissionResearchHeader } from './MissionResearchHeader';
@@ -48,26 +50,27 @@ function settingsForEntry(track: MissionIntelligenceTrack, key: string): Planner
 }
 
 function readSettings(key: string, fallback: PlannerSettings): PlannerSettings {
-  try {
-    const value = JSON.parse(localStorage.getItem(key) ?? 'null');
-    if (!value || typeof value !== 'object') return fallback;
-    return {
-      current: typeof value.current === 'string' ? value.current : fallback.current,
-      target: typeof value.target === 'string' ? value.target : fallback.target,
-      duration: typeof value.duration === 'string' ? value.duration : fallback.duration,
-      mode: value.mode === 'count' ? 'count' : 'time',
-      system: typeof value.system === 'string' ? value.system : 'all',
-      includesRefreshWait: value.includesRefreshWait === true,
-      overrides: value.overrides && typeof value.overrides === 'object' ? Object.fromEntries(Object.entries(value.overrides).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[1] > 0)) : {},
-    };
-  } catch { return fallback; }
+  const value = readMissionRouteSettings(key);
+  const overrides = value.overrides && typeof value.overrides === 'object'
+    ? Object.entries(value.overrides).filter((entry): entry is [string, number] =>
+        typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[1] > 0)
+    : [];
+  return {
+    current: typeof value.current === 'string' ? value.current : fallback.current,
+    target: typeof value.target === 'string' ? value.target : fallback.target,
+    duration: typeof value.duration === 'string' ? value.duration : fallback.duration,
+    mode: value.mode === 'count' || value.mode === 'time' ? value.mode : fallback.mode,
+    system: typeof value.system === 'string' ? value.system : fallback.system,
+    includesRefreshWait: value.includesRefreshWait === true,
+    overrides: Object.fromEntries(overrides),
+  };
 }
 
 function TrackPlanner({ data, track }: { data: MissionIntelligenceData; track: MissionIntelligenceTrack }) {
   const { t, lang } = useI18n();
   const theme = useTheme();
   const number = (value: number) => new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }).format(value);
-  const storageKey = `itemfab:mission-route:${data.build.buildNumber}:${track.id}`;
+  const storageKey = plannerKey(String(data.build.buildNumber), track.id);
   const [settings, setSettings] = useState(() => settingsForEntry(track, storageKey));
   const [route, setRoute] = useState<MissionRouteResult | null>(null);
   const [showCount, setShowCount] = useState(12);

@@ -382,7 +382,7 @@ async function linkCitizenIdAccountDataBestEffort(accountId, user, tokenPayload)
   }
 }
 
-async function handleDiscordLogin(request, response, url) {
+async function handleDiscordLogin(response, url) {
   if (!isDiscordAuthConfigured(process.env)) {
     sendError(response, 503, 'Discord auth is not configured.', {
       'Cache-Control': 'no-store',
@@ -500,7 +500,7 @@ async function handleDiscordCallback(request, response, url) {
   }
 }
 
-async function handleCitizenIdLogin(request, response, url) {
+async function handleCitizenIdLogin(response, url) {
   if (!isCitizenIdAuthConfigured(process.env)) {
     sendError(response, 503, 'Citizen iD auth is not configured.', {
       'Cache-Control': 'no-store',
@@ -741,7 +741,7 @@ const server = http.createServer(async (request, response) => {
     }
 
     if (request.method === 'GET' && path === '/api/auth/discord/login') {
-      await handleDiscordLogin(request, response, url);
+      await handleDiscordLogin(response, url);
       return;
     }
 
@@ -756,7 +756,7 @@ const server = http.createServer(async (request, response) => {
     }
 
     if (request.method === 'GET' && path === '/api/auth/citizenid/login') {
-      await handleCitizenIdLogin(request, response, url);
+      await handleCitizenIdLogin(response, url);
       return;
     }
 

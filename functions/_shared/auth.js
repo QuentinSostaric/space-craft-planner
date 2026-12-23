@@ -863,7 +863,7 @@ export async function handleRsiLinkRequest(request, env) {
     }
 
     const challenge = await requireRsiVerificationChallenge(accountStore, session.accountId, handle, code);
-    const verifiedLink = await verifyRsiHandleOwnership(null, challenge.handle, challenge.code);
+    const verifiedLink = await verifyRsiHandleOwnership(challenge.handle, challenge.code);
     const account = await saveRsiAccountLink(accountStore, session.accountId, verifiedLink, session.user);
     await clearRsiVerificationChallenge(accountStore, session.accountId);
     const scrapedProfile = await scrapeRsiProfileByHandle(verifiedLink.handle);

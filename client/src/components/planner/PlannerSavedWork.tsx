@@ -1,13 +1,16 @@
 import { PlannerPinScope, usePlannerOpen } from './PlannerPinButton';
 import type { PlannerPin } from '../../overlay/planner/protocol';
-import { useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
+import { useBlueprintDetails } from '../../hooks/useBlueprintDetails';
 import { useCraft } from '../../store/CraftContext';
 import { useI18n } from '../../i18n/I18nContext';
-import { aggregatePlannedResources } from '../../utils/crafting';
+import { aggregatePlannedResources, indexGoalBlueprints } from '../../utils/crafting';
 import { navigateToPath } from '../../utils/slug';
 import { shouldHandleInternalLinkClick } from '../../utils/spaLinks';
 import { ArrowForwardIcon } from '../../ui/icons';
 import { HeaderStats } from '../ui/page/HeaderStats';
+import { AppAlert } from '../ui/feedback';
+import { AppButton } from '../ui/controls';
 import { GoalsList } from './GoalsList';
 import { useTabIndicator } from '../ui/controls/useTabIndicator';
 import { ResourcesList } from './ResourcesList';
@@ -25,7 +28,7 @@ function pinnedView(pin: PlannerPin | null): WorkView | null {
 /** The craft queue, its materials and the tasks, as tabs of one panel at the top of the planner. */
 export function PlannerSavedWork() {
   const { t } = useI18n();
-  const { goals, blueprints, plannerResourceRequirements, plannerTodoItems, ensureBlueprintDetailLoaded } = useCraft();
+  const { goals, blueprints, plannerResourceRequirements, plannerTodoItems } = useCraft();
   const pin = usePlannerOpen((selection) => {
     const next = pinnedView(selection);
     if (next) setView(next);
@@ -33,13 +36,7 @@ export function PlannerSavedWork() {
   const [view, setView] = useState<WorkView>(() => pinnedView(pin) ?? (goals.length ? 'goals'
     : Object.keys(plannerResourceRequirements).length ? 'resources' : plannerTodoItems.length ? 'tasks' : 'goals'));
   const aggregated = useMemo(() => aggregatePlannedResources(goals, blueprints, plannerResourceRequirements), [goals, blueprints, plannerResourceRequirements]);
-  const goalBlueprintIds = useMemo(() => [...new Set(goals.map((goal) => goal.blueprintId))], [goals]);
-  useEffect(() => {
-    for (const id of goalBlueprintIds) {
-      const blueprint = blueprints.find((candidate) => candidate.id === id);
-      if (blueprint && !blueprint.detailsLoaded) void ensureBlueprintDetailLoaded(id);
-    }
-  }, [goalBlueprintIds, blueprints, ensureBlueprintDetailLoaded]);
+  const { error, retry } = useBlueprintDetails({ goals });
 
   const tabIndicator = useTabIndicator([view]);
   const tabs: Array<{ id: WorkView; label: string; count: number }> = [
@@ -75,6 +72,13 @@ export function PlannerSavedWork() {
         {t('Add from the workbench', 'Ajouter depuis l’atelier', 'Aus der Werkbank hinzufügen')}<ArrowForwardIcon className="sc-arrow" aria-hidden="true" sx={{ fontSize: 14 }} />
       </a>
     </div>
+    {error && <AppAlert severity="warning" action={
+      <AppButton variant="ghost" size="sm" onClick={retry}>{t('Retry', 'Réessayer', 'Erneut versuchen')}</AppButton>
+    }>
+      {t('Some recipes could not be loaded. Material totals may be incomplete.',
+        'Certaines recettes n’ont pas pu être chargées. Le total des matériaux peut être incomplet.',
+        'Einige Rezepte konnten nicht geladen werden. Die Materialmengen sind möglicherweise unvollständig.')}
+    </AppAlert>}
     <div className="planner-work-panel" role="tabpanel" id={`planner-panel-${view}`} aria-labelledby={`planner-tab-${view}`}>
       <PlannerPinScope>{view === 'goals' ? <GoalsList />
         : view === 'resources' ? <>
@@ -91,10 +95,12 @@ export function PlannerStats() {
   const { t } = useI18n();
   const { goals, blueprints, plannerResourceRequirements } = useCraft();
   const materials = useMemo(() => aggregatePlannedResources(goals, blueprints, plannerResourceRequirements).length, [goals, blueprints, plannerResourceRequirements]);
-  const minutes = useMemo(() => Math.round(goals.reduce((sum, goal) => {
-    const blueprint = blueprints.find((candidate) => candidate.id === goal.blueprintId);
-    return sum + (blueprint?.craftTimeSecs ?? 0) * goal.quantity;
-  }, 0) / 60), [goals, blueprints]);
+  const minutes = useMemo(() => {
+    const byId = indexGoalBlueprints(goals, blueprints);
+    const seconds = goals.reduce((sum, goal) =>
+      sum + (byId.get(goal.blueprintId)?.craftTimeSecs ?? 0) * goal.quantity, 0);
+    return Math.round(seconds / 60);
+  }, [goals, blueprints]);
   return <HeaderStats
     label={t('Planner summary', 'Résumé du planificateur', 'Planerübersicht')}
     items={[

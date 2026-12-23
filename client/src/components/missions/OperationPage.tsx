@@ -289,6 +289,11 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
             onPathChange={setPath}
           />
           <div className="op-run-tools">
+            {progress.saveFailed && <span role="alert">{t(
+              'Could not save your progress on this device. You may lose changes if you leave this page.',
+              'Impossible d’enregistrer votre progression sur cet appareil. Vous risquez de perdre vos modifications en quittant cette page.',
+              'Dein Fortschritt konnte auf diesem Gerät nicht gespeichert werden. Beim Verlassen dieser Seite können Änderungen verloren gehen.',
+            )}</span>}
             {progress.canUndo && <AppButton size="sm" variant="ghost" onClick={() => { if (progress.restore()) { setInspecting(false); setNotice(t('Last action undone.', 'Dernière action annulée.', 'Letzte Aktion rückgängig gemacht.')); } }}>{t('Undo', 'Annuler', 'Rückgängig')}</AppButton>}
           </div>
         </section>
@@ -303,7 +308,7 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
             </> : <>
               <span className="op-eyebrow">{t('All steps completed', 'Toutes les étapes terminées', 'Alle Schritte erledigt')}</span>
               <h2>{t('Operation complete', 'Opération terminée', 'Operation abgeschlossen')}</h2>
-              <p>{t('Your progress is saved. You can move on to the next operation.', 'Votre progression est enregistrée. Vous pouvez passer à l’opération suivante.', 'Dein Fortschritt ist gespeichert. Du kannst zur nächsten Operation weitergehen.')}</p>
+              {!progress.saveFailed && <p>{t('Your progress is saved. You can move on to the next operation.', 'Votre progression est enregistrée. Vous pouvez passer à l’opération suivante.', 'Dein Fortschritt ist gespeichert. Du kannst zur nächsten Operation weitergehen.')}</p>}
             </>}
           </div> : current ? <div className="op-objective" key={current.step.id}>
             {shot && <OperationShot reference={shot} variant="objective" operationId={operation.id} />}
@@ -326,7 +331,7 @@ export function OperationPage({ operation, operations, buildNumber, dataLabel }:
                   : <AppButton variant="primary" className="op-complete" onClick={complete} endIcon={<i className="pi pi-check" aria-hidden="true" />}>{completeLabel}</AppButton>}
                 <AppButton variant="secondary" className="op-reset" disabled={!progress.checked.length} onClick={() => { progress.reset(); setInspecting(false); setNotice(t('Progress reset.', 'Progression réinitialisée.', 'Fortschritt zurückgesetzt.')); }}>{t('Reset', 'Réinitialiser', 'Zurücksetzen')}</AppButton>
               </div>
-              <p className="op-objective-status" role="status">{notice || t('Progress saved on this device.', 'Progression enregistrée sur cet appareil.', 'Fortschritt auf diesem Gerät gespeichert.')}</p>
+              <p className="op-objective-status" role="status">{notice || t('Track your progress on this device.', 'Suivez votre progression sur cet appareil.', 'Verfolge deinen Fortschritt auf diesem Gerät.')}</p>
               {nextOpen && <p className="op-up-next"><span>{t('Then', 'Ensuite', 'Danach')}</span>{text(nextOpen.step.title)}</p>}
             </div>
           </div> : <p>{t('No objectives available.', 'Aucun objectif disponible.', 'Keine Ziele verfügbar.')}</p>}

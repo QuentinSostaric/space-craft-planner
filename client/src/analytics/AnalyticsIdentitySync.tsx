@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useAuth } from '../auth/AuthContext';
-import { identifyUser, resetIdentity, type AnalyticsProperties } from './posthog';
+import { identifyUser, resetIdentity, useAnalytics, type AnalyticsProperties } from './posthog';
 
 // Mirrors the authenticated session into PostHog so feature flags can target
 // individual users / cohorts (admins, RSI-linked, org members, channel…).
 // Person properties are intentionally non-PII: ids and booleans/counts only.
 export function AnalyticsIdentitySync() {
+  const { enabled } = useAnalytics();
   const { user, account, accountDatasetScope } = useAuth();
   const identifiedIdRef = useRef<string | null>(null);
 
@@ -21,6 +22,10 @@ export function AnalyticsIdentitySync() {
   const fingerprint = JSON.stringify(personProperties);
 
   useEffect(() => {
+    if (!enabled) {
+      identifiedIdRef.current = null;
+      return;
+    }
     if (user?.id) {
       identifyUser(user.id, personProperties);
       identifiedIdRef.current = user.id;
@@ -35,7 +40,7 @@ export function AnalyticsIdentitySync() {
     // personProperties is captured via `fingerprint` to avoid re-identifying
     // on unrelated re-renders.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, fingerprint]);
+  }, [user?.id, fingerprint, enabled]);
 
   return null;
 }

@@ -2,10 +2,11 @@ import { Box, Typography, alpha, useTheme, motion } from '../ui/system';
 import { Avatar, Card, CardActionArea, CardMedia } from './ui/primitives';
 import { AppButton, AppSelect, AppToggleGroup } from './ui/controls';
 import { AppTooltip } from './ui/overlays';
-import { AppProgressSpinner } from './ui/feedback';
+import { AppAlert, AppProgressSpinner, SurfaceState } from './ui/feedback';
 import { AccessTimeIcon, ArrowForwardIcon, DifferenceOutlinedIcon, GroupsIcon, GroupsOutlinedIcon, Inventory2OutlinedIcon, PlaylistAddIcon, StarBorderIcon, StarIcon, SyncIcon, DownloadOutlinedIcon } from '../ui/icons';
 import { memo, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { calcProjectedStats, calcQualityScore } from '../hooks/useCraftSimulator';
+import { useBlueprintDetails } from '../hooks/useBlueprintDetails';
 
 import { useCraft, DEFAULT_INVENTORY_IDS } from '../store/CraftContext';
 import { useFilters } from '../store/FilterContext';
@@ -18,7 +19,6 @@ import { getObtainableBlueprintIds, getStandingBucket, minimumDropStanding, isRe
 import { compareBlueprintRecency } from '../utils/blueprintRecency';
 import { BlueprintExplorer } from './BlueprintExplorer';
 import { ShipComponentCard } from './ShipComponentCard';
-import { SurfaceState } from './ui/feedback';
 import { HeaderStats, PageHeader, PageLayout } from './ui/page';
 import { BLUEPRINT_SORT_OPTIONS } from '../utils/blueprintSortOptions';
 import { useAuth } from '../auth/AuthContext';
@@ -621,7 +621,6 @@ export function BlueprintGrid() {
     comparisonItems,
     addToComparison,
     removeFromComparison,
-    ensureBlueprintDetailLoaded,
   } = useCraft();
   const {
     categoryFilter,
@@ -697,6 +696,7 @@ export function BlueprintGrid() {
   // loaded yet joins the tray once its detail arrives.
   const comparedIds = useMemo(() => new Set(comparisonItems.map((item) => item.blueprintId)), [comparisonItems]);
   const [pendingCompareId, setPendingCompareId] = useState<string | null>(null);
+  const { details, error: compareError, retry } = useBlueprintDetails({ detailId: pendingCompareId });
   const compareAtBaseline = useCallback((blueprint: Blueprint) => {
     const assignments = Object.fromEntries(blueprint.slots.map((slot) => [slot.id, 500])) as Record<string, number | undefined>;
     addToComparison(calcQualityScore(blueprint, assignments), calcProjectedStats(blueprint, assignments), { blueprint, slotAssignments: assignments });
@@ -706,15 +706,15 @@ export function BlueprintGrid() {
     if (existing) { removeFromComparison(existing.id); return; }
     if (blueprint.detailsLoaded) { compareAtBaseline(blueprint); return; }
     setPendingCompareId(blueprint.id);
-    void ensureBlueprintDetailLoaded(blueprint.id);
-  }, [comparisonItems, compareAtBaseline, ensureBlueprintDetailLoaded, removeFromComparison]);
+    retry();
+  }, [comparisonItems, compareAtBaseline, retry, removeFromComparison]);
   useEffect(() => {
     if (!pendingCompareId) return;
-    const blueprint = allBlueprints.find((candidate) => candidate.id === pendingCompareId);
-    if (!blueprint?.detailsLoaded) return;
+    const blueprint = details[pendingCompareId];
+    if (!blueprint) return;
     setPendingCompareId(null);
     compareAtBaseline(blueprint);
-  }, [allBlueprints, compareAtBaseline, pendingCompareId]);
+  }, [details, compareAtBaseline, pendingCompareId]);
 
   // Stabilized sets for the filteredBlueprints memo: only change when the
   // corresponding library segment is active, preventing a full grid reset
@@ -1077,6 +1077,17 @@ export function BlueprintGrid() {
       />
 
       <BlueprintExplorer />
+
+      {compareError && (
+        <AppAlert
+          severity="error"
+          onClose={() => setPendingCompareId(null)}
+          closeLabel={t('Dismiss', 'Fermer', 'Schließen')}
+          action={<AppButton variant="ghost" size="sm" onClick={retry}>{t('Retry', 'Réessayer', 'Erneut versuchen')}</AppButton>}
+        >
+          {t('Unable to load this recipe for comparison.', 'Impossible de charger cette recette pour la comparaison.', 'Das Rezept für den Vergleich konnte nicht geladen werden.')}
+        </AppAlert>
+      )}
 
       {/* Counts, order and presentation are one toolbar, directly above the results. */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>

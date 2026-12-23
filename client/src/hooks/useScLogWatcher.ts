@@ -42,9 +42,11 @@ export function useScLogWatcher(): ScLogWatcherState {
   const [running, setRunning] = useState(false);
   const [channelPath, setChannelPath] = useState<string | null>(null);
   const [newBlueprintCount, setNewBlueprintCount] = useState(0);
-  const [autoStartEnabled, setAutoStartEnabledState] = useState(
-    () => localStorage.getItem(WATCHER_AUTO_KEY) === 'true',
-  );
+  const [autoStartEnabled, setAutoStartEnabledState] = useState(() => {
+    if (!available) return false;
+    try { return localStorage.getItem(WATCHER_AUTO_KEY) === 'true'; }
+    catch { return false; }
+  });
   const [autoStartupEnabled, setAutoStartupEnabled] = useState(false);
 
   const datasetChannelRef = useRef(activeDataset.channel);
@@ -109,7 +111,11 @@ export function useScLogWatcher(): ScLogWatcherState {
       if (!names.length) return;
 
       setNewBlueprintCount((n) => n + names.length);
-      rememberScLogBlueprintNames('live', names);
+      try {
+        rememberScLogBlueprintNames('live', names);
+      } catch {
+        setError('Unable to cache detected blueprints on this device.');
+      }
 
       const currentUser = userRef.current;
       if (!currentUser) return;
@@ -131,6 +137,9 @@ export function useScLogWatcher(): ScLogWatcherState {
           // The watcher follows LIVE even when the user browses the PTU catalog.
           const current = await fetchCurrentAccount('live');
           if (cancelled || userRef.current?.id !== currentUser.id) return;
+          if (current.providerUserId !== currentUser.id || (current.datasetScope && current.datasetScope !== 'live')) {
+            throw new Error('The active account or channel changed.');
+          }
           await saveCurrentAccountState({
             favoriteBlueprintIds: current.favoriteBlueprintIds,
             inventoryBlueprintIds: [...new Set([...current.inventoryBlueprintIds, ...newIds])],
@@ -172,7 +181,11 @@ export function useScLogWatcher(): ScLogWatcherState {
 
   const setAutoStart = useCallback((enabled: boolean) => {
     setAutoStartEnabledState(enabled);
-    localStorage.setItem(WATCHER_AUTO_KEY, String(enabled));
+    try {
+      localStorage.setItem(WATCHER_AUTO_KEY, String(enabled));
+    } catch {
+      setError('Unable to save the log monitoring preference on this device.');
+    }
   }, []);
 
   const enableAutoStartup = useCallback(async () => {

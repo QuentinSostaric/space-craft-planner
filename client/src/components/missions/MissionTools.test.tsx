@@ -69,6 +69,7 @@ function operations(buildNumber: string = MISSION_REFERENCE_BUILD): MissionOpera
 }
 
 beforeEach(() => {
+  catalogue.length = 0;
   snapshots.intelligence = intelligence();
   snapshots.operations = operations();
   window.history.replaceState({}, '', '/missions');
@@ -308,7 +309,28 @@ describe('operation guidance', () => {
     expect(screen.getByRole('link', { name: /^R97 Shotgun Weapon$/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^R97 Shotgun Nightfall Weapon · variant$/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^R97 Shotgun Magazine Magazine$/ })).toBeInTheDocument();
-    catalogue.splice(0, catalogue.length);
+  });
+
+  it('resolves rewards by id before a conflicting name, with name fallback for older ids', () => {
+    catalogue.push(
+      { id: 'other', name: 'R97', category: 'fps-magazine' },
+      { id: 'rifle', name: 'R97 Shotgun', category: 'fps-weapon' },
+      { id: 'magazine', name: 'R97 Magazine', category: 'fps-magazine' },
+    );
+    const data = operations();
+    data.operations[0].contracts = [{
+      id: 'contract', debugName: 'QV', title: 'Breaker run', description: '',
+      notForRelease: false, workInProgress: false, recordPath: 'test.xml', templateId: null,
+      blueprintRewards: [{
+        chance: 1, poolId: 'pool', poolName: 'Pool',
+        blueprints: [{ id: 'rifle', name: 'R97' }, { id: 'older-id', name: 'R97 Magazine' }],
+      }],
+      prerequisites: [],
+    }];
+    snapshots.operations = data;
+    renderWithProviders(<MissionOperationsPanel />);
+    expect(screen.getByRole('link', { name: 'R97 Weapon' })).toHaveAttribute('href', '/item/r97-shotgun');
+    expect(screen.getByRole('link', { name: 'R97 Magazine Magazine' })).toHaveAttribute('href', '/item/r97-magazine');
   });
 
   it('keeps the active objective usable if the location image fails to load', () => {

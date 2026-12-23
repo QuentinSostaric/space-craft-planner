@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, renderWithProviders, screen } from '../../test/render';
-import { LS_KEYS } from '../../types';
-import { PlannerPage, type PlannerNote } from '../PlannerPage';
+import { LS_KEYS, type PlannerNote } from '../../types';
+import { PlannerPage } from '../PlannerPage';
 
 vi.mock('../../analytics/posthog', () => ({ trackEvent: vi.fn() }));
 vi.mock('./PlannerSavedWork', () => ({ PlannerSavedWork: () => null, PlannerStats: () => null }));

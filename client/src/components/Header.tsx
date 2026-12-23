@@ -214,7 +214,7 @@ export function Header() {
       key: dataset.datasetId, channel: 'ptu' as const, label: `PTU ${dataset.version}`,
       detail: formatDatasetBuildDate(dataset.buildDateStamp, dataset.importedAt, lang),
       active: activeChannel === 'ptu' && activeDataset.datasetId === dataset.datasetId, disabled: false,
-      select: () => { if (activeChannel !== 'ptu') void setActiveDatasetChannel('ptu').then(() => setActiveDatasetId(dataset.datasetId)); else void setActiveDatasetId(dataset.datasetId); },
+      select: () => { void setActiveDatasetId(dataset.datasetId); },
     })) : [{ key: 'ptu', channel: 'ptu' as const, label: 'PTU', detail: t('No PTU dataset published', 'Aucun dataset PTU publié', 'Kein PTU-Datensatz veröffentlicht'), active: false, disabled: true, select: () => {} }]),
   ];
 

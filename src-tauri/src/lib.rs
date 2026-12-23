@@ -235,7 +235,11 @@ where
         }
     }
 
-    let content = read_file_bounded_lossy(fallback_path?, MAX_SESSION_TOKEN_BYTES).ok()?;
+    let path = fallback_path?;
+    if !matches!(session_directory_exists(path), Ok(true)) {
+        return None;
+    }
+    let content = read_file_bounded_lossy(path, MAX_SESSION_TOKEN_BYTES).ok()?;
     validate_session_token(&content)
         .ok()
         .map(ToString::to_string)
@@ -340,18 +344,28 @@ fn validate_session_token(value: &str) -> Result<&str, String> {
     Ok(value)
 }
 
+// A no-follow open protects only the final path component. Apply the same
+// directory check when restoring or clearing a fallback as when writing it.
+fn session_directory_exists(path: &Path) -> Result<bool, String> {
+    let parent = path
+        .parent()
+        .ok_or("Unable to resolve session directory.")?;
+    match std::fs::symlink_metadata(parent) {
+        Ok(metadata) if metadata.is_dir() => Ok(true),
+        Ok(_) => Err("Session directory must not be a symbolic link.".into()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(format!("Unable to inspect session directory: {error}")),
+    }
+}
+
 fn write_session_fallback_file(value: &str, path: &Path) -> Result<(), String> {
     let parent = path
         .parent()
         .ok_or_else(|| "Unable to resolve session directory.".to_string())?;
     std::fs::create_dir_all(parent)
         .map_err(|error| format!("Unable to create session directory: {error}"))?;
-    if !std::fs::symlink_metadata(parent)
-        .map_err(|error| format!("Unable to inspect session directory: {error}"))?
-        .file_type()
-        .is_dir()
-    {
-        return Err("Session directory must not be a symbolic link.".to_string());
+    if !session_directory_exists(path)? {
+        return Err("Session directory is missing.".into());
     }
 
     #[cfg(unix)]
@@ -397,6 +411,9 @@ fn remove_session_fallback_file() -> Result<(), String> {
     let Some(path) = desktop_session_path() else {
         return Ok(());
     };
+    if !session_directory_exists(&path)? {
+        return Ok(());
+    }
     match std::fs::remove_file(path) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -1211,15 +1228,29 @@ fn visit_log_history(
     Ok(())
 }
 
+// A duplicate at capacity is harmless. A new item would make the scan
+// incomplete, so surface the error to the historical scan or live watcher.
+fn remember_log_item<T: Clone + Eq + std::hash::Hash>(
+    seen: &mut HashSet<T>,
+    item: &T,
+    limit: usize,
+    label: &str,
+) -> Result<bool, String> {
+    if seen.len() >= limit {
+        if seen.contains(item) {
+            return Ok(false);
+        }
+        return Err(format!("Too many {label} in logs. Scan incomplete."));
+    }
+    Ok(seen.insert(item.clone()))
+}
+
 fn scan_log_history(channel_path: &Path) -> Result<Vec<String>, String> {
     let re = build_blueprint_regex();
     let mut seen = HashSet::new();
     let mut names = Vec::new();
     visit_log_history(channel_path, |text| {
-        names.extend(extract_blueprints_from_lines(text.lines(), &re, &mut seen));
-        if seen.len() >= MAX_KNOWN_BLUEPRINTS {
-            return Err("Too many blueprint names in logs. Scan incomplete.".into());
-        }
+        names.extend(extract_blueprints_from_lines(text.lines(), &re, &mut seen)?);
         Ok(())
     })?;
     Ok(names)
@@ -1244,24 +1275,29 @@ fn extract_contract_events_from_lines<'a>(
     lines: impl Iterator<Item = &'a str>,
     re: &Regex,
     seen: &mut HashSet<ContractLogEvent>,
-) -> Vec<ContractLogEvent> {
+) -> Result<Vec<ContractLogEvent>, String> {
     let mut events = Vec::new();
     for line in lines {
-        let Some(caps) = re.captures(line) else { continue };
-        let title = caps.name("title").map(|m| m.as_str().trim()).unwrap_or_default();
-        if title.is_empty() || title.len() > MAX_CONTRACT_TITLE_BYTES || seen.len() >= MAX_CONTRACT_EVENTS {
+        let Some(caps) = re.captures(line) else {
+            continue;
+        };
+        let (Some(kind), Some(title)) = (caps.name("kind"), caps.name("title")) else {
+            continue;
+        };
+        let title = title.as_str().trim();
+        if title.is_empty() || title.len() > MAX_CONTRACT_TITLE_BYTES {
             continue;
         }
         let event = ContractLogEvent {
             at: caps.name("at").map(|m| m.as_str().to_string()),
-            kind: if caps.name("kind").map(|m| m.as_str()) == Some("Accepted") { "accepted" } else { "complete" }.to_string(),
+            kind: kind.as_str().to_ascii_lowercase(),
             title: title.to_string(),
         };
-        if seen.insert(event.clone()) {
+        if remember_log_item(seen, &event, MAX_CONTRACT_EVENTS, "contract events")? {
             events.push(event);
         }
     }
-    events
+    Ok(events)
 }
 
 fn scan_contract_history(channel_path: &Path) -> Result<Vec<ContractLogEvent>, String> {
@@ -1269,7 +1305,11 @@ fn scan_contract_history(channel_path: &Path) -> Result<Vec<ContractLogEvent>, S
     let mut seen = HashSet::new();
     let mut events = Vec::new();
     visit_log_history(channel_path, |text| {
-        events.extend(extract_contract_events_from_lines(text.lines(), &re, &mut seen));
+        events.extend(extract_contract_events_from_lines(
+            text.lines(),
+            &re,
+            &mut seen,
+        )?);
         Ok(())
     })?;
     Ok(events)
@@ -1293,25 +1333,25 @@ fn extract_blueprints_from_lines<'a>(
     lines: impl Iterator<Item = &'a str>,
     re: &Regex,
     seen: &mut HashSet<String>,
-) -> Vec<String> {
+) -> Result<Vec<String>, String> {
     let mut new_names = Vec::new();
     for line in lines {
-        if let Some(caps) = re.captures(line) {
-            let name = caps
-                .get(1)
-                .or_else(|| caps.get(2))
-                .map(|m| m.as_str().trim().to_string())
-                .unwrap_or_default();
-            if !name.is_empty()
-                && name.len() <= MAX_BLUEPRINT_NAME_BYTES
-                && seen.len() < MAX_KNOWN_BLUEPRINTS
-                && seen.insert(name.clone())
-            {
-                new_names.push(name);
-            }
+        let Some(caps) = re.captures(line) else {
+            continue;
+        };
+        let Some(captured) = caps.get(1).or_else(|| caps.get(2)) else {
+            continue;
+        };
+        let name = captured.as_str().trim();
+        if name.is_empty() || name.len() > MAX_BLUEPRINT_NAME_BYTES {
+            continue;
+        }
+        let name = name.to_string();
+        if remember_log_item(seen, &name, MAX_KNOWN_BLUEPRINTS, "blueprint names")? {
+            new_names.push(name);
         }
     }
-    new_names
+    Ok(new_names)
 }
 
 // ─── One-shot historical scan ─────────────────────────────────────────────────
@@ -1333,7 +1373,8 @@ fn extract_complete_log_lines(
 ) -> Result<Vec<String>, String> {
     let contract_re = build_contract_regex();
     let mut contracts = HashSet::new();
-    extract_complete_log_events(pending, re, known, &contract_re, &mut contracts).map(|(names, _)| names)
+    extract_complete_log_events(pending, re, known, &contract_re, &mut contracts)
+        .map(|(names, _)| names)
 }
 
 fn extract_complete_log_events(
@@ -1355,13 +1396,95 @@ fn extract_complete_log_events(
         return Ok((Vec::new(), Vec::new()));
     };
     let text = String::from_utf8_lossy(&pending[..=end]);
-    let names = extract_blueprints_from_lines(text.lines(), re, known);
-    let events = extract_contract_events_from_lines(text.lines(), contract_re, contracts);
+    let names = extract_blueprints_from_lines(text.lines(), re, known)?;
+    let events = extract_contract_events_from_lines(text.lines(), contract_re, contracts)?;
     pending.drain(..=end);
     Ok((names, events))
 }
 
 // ─── Real-time watcher ────────────────────────────────────────────────────────
+
+#[cfg(unix)]
+fn log_file_identity(_: &std::fs::File, meta: &std::fs::Metadata) -> Option<(u64, u64)> {
+    use std::os::unix::fs::MetadataExt;
+    Some((meta.dev(), meta.ino()))
+}
+
+#[cfg(windows)]
+fn log_file_identity(file: &std::fs::File, _: &std::fs::Metadata) -> Option<(u64, u64)> {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Storage::FileSystem::{
+        GetFileInformationByHandle, BY_HANDLE_FILE_INFORMATION,
+    };
+    // NTFS can preserve creation time when Game.log is replaced (file tunneling).
+    let mut info = BY_HANDLE_FILE_INFORMATION::default();
+    // SAFETY: the file outlives the borrowed handle and info is writable.
+    if unsafe { GetFileInformationByHandle(file.as_raw_handle(), &mut info) } == 0 {
+        return None;
+    }
+    let index = (u64::from(info.nFileIndexHigh) << 32) | u64::from(info.nFileIndexLow);
+    Some((u64::from(info.dwVolumeSerialNumber), index))
+}
+
+struct GameLogTail {
+    identity: (u64, u64),
+    position: u64,
+    last_size: u64,
+    last_modified: Option<std::time::SystemTime>,
+    pending: Vec<u8>,
+}
+
+impl GameLogTail {
+    fn at_end(path: &Path) -> Result<Self, String> {
+        let file = open_regular_file(path)?;
+        let metadata = file
+            .metadata()
+            .map_err(|e| format!("Unable to read Game.log metadata: {e}"))?;
+        let identity = log_file_identity(&file, &metadata).ok_or("Unable to identify Game.log.")?;
+        Ok(Self {
+            identity,
+            position: metadata.len(),
+            last_size: metadata.len(),
+            last_modified: metadata.modified().ok(),
+            pending: Vec::new(),
+        })
+    }
+
+    fn poll(&mut self, path: &Path) -> Result<bool, String> {
+        let mut file = open_regular_file(path)?;
+        let metadata = file
+            .metadata()
+            .map_err(|e| format!("Unable to read Game.log metadata: {e}"))?;
+        let size = metadata.len();
+        let modified = metadata.modified().ok();
+        // The replacement can already be larger than the previous log.
+        // Never join an unfinished notification across game sessions.
+        let identity = log_file_identity(&file, &metadata).ok_or("Unable to identify Game.log.")?;
+        if identity != self.identity
+            || size < self.last_size
+            || (modified != self.last_modified && size <= self.position)
+        {
+            self.position = 0;
+            self.pending.clear();
+        }
+        self.identity = identity;
+        self.last_size = size;
+        self.last_modified = modified;
+        if size <= self.position {
+            return Ok(false);
+        }
+
+        file.seek(SeekFrom::Start(self.position))
+            .map_err(|error| format!("Unable to seek Game.log: {error}"))?;
+        let limit = (size - self.position).min(MAX_LOG_TAIL_CHUNK_BYTES as u64);
+        let count = file
+            .take(limit)
+            .read_to_end(&mut self.pending)
+            .map_err(|error| format!("Unable to read Game.log: {error}"))?;
+        self.position += count as u64;
+        Ok(count != 0)
+    }
+}
 
 /// Polls Game.log every TAIL_POLL_MS, reads only new bytes, emits
 /// `sc-log-new-blueprints` events when new blueprint names are found.
@@ -1371,14 +1494,8 @@ async fn run_log_watcher(
     app: tauri::AppHandle,
     re: Regex,
     mut known: HashSet<String>,
-    mut position: u64,
+    mut tail: GameLogTail,
 ) {
-    // Start from current end of file — don't re-emit already-known blueprints
-    let mut last_size: u64 = position;
-    let mut last_modified: Option<std::time::SystemTime> =
-        std::fs::metadata(&log_path).and_then(|m| m.modified()).ok();
-
-    let mut pending = Vec::new();
     let contract_re = build_contract_regex();
     let mut contracts = HashSet::new();
     loop {
@@ -1388,70 +1505,16 @@ async fn run_log_watcher(
             break;
         }
 
-        let metadata = match std::fs::symlink_metadata(&log_path) {
-            Ok(metadata) if metadata.file_type().is_file() => metadata,
+        match tail.poll(&log_path) {
+            Ok(false) => continue,
+            Ok(true) => {}
             Err(error) => {
-                let _ = app.emit("sc-log-error", format!("Unable to access Game.log: {error}. Restart monitoring once the file is available."));
+                let _ = app.emit("sc-log-error", error);
                 break;
             }
-            Ok(_) => {
-                let _ = app.emit(
-                    "sc-log-error",
-                    "Game.log is not a regular file. Monitoring stopped.",
-                );
-                break;
-            }
-        };
-        let current_size = metadata.len();
-        let current_modified = metadata.modified().ok();
-
-        // Log rotated (new game session) — restart from beginning
-        if current_size < last_size
-            || (current_modified != last_modified && current_size <= position)
-        {
-            position = 0;
-            pending.clear();
         }
-        last_size = current_size;
-        last_modified = current_modified;
-
-        if current_size <= position {
-            continue;
-        }
-
-        // Bound every iteration even if a malformed or hostile log grows very quickly.
-        // Read only new bytes since last position.
-        let new_bytes = {
-            let mut f = match open_regular_file(&log_path) {
-                Ok(f) => f,
-                Err(error) => {
-                    let _ = app.emit("sc-log-error", format!("Unable to read Game.log: {error}"));
-                    break;
-                }
-            };
-            if let Err(error) = f.seek(SeekFrom::Start(position)) {
-                let _ = app.emit("sc-log-error", format!("Unable to seek Game.log: {error}"));
-                break;
-            }
-            let mut buf = Vec::with_capacity(
-                current_size
-                    .saturating_sub(position)
-                    .min(MAX_LOG_TAIL_CHUNK_BYTES as u64) as usize,
-            );
-            if let Err(error) = f
-                .take(MAX_LOG_TAIL_CHUNK_BYTES as u64)
-                .read_to_end(&mut buf)
-            {
-                let _ = app.emit("sc-log-error", format!("Unable to read Game.log: {error}"));
-                break;
-            }
-            position += buf.len() as u64;
-            buf
-        };
-
-        pending.extend_from_slice(&new_bytes);
         let (new_names, new_contracts) = match extract_complete_log_events(
-            &mut pending,
+            &mut tail.pending,
             &re,
             &mut known,
             &contract_re,
@@ -1497,16 +1560,13 @@ async fn start_log_watcher(
 
     // Historical import is handled by the full scan. Watching starts at a fixed
     // offset captured before spawning, so events during startup are not lost.
-    let position = open_regular_file(&log_path)?
-        .metadata()
-        .map_err(|e| format!("Unable to read Game.log metadata: {e}"))?
-        .len();
+    let tail = GameLogTail::at_end(&log_path)?;
     let known = HashSet::new();
 
     let stop = Arc::new(AtomicBool::new(false));
     state.replace(path.to_string_lossy().into_owned(), Arc::clone(&stop));
 
-    tauri::async_runtime::spawn(run_log_watcher(log_path, stop, app, re, known, position));
+    tauri::async_runtime::spawn(run_log_watcher(log_path, stop, app, re, known, tail));
 
     Ok(())
 }
@@ -1677,7 +1737,8 @@ mod tests {
             "<2026-12-05T20:32:00.000Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Received Blueprint: Sens: \" [14] to queue.",
             "Added notification \"Contract Shared: Patrol Dangerous Sector: \" [15] to queue.",
         ];
-        let events = extract_contract_events_from_lines(lines.iter().copied(), &re, &mut seen);
+        let events =
+            extract_contract_events_from_lines(lines.iter().copied(), &re, &mut seen).unwrap();
         assert_eq!(events.len(), 2);
         assert_eq!(events[0].kind, "accepted");
         assert_eq!(events[0].title, "Neutralize UEE Threat: Kel Varo");
@@ -1703,8 +1764,11 @@ mod tests {
         .unwrap();
         let events = scan_contract_history(&channel_dir).unwrap();
         assert_eq!(events.len(), 2);
-        assert!(events.iter().any(|event| event.kind == "accepted" && event.at.as_deref() == Some("2026-12-05T10:00:00.000Z")));
-        assert!(events.iter().any(|event| event.kind == "complete" && event.title == "Protect Vital Asset"));
+        assert!(events.iter().any(|event| event.kind == "accepted"
+            && event.at.as_deref() == Some("2026-12-05T10:00:00.000Z")));
+        assert!(events
+            .iter()
+            .any(|event| event.kind == "complete" && event.title == "Protect Vital Asset"));
         let _ = fs::remove_dir_all(channel_dir);
     }
 
@@ -1715,7 +1779,14 @@ mod tests {
         let mut known = HashSet::new();
         let mut contracts = HashSet::new();
         let mut pending = b"<2026-12-06T10:00:00.000Z> Added notification \"Contract Complete: Strategic Bombing: \" [1] to queue.\n<2026-12-06T10:00:01.000Z> Added notif".to_vec();
-        let (names, events) = extract_complete_log_events(&mut pending, &re, &mut known, &contract_re, &mut contracts).unwrap();
+        let (names, events) = extract_complete_log_events(
+            &mut pending,
+            &re,
+            &mut known,
+            &contract_re,
+            &mut contracts,
+        )
+        .unwrap();
         assert!(names.is_empty());
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].title, "Strategic Bombing");
@@ -1794,6 +1865,36 @@ mod tests {
     }
 
     #[test]
+    fn watcher_reads_a_larger_replacement_log_without_joining_old_fragments() {
+        let channel = create_test_channel_dir("watcher_rotation");
+        let path = channel.join("Game.log");
+        fs::write(&path, "old log\n").unwrap();
+        let mut tail = GameLogTail::at_end(&path).unwrap();
+        assert!(!tail.poll(&path).unwrap());
+        fs::OpenOptions::new()
+            .append(true)
+            .open(&path)
+            .unwrap()
+            .write_all(b"Received Blueprint: Old")
+            .unwrap();
+        assert!(tail.poll(&path).unwrap());
+        assert_eq!(tail.pending, b"Received Blueprint: Old");
+
+        fs::rename(&path, channel.join("previous.log")).unwrap();
+        fs::write(&path, "Received Blueprint: New: acquired\n").unwrap();
+        assert!(tail.poll(&path).unwrap());
+        let names = extract_complete_log_lines(
+            &mut tail.pending,
+            &build_blueprint_regex(),
+            &mut HashSet::new(),
+        )
+        .unwrap();
+        assert!(!tail.poll(&path).unwrap());
+        fs::remove_dir_all(channel).unwrap();
+        assert_eq!(names, ["New"]);
+    }
+
+    #[test]
     fn watcher_retains_fragmented_notifications_and_utf8() {
         let re = build_blueprint_regex();
         let mut known = HashSet::new();
@@ -1809,6 +1910,63 @@ mod tests {
         assert!(pending.is_empty());
         pending = vec![b'x'; MAX_LOG_LINE_BYTES + 1];
         assert!(extract_complete_log_lines(&mut pending, &re, &mut known).is_err());
+    }
+
+    #[test]
+    fn historical_scan_accepts_exact_blueprint_limit_and_reports_overflow() {
+        let channel = create_test_channel_dir("blueprint_limit");
+        let path = channel.join("Game.log");
+        let mut lines = String::new();
+        for i in 0..MAX_KNOWN_BLUEPRINTS {
+            lines.push_str(&format!("Received Blueprint: Item {i}: acquired\n"));
+        }
+        lines.push_str("Received Blueprint: Item 0: duplicate\n");
+        fs::write(&path, &lines).unwrap();
+        assert_eq!(
+            scan_log_history(&channel).unwrap().len(),
+            MAX_KNOWN_BLUEPRINTS
+        );
+
+        lines.push_str("Received Blueprint: Another item: acquired\n");
+        fs::write(&path, &lines).unwrap();
+        let result = scan_log_history(&channel);
+        fs::remove_dir_all(channel).unwrap();
+        assert!(result.unwrap_err().contains("Too many blueprint names"));
+    }
+
+    #[test]
+    fn watcher_accepts_duplicate_contracts_at_capacity_and_reports_overflow() {
+        let re = build_blueprint_regex();
+        let contract_re = build_contract_regex();
+        let mut known = HashSet::new();
+        let mut contracts = (0..MAX_CONTRACT_EVENTS)
+            .map(|i| ContractLogEvent {
+                at: None,
+                kind: "complete".into(),
+                title: format!("Patrol {i}"),
+            })
+            .collect();
+        let mut pending = b"Added notification \"Contract Complete: Patrol 0: \"\n".to_vec();
+        let (_, events) = extract_complete_log_events(
+            &mut pending,
+            &re,
+            &mut known,
+            &contract_re,
+            &mut contracts,
+        )
+        .unwrap();
+        assert!(events.is_empty());
+
+        pending.extend_from_slice(b"Added notification \"Contract Complete: New patrol: \"\n");
+        let result = extract_complete_log_events(
+            &mut pending,
+            &re,
+            &mut known,
+            &contract_re,
+            &mut contracts,
+        );
+        assert!(result.unwrap_err().contains("Too many contract events"));
+        assert_eq!(contracts.len(), MAX_CONTRACT_EVENTS);
     }
 
     #[test]
@@ -1831,7 +1989,8 @@ mod tests {
             "<2026-05-25T12:02:00.000Z> Schémas reçus : Nom Pluriel: acquis",
         ];
         let mut seen = HashSet::new();
-        let blueprints = extract_blueprints_from_lines(lines.iter().copied(), &re, &mut seen);
+        let blueprints =
+            extract_blueprints_from_lines(lines.iter().copied(), &re, &mut seen).unwrap();
 
         assert_eq!(
             blueprints,
@@ -1910,7 +2069,9 @@ mod tests {
         let mut seen = HashSet::new();
 
         assert!(
-            extract_blueprints_from_lines([line.as_str()].into_iter(), &re, &mut seen).is_empty()
+            extract_blueprints_from_lines([line.as_str()].into_iter(), &re, &mut seen)
+                .unwrap()
+                .is_empty()
         );
     }
 
@@ -2040,6 +2201,28 @@ mod tests {
         );
         clear_test_session_path_override();
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn logout_does_not_remove_files_through_a_symlinked_session_directory() {
+        let root = create_test_channel_dir("logout_symlink");
+        let unrelated = root.join("unrelated");
+        let session_dir = root.join("session");
+        fs::create_dir(&unrelated).unwrap();
+        let other_session = unrelated.join("desktop-session.token");
+        fs::write(&other_session, "other-account").unwrap();
+        std::os::unix::fs::symlink(&unrelated, &session_dir).unwrap();
+        let path = session_dir.join("desktop-session.token");
+        let restored = restore_desktop_session_token(|| None, Some(&path));
+        set_test_session_path_override(Some(path));
+        let result = write_desktop_session_token_with_store(None, None);
+        clear_test_session_path_override();
+        let preserved = fs::read_to_string(other_session);
+        fs::remove_dir_all(root).unwrap();
+        assert_eq!(preserved.unwrap(), "other-account");
+        assert_eq!(restored, None);
+        assert!(result.is_err());
     }
 
     #[test]

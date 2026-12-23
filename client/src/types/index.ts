@@ -1428,6 +1428,15 @@ export interface CraftGoal {
   createdAt: number;
 }
 
+export interface PlannerNote {
+  id: string;
+  title: string;
+  body: string;
+  tag: string;
+  pinned: boolean;
+  updatedAt: number;
+}
+
 export type PlannerTodoSource = 'manual' | 'mission-blueprint';
 
 export interface PlannerTodoItem {

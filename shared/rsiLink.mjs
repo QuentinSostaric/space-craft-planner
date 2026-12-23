@@ -261,7 +261,6 @@ export function bioContainsVerificationCode(bio, code) {
 }
 
 export async function verifyRsiHandleOwnership(
-  apiKey,
   handle,
   verificationCode,
   options = {},

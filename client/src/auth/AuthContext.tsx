@@ -48,6 +48,7 @@ import {
   type AuthSessionResponse,
   type AuthenticatedUser,
   type CraftRequestDecision,
+  type CraftRequestBulkDecisionResult,
   type OrganizationSharedBlueprintPayload,
   type OrganizationSharedResourcePayload,
   type StoredAccount,
@@ -325,6 +326,57 @@ function buildScopedMutationLockKey(
   return `${buildMutationLockKey(accountId, storageScope)}:${datasetScope}`;
 }
 
+function resolveCraftDecisions(
+  mutations: CraftRequestDecisionMutation[],
+  results: CraftRequestBulkDecisionResult[],
+) {
+  const byRequest = new Map(results.map(entry => [entry.requestId, entry]));
+  const completed = new Set<string>();
+  let error: string | null = null;
+  for (const mutation of mutations) {
+    const entry = byRequest.get(mutation.payload.requestId);
+    // Missing acknowledgements and transient failures remain in the queue.
+    if (!entry) continue;
+    if (!entry.ok) {
+      const status = entry.errorStatus;
+      if (status == null || status >= 500 || status === 429) continue;
+      error = entry.error || 'Craft request decision failed.';
+    }
+    completed.add(mutation.id);
+  }
+  return { completed, error, retry: completed.size < mutations.length };
+}
+
+type QueuedCommand = Exclude<Extract<PersistedAccountMutation, { scope: 'command' }>, CraftRequestDecisionMutation>;
+
+async function sendAccountCommand(
+  mutation: QueuedCommand,
+  scope: AccountDatasetScope,
+  account: StoredAccount,
+): Promise<StoredAccount> {
+  const { kind, payload } = mutation;
+  switch (kind) {
+    case 'craft-request-create': {
+      const { organizationSid, blueprintId, blueprintName, ownerHandle, comment, resourcesOption } = payload;
+      const result = await createOrganizationCraftRequest(organizationSid, {
+        blueprintId, blueprintName, ownerHandle, comment, resourcesOption,
+      }, scope);
+      return result.account;
+    }
+    case 'organization-membership':
+      return payload.action === 'add'
+        ? addAccountOrganization(payload.sid, scope)
+        : removeAccountOrganization(payload.sid, scope);
+    case 'organization-sharing':
+      return setAccountOrganizationBlueprintSharing(payload.sid, payload.enabled, scope);
+    case 'organization-claim':
+      return claimAccountOrganization(payload.sid, scope);
+    case 'organization-refresh':
+      // Legacy queues can still contain this retired action.
+      return account;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AuthSessionResponse>({
     enabled: false,
@@ -355,20 +407,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const sessionRefreshIdRef = useRef(0);
   const accountRefreshIdRef = useRef(0);
 
-  const mutationStorageKey = useMemo(
-    () =>
-      serverAccount?.accountId
-        ? buildScopedMutationStorageKey(serverAccount.accountId, storageScope, accountDatasetScope)
-        : null,
-    [accountDatasetScope, serverAccount?.accountId, storageScope],
-  );
-  const mutationLockKey = useMemo(
-    () =>
-      serverAccount?.accountId
-        ? buildScopedMutationLockKey(serverAccount.accountId, storageScope, accountDatasetScope)
-        : null,
-    [accountDatasetScope, serverAccount?.accountId, storageScope],
-  );
+  // Loading an overdue queue too early consumes its timer before the matching
+  // account is available. Bind both keys only when the selected scope is ready.
+  const readyAccountId = isAccountDatasetScopeReady(serverAccount, accountDatasetScope)
+    ? serverAccount.accountId : null;
+  const mutationStorageKey = readyAccountId
+    ? buildScopedMutationStorageKey(readyAccountId, storageScope, accountDatasetScope) : null;
+  const mutationLockKey = readyAccountId
+    ? buildScopedMutationLockKey(readyAccountId, storageScope, accountDatasetScope) : null;
   const activeMutationStorageKeyRef = useRef(mutationStorageKey);
   activeMutationStorageKeyRef.current = mutationStorageKey;
 
@@ -459,23 +505,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       setSession(nextSession);
+      // The account fetch may take much longer than the session check.
+      // Never pair the previous player's data with the new identity.
+      if (!nextSession.user || (serverAccountRef.current
+        && serverAccountRef.current.providerUserId !== nextSession.user.id)) {
+        accountRefreshIdRef.current += 1;
+        serverAccountRef.current = null;
+        activeMutationStorageKeyRef.current = null;
+        pendingMutationsRef.current = [];
+        setServerAccount(null);
+        setPendingMutations([]);
+        setSyncStatus('idle');
+        setSyncError(null);
+      }
       if (nextSession.user) {
         try {
           const nextAccount = await fetchCurrentAccount(accountDatasetScope);
           if (refreshId !== sessionRefreshIdRef.current) {
             return;
           }
-          setServerAccount(nextAccount);
+          setServerAccount(nextAccount.providerUserId === nextSession.user.id ? nextAccount : null);
         } catch {
           if (refreshId === sessionRefreshIdRef.current) {
             setServerAccount(null);
           }
         }
-      } else {
-        setServerAccount(null);
-        setPendingMutations([]);
-        setSyncStatus('idle');
-        setSyncError(null);
       }
     } catch {
       if (refreshId !== sessionRefreshIdRef.current) {
@@ -510,7 +564,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const refreshId = ++accountRefreshIdRef.current;
     try {
       const nextAccount = await fetchCurrentAccount(accountDatasetScope);
-      if (refreshId === accountRefreshIdRef.current) {
+      if (refreshId === accountRefreshIdRef.current && nextAccount.providerUserId === session.user.id) {
         setServerAccount(nextAccount);
       }
     } catch {
@@ -630,6 +684,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [broadcastChannelName, mutationStorageKey, refreshAccountSilently, serverAccount?.accountId]);
 
   const scheduleRetry = useCallback(() => {
+    if (flushTimerRef.current != null) {
+      window.clearTimeout(flushTimerRef.current);
+      flushTimerRef.current = null;
+    }
     if (retryTimerRef.current != null) {
       window.clearTimeout(retryTimerRef.current);
     }
@@ -666,6 +724,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    if (retryTimerRef.current != null) {
+      window.clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
     flushInFlightRef.current = true;
     setSyncStatus('syncing');
 
@@ -701,7 +763,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         pendingMutationsRef.current.filter((mutation) => !completedIds.has(mutation.id)),
       );
       setLastFlushAt(Date.now());
-      retryDelayRef.current = RETRY_DELAY_INITIAL_MS;
       return true;
     };
 
@@ -810,52 +871,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             craftRequestDecisionMutations.map((mutation) => mutation.payload),
             accountDatasetScope,
           );
-          let nextMutations = workingMutations;
-          const mutationsByRequestId = new Map(
-            craftRequestDecisionMutations.map((mutation) => [
-              mutation.payload.requestId,
-              mutation,
-            ]),
-          );
-          const retryableMutations: PersistedAccountMutation[] = [];
-
-          for (const entry of result.results) {
-            const matchingMutation = mutationsByRequestId.get(entry.requestId);
-            if (!matchingMutation) {
-              continue;
-            }
-
-            if (entry.ok) {
-              nextMutations = nextMutations.filter(
-                (mutation) => mutation.id !== matchingMutation.id,
-              );
-              continue;
-            }
-
-            if (
-              entry.errorStatus === undefined ||
-              entry.errorStatus >= 500 ||
-              entry.errorStatus === 429
-            ) {
-              retryableMutations.push(matchingMutation);
-              continue;
-            }
-
-            nextMutations = nextMutations.filter(
-              (mutation) => mutation.id !== matchingMutation.id,
-            );
-            if (entry.error) {
-              latestSyncErrorMessage = entry.error;
-              setSyncError(entry.error);
-              hadSyncError = true;
-            }
-          }
-
-          workingMutations = nextMutations;
-          if (!markProgress(result.account, nextMutations)) return;
-          if (retryableMutations.length > 0) {
-            setSyncStatus('error');
+          const { completed, error, retry } = resolveCraftDecisions(craftRequestDecisionMutations, result.results);
+          workingMutations = workingMutations.filter(mutation => !completed.has(mutation.id));
+          if (!markProgress(result.account, workingMutations)) return;
+          if (error) {
+            latestSyncErrorMessage = error;
+            setSyncError(error);
             hadSyncError = true;
+          }
+          if (retry) {
+            setSyncStatus('error');
             scheduleRetry();
             return;
           }
@@ -872,77 +897,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
 
-      const sequentialCommands = workingMutations
-        .filter((mutation) => mutation.scope === 'command')
-        .filter((mutation) => mutation.kind !== 'craft-request-decision');
-
+      // Membership, sharing and craft commands depend on the preceding account state.
+      const sequentialCommands = commandMutations.filter(
+        (mutation): mutation is QueuedCommand => mutation.kind !== 'craft-request-decision',
+      );
       for (const mutation of sequentialCommands) {
         try {
-          switch (mutation.kind) {
-            case 'craft-request-create': {
-              const result = await createOrganizationCraftRequest(
-                mutation.payload.organizationSid,
-                {
-                  blueprintId: mutation.payload.blueprintId,
-                  blueprintName: mutation.payload.blueprintName,
-                  ownerHandle: mutation.payload.ownerHandle,
-                  comment: mutation.payload.comment,
-                  resourcesOption: mutation.payload.resourcesOption,
-                },
-                accountDatasetScope,
-              );
-              const nextMutations = workingMutations.filter(
-                (entry) => entry.id !== mutation.id,
-              );
-              workingMutations = nextMutations;
-              if (!markProgress(result.account, nextMutations)) return;
-              break;
-            }
-            case 'organization-membership': {
-              const nextAccount =
-                mutation.payload.action === 'add'
-                  ? await addAccountOrganization(mutation.payload.sid, accountDatasetScope)
-                  : await removeAccountOrganization(mutation.payload.sid, accountDatasetScope);
-              const nextMutations = workingMutations.filter(
-                (entry) => entry.id !== mutation.id,
-              );
-              workingMutations = nextMutations;
-              if (!markProgress(nextAccount, nextMutations)) return;
-              break;
-            }
-            case 'organization-sharing': {
-              const nextAccount = await setAccountOrganizationBlueprintSharing(
-                mutation.payload.sid,
-                mutation.payload.enabled,
-                accountDatasetScope,
-              );
-              const nextMutations = workingMutations.filter(
-                (entry) => entry.id !== mutation.id,
-              );
-              workingMutations = nextMutations;
-              if (!markProgress(nextAccount, nextMutations)) return;
-              break;
-            }
-            case 'organization-claim': {
-              const nextAccount = await claimAccountOrganization(mutation.payload.sid, accountDatasetScope);
-              const nextMutations = workingMutations.filter(
-                (entry) => entry.id !== mutation.id,
-              );
-              workingMutations = nextMutations;
-              if (!markProgress(nextAccount, nextMutations)) return;
-              break;
-            }
-            case 'organization-refresh': {
-              const nextMutations = workingMutations.filter(
-                (entry) => entry.id !== mutation.id,
-              );
-              workingMutations = nextMutations;
-              if (!markProgress(workingAccount, nextMutations)) return;
-              break;
-            }
-            default:
-              break;
-          }
+          const nextAccount = await sendAccountCommand(mutation, accountDatasetScope, workingAccount);
+          workingMutations = workingMutations.filter(entry => entry.id !== mutation.id);
+          if (!markProgress(nextAccount, workingMutations)) return;
         } catch (error) {
           if (
             handleMutationFailure(
@@ -1041,6 +1004,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    retryDelayRef.current = RETRY_DELAY_INITIAL_MS;
     updatePersistedMutations([], { shouldBroadcast: true });
     if (hadSyncError && latestSyncErrorMessage) {
       setSyncStatus('error');
@@ -1063,7 +1027,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         flushTimerRef.current = null;
       }
 
-      if (!serverAccountRef.current || mutations.length === 0) {
+      // Publishing remaining mutations after a partial failure also triggers
+      // this scheduler. Their original due date must not bypass the retry delay.
+      if (retryTimerRef.current != null || !serverAccountRef.current || mutations.length === 0) {
         return;
       }
 
@@ -1395,11 +1361,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await refreshSession();
   }, [mutationLockKey, mutationStorageKey, refreshSession, storageScope]);
 
-  const linkRsiAccount = useCallback(async (handle: string, code: string) => {
-    const nextAccount = await verifyAndLinkRsiAccount(handle, code, accountDatasetScope);
+  // These endpoints return an entire account, even for a single-field edit.
+  // A response can arrive after a channel change or another successful save.
+  const runAccountUpdate = useCallback(async (
+    request: () => Promise<StoredAccount>,
+    merge?: (current: StoredAccount, response: StoredAccount) => StoredAccount,
+  ) => {
+    const original = serverAccountRef.current;
+    if (!original || !mutationStorageKey || activeMutationStorageKeyRef.current !== mutationStorageKey
+      || logoutInProgressRef.current) {
+      throw new Error('The active account changed. Please try again.');
+    }
+    const response = await request();
+    const current = serverAccountRef.current;
+    if (activeMutationStorageKeyRef.current !== mutationStorageKey || logoutInProgressRef.current
+      || current?.accountId !== original.accountId || response.accountId !== original.accountId
+      || !isAccountDatasetScopeReady(response, accountDatasetScope)) return;
+    if (current !== original && !merge) {
+      await refreshAccountSilently();
+      return;
+    }
+    accountRefreshIdRef.current += 1;
+    const nextAccount = merge ? merge(current, response) : response;
+    serverAccountRef.current = nextAccount;
     setServerAccount(nextAccount);
-    setSyncError(null);
-  }, [accountDatasetScope]);
+  }, [accountDatasetScope, mutationStorageKey, refreshAccountSilently]);
+
+  const linkRsiAccount = useCallback((handle: string, code: string) =>
+    runAccountUpdate(() => verifyAndLinkRsiAccount(handle, code, accountDatasetScope)),
+  [accountDatasetScope, runAccountUpdate]);
 
   const linkRsiAccountWithCitizenId = useCallback((returnTo?: string) => {
     if (isTauriRuntime()) {
@@ -1418,17 +1408,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.location.assign(getCitizenIdRsiLinkUrl(effectiveReturnTo));
   }, [refreshSession]);
 
-  const unlinkRsiAccountBinding = useCallback(async () => {
-    const nextAccount = await unlinkRsiAccount(accountDatasetScope);
-    setServerAccount(nextAccount);
-    setSyncError(null);
-  }, [accountDatasetScope]);
+  const unlinkRsiAccountBinding = useCallback(() =>
+    runAccountUpdate(() => unlinkRsiAccount(accountDatasetScope)),
+  [accountDatasetScope, runAccountUpdate]);
 
-  const updateOnboardingState = useCallback<AuthState['updateOnboardingState']>(async (payload) => {
-    const nextAccount = await saveAccountOnboardingState(payload, accountDatasetScope);
-    setServerAccount(nextAccount);
-    setSyncError(null);
-  }, [accountDatasetScope]);
+  const updateOnboardingState = useCallback<AuthState['updateOnboardingState']>((payload) =>
+    runAccountUpdate(() => saveAccountOnboardingState(payload, accountDatasetScope), (current, response) => ({
+      ...current,
+      onboardingCompletedAt: response.onboardingCompletedAt,
+      onboardingDismissedAt: response.onboardingDismissedAt,
+    })),
+  [accountDatasetScope, runAccountUpdate]);
 
   const updateOrganizationBlueprintShares = useCallback<
     AuthState['updateOrganizationBlueprintShares']
@@ -1531,11 +1521,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     enqueueMutation(mutation);
   }, [accountDatasetScope, enqueueMutation]);
 
-  const deleteOrganizationBinding = useCallback(async (sid: string) => {
-    const nextAccount = await deleteOwnedOrganization(sid, accountDatasetScope);
-    setServerAccount(nextAccount);
-    setSyncError(null);
-  }, [accountDatasetScope]);
+  const deleteOrganizationBinding = useCallback((sid: string) =>
+    runAccountUpdate(() => deleteOwnedOrganization(sid, accountDatasetScope)),
+  [accountDatasetScope, runAccountUpdate]);
 
   const setOrganizationBlueprintSharingBinding = useCallback(
     async (sid: string, enabled: boolean) => {

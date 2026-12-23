@@ -38,8 +38,12 @@ function parse(raw: string | null): ReputationStoreState {
 }
 
 export function readReputationStore(): ReputationStoreState {
-  let raw: string | null = null;
-  try { raw = localStorage.getItem(STORAGE_KEY); } catch { /* Storage blocked: work in memory. */ }
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return cache?.state ?? EMPTY;
+  }
   if (cache && cache.raw === raw) return cache.state;
   const state = parse(raw);
   cache = { raw, state };
@@ -48,8 +52,13 @@ export function readReputationStore(): ReputationStoreState {
 
 function write(state: ReputationStoreState) {
   const raw = JSON.stringify(state);
-  cache = { raw, state };
-  try { localStorage.setItem(STORAGE_KEY, raw); } catch { /* Kept for this visit only. */ }
+  try {
+    localStorage.setItem(STORAGE_KEY, raw);
+    cache = { raw, state };
+  } catch {
+    // Keep the last known disk value for change detection, alongside the in-memory edits.
+    cache = { raw: cache?.raw ?? null, state };
+  }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
@@ -78,11 +87,18 @@ export function saveRank(trackKey: string, value: number | null, planner?: { bui
   if (value === null) delete saved[trackKey];
   else saved[trackKey] = { value, at: new Date().toISOString() };
   write({ ...state, saved });
-  if (value !== null && planner?.intelTrackId) {
+  if (planner?.intelTrackId) {
     try {
       const key = plannerKey(planner.buildNumber, planner.intelTrackId);
       const previous = JSON.parse(localStorage.getItem(key) ?? 'null') as Record<string, unknown> | null;
-      localStorage.setItem(key, JSON.stringify({ ...(previous ?? {}), current: value }));
+      if (value === null) {
+        // Only numeric ranks are imported. Keep the planner's own text input and route settings.
+        if (typeof previous?.current !== 'number') return;
+        delete previous.current;
+        localStorage.setItem(key, JSON.stringify(previous));
+      } else {
+        localStorage.setItem(key, JSON.stringify({ ...previous, current: value }));
+      }
     } catch { /* The planner keeps its own value. */ }
   }
 }

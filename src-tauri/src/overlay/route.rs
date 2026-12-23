@@ -1,7 +1,7 @@
 //! Independent route and inventory hints from the active client's Game.log.
 //! Only consume complete new records. Never retain journal text.
 use regex::Regex;
-use std::fs::{self, File, Metadata};
+use std::fs;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -25,28 +25,6 @@ struct Cursor {
     size: u64,
     offset: u64,
     skip_fragment: bool,
-}
-
-#[cfg(unix)]
-fn identity(_: &File, meta: &Metadata) -> Option<(u64, u64)> {
-    use std::os::unix::fs::MetadataExt;
-    Some((meta.dev(), meta.ino()))
-}
-
-#[cfg(windows)]
-fn identity(file: &File, _: &Metadata) -> Option<(u64, u64)> {
-    use std::os::windows::io::AsRawHandle;
-    use windows_sys::Win32::Storage::FileSystem::{
-        GetFileInformationByHandle, BY_HANDLE_FILE_INFORMATION,
-    };
-    // NTFS can preserve creation time when Game.log is replaced (file tunneling).
-    let mut info = BY_HANDLE_FILE_INFORMATION::default();
-    // SAFETY: the file outlives the borrowed handle and info is writable.
-    if unsafe { GetFileInformationByHandle(file.as_raw_handle(), &mut info) } == 0 {
-        return None;
-    }
-    let index = (u64::from(info.nFileIndexHigh) << 32) | u64::from(info.nFileIndexLow);
-    Some((u64::from(info.dwVolumeSerialNumber), index))
 }
 
 impl Route {
@@ -95,7 +73,7 @@ impl Route {
         }
         let mut log = crate::open_regular_file(&path).ok()?;
         let meta = log.metadata().ok()?;
-        let file = identity(&log, &meta)?;
+        let file = crate::log_file_identity(&log, &meta)?;
         if self.cursor.as_ref().is_some_and(|c| {
             c.path == path
                 && c.file == file

@@ -68,6 +68,46 @@ test.beforeEach(async ({ page, colorScheme }) => {
   });
 });
 
+for (const view of ['workbench', 'comparison']) {
+  test(`${view} recovers from a failed recipe request without saving incomplete data`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const summary = { ...blueprint, detailsLoaded: false, slots: [] };
+    const catalog = {
+      ...dataset, blueprints: [summary], blueprintCount: 1,
+      missionRewards: { factionGroups: [], blueprintAcquisitionGraph: [{
+        blueprint: summary, contractCount: 1, factionCount: 1, localityCount: 0,
+        dropScore: 1, maxReputation: 0, derivedScales: [], localities: [], standings: [], factions: [],
+      }] },
+    };
+    let attempts = 0;
+    await page.route('**/api/game-data/public/live', route => route.fulfill({ json: { dataset: catalog } }));
+    await page.route('**/blueprints/workspace-rifle', route => {
+      if (++attempts === 1) return route.fulfill({ status: 503, json: { message: 'Unavailable' } });
+      return route.fulfill({ json: { datasetId: catalog.datasetId, blueprint } });
+    });
+
+    await page.goto(view === 'workbench' ? '/item/cq7-rifle' : '/blueprints');
+    const add = page.getByRole('button', { name: 'Add to Planner', exact: true });
+    const tray = page.getByRole('region', { name: 'Comparison', exact: true });
+    if (view === 'comparison') await page.getByRole('button', { name: 'Compare', exact: true }).click();
+    const retry = page.getByRole('alert').getByRole('button', { name: 'Retry' });
+    await expect(retry).toBeVisible();
+    if (view === 'workbench') await expect(add).toBeDisabled();
+    else await expect(tray).toHaveCount(0);
+    await retry.click();
+    if (view === 'workbench') {
+      await expect(add).toBeEnabled();
+      await expect(page.getByRole('spinbutton', { name: 'Quality value for Iron' })).toHaveValue('500');
+    } else {
+      await expect(tray).toContainText('CQ7 Rifle');
+    }
+    await expect(retry).toHaveCount(0);
+    expect(attempts).toBe(2);
+    expect(errors).toEqual([]);
+  });
+}
+
 test('Fabricator opens a blueprint workspace and preserves craft navigation', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

@@ -32,8 +32,7 @@ const DEFAULT_POSTHOG_HOST = 'https://eu.i.posthog.com';
 const MAX_QUEUED_EVENTS = 50;
 
 let client: PostHog | null = null;
-let initialized = false;
-let initializationComplete = false;
+let initializationPromise: Promise<PostHog | null> | null = null;
 let analyticsAllowed = false;
 let contextProperties: AnalyticsProperties = {};
 let queuedEvents: Array<{ name: string; properties?: AnalyticsProperties }> = [];
@@ -41,6 +40,7 @@ let queuedEvents: Array<{ name: string; properties?: AnalyticsProperties }> = []
 export type AnalyticsConsent = 'granted' | 'denied' | null;
 
 const ANALYTICS_CONSENT_EVENT = 'sc-craft-analytics-consent-changed';
+let inMemoryConsent: AnalyticsConsent = null;
 
 function readStorage(key: string): string | null {
   try {
@@ -54,26 +54,33 @@ function readStorage(key: string): string | null {
   }
 }
 
-function writeStorage(key: string, value: string): void {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    try {
-      window.sessionStorage.setItem(key, value);
-    } catch {
-      // Storage can be unavailable in private browsing. The provider still
-      // honours the choice for the remainder of the current session.
-    }
-  }
-}
-
 export function readAnalyticsConsent(): AnalyticsConsent {
-  const value = readStorage(LS_KEYS.ANALYTICS_CONSENT);
+  const value = inMemoryConsent ?? readStorage(LS_KEYS.ANALYTICS_CONSENT);
   return value === 'granted' || value === 'denied' ? value : null;
 }
 
 export function setAnalyticsConsent(consent: Exclude<AnalyticsConsent, null>): void {
-  writeStorage(LS_KEYS.ANALYTICS_CONSENT, consent);
+  const key = LS_KEYS.ANALYTICS_CONSENT;
+  try {
+    window.localStorage.setItem(key, consent);
+    inMemoryConsent = null;
+  } catch {
+    // A full store can still return the old grant. Honour the new choice
+    // immediately and remove a stale grant on disk if storage permits it.
+    inMemoryConsent = consent;
+    if (consent === 'denied') {
+      try {
+        window.localStorage.removeItem(key);
+      } catch {
+        // Storage access itself may be blocked.
+      }
+    }
+    try {
+      window.sessionStorage.setItem(key, consent);
+    } catch {
+      // The in-memory choice still applies for this page.
+    }
+  }
   window.dispatchEvent(new Event(ANALYTICS_CONSENT_EVENT));
 }
 
@@ -188,24 +195,22 @@ function capture(name: string, properties?: AnalyticsProperties): void {
   }
 }
 
-async function initializeClient(): Promise<PostHog | null> {
-  if (!analyticsAllowed) {
-    return null;
-  }
-  if (initialized) {
-    return client;
-  }
+function initializeClient(): Promise<PostHog | null> {
+  if (!analyticsAllowed) return Promise.resolve(null);
+  if (client) return Promise.resolve(client);
+  if (initializationPromise) return initializationPromise;
 
-  initialized = true;
-  const config = await loadConfig();
-  if (!analyticsAllowed) {
-    initialized = false;
-    initializationComplete = true;
-    return null;
-  }
-  if (!config?.enabled) {
-    initializationComplete = true;
+  // StrictMode can run the effect twice while the configuration is in flight.
+  initializationPromise = createClient().catch(() => null).finally(() => {
     queuedEvents = [];
+    initializationPromise = null;
+  });
+  return initializationPromise;
+}
+
+async function createClient(): Promise<PostHog | null> {
+  const config = await loadConfig();
+  if (!analyticsAllowed || !config?.enabled) {
     return null;
   }
 
@@ -237,7 +242,6 @@ async function initializeClient(): Promise<PostHog | null> {
     capture_performance: false,
   });
   client = posthog;
-  initializationComplete = true;
   queuedEvents.splice(0).forEach((event) => capture(event.name, event.properties));
   return client;
 }
@@ -288,7 +292,7 @@ export function trackEvent(name: string, properties?: AnalyticsProperties): void
     return;
   }
 
-  if (!initializationComplete && queuedEvents.length < MAX_QUEUED_EVENTS) {
+  if (initializationPromise && queuedEvents.length < MAX_QUEUED_EVENTS) {
     queuedEvents.push({ name, properties });
   }
 }
@@ -316,12 +320,23 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
   }), [enabled]);
 
   useEffect(() => {
-    const syncConsent = () => setConsent(readAnalyticsConsent());
+    const syncConsent = () => {
+      // Apply the change before any other event can fire during React's update.
+      const next = readAnalyticsConsent();
+      analyticsAllowed = next === 'granted';
+      if (!analyticsAllowed) queuedEvents = [];
+      setConsent(next);
+    };
+    const syncStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== LS_KEYS.ANALYTICS_CONSENT) return;
+      inMemoryConsent = null;
+      syncConsent();
+    };
     window.addEventListener(ANALYTICS_CONSENT_EVENT, syncConsent);
-    window.addEventListener('storage', syncConsent);
+    window.addEventListener('storage', syncStorage);
     return () => {
       window.removeEventListener(ANALYTICS_CONSENT_EVENT, syncConsent);
-      window.removeEventListener('storage', syncConsent);
+      window.removeEventListener('storage', syncStorage);
     };
   }, []);
 
@@ -331,7 +346,6 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     if (consent !== 'granted') {
       analyticsAllowed = false;
       queuedEvents = [];
-      initializationComplete = true;
       try {
         client?.opt_out_capturing();
         client?.reset();
@@ -343,7 +357,6 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     }
 
     analyticsAllowed = true;
-    initializationComplete = false;
     try {
       client?.opt_in_capturing();
     } catch {
@@ -391,15 +404,13 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
     };
   }, [enabled]);
 
-  const content = (
-    <AnalyticsContext.Provider value={value}>
-      {children}
-    </AnalyticsContext.Provider>
-  );
-
-  return analyticsClient ? (
-    <PostHogProvider client={analyticsClient}>
-      {content}
+  // Passing a client leaves SDK initialization to us and keeps the app mounted
+  // across consent changes so that unsaved work survives.
+  return (
+    <PostHogProvider client={posthog}>
+      <AnalyticsContext.Provider value={value}>
+        {children}
+      </AnalyticsContext.Provider>
     </PostHogProvider>
-  ) : content;
+  );
 }

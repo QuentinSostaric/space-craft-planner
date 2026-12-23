@@ -3,8 +3,10 @@ import { fireEvent, renderWithProviders, screen, within } from '../../test/rende
 import { PlannerSavedWork } from './PlannerSavedWork';
 import type { Blueprint, CraftGoal } from '../../types';
 import { GoalsList } from './GoalsList';
+import { GoalEditModal } from './GoalEditModal';
 import { FabricatorPage } from '../FabricatorPage';
 
+vi.hoisted(() => vi.resetModules());
 const craft = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock('../../store/CraftContext', () => ({ useCraft: () => craft.value }));
 
@@ -23,6 +25,39 @@ beforeEach(() => {
 });
 
 describe('saved planner work', () => {
+  it('warns about incomplete totals on an unavailable recipe and recovers on retry', async () => {
+    const load = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    craft.value.ensureBlueprintDetailLoaded = load;
+    craft.value.blueprints = [{ ...blueprint, detailsLoaded: false, slots: [] }];
+    craft.value.goals = [goal];
+    const page = renderWithProviders(<PlannerSavedWork />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Material totals may be incomplete');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).toBeNull();
+    craft.value.blueprints = [{
+      ...blueprint, slots: [{ ...blueprint.slots[0], label: { en: 'Frame', fr: 'Cadre' } }],
+    }];
+    page.rerender(<PlannerSavedWork />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Materials 1' }));
+    expect(screen.getByRole('slider', { name: 'Collected amount' })).toHaveAttribute('aria-valuemax', '11');
+  });
+
+  it('lets the editor retry after a network error and keeps saving disabled until the details arrive', async () => {
+    const load = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(true);
+    craft.value.ensureBlueprintDetailLoaded = load;
+    craft.value.blueprints = [{ ...blueprint, detailsLoaded: false, slots: [] }];
+    const page = renderWithProviders(<GoalEditModal goal={goal} onClose={vi.fn()} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Recipe unavailable');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+    craft.value.blueprints = [blueprint];
+    page.rerender(<GoalEditModal goal={goal} onClose={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('shows the craft queue first, with counts on each tab', () => {
     window.history.replaceState({}, '', '/planner');
     renderWithProviders(<PlannerSavedWork />);

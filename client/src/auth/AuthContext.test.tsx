@@ -15,6 +15,10 @@ vi.mock('../services/authService', async (importOriginal) => ({
   fetchAuthSession: vi.fn(),
   fetchCurrentAccount: vi.fn(),
   saveCurrentAccountState: vi.fn(),
+  saveAccountOnboardingState: vi.fn(),
+  respondToOrganizationCraftRequestsBulk: vi.fn(),
+  addAccountOrganization: vi.fn(),
+  claimAccountOrganization: vi.fn(),
   saveAccountInventoryResources: vi.fn(),
   logoutAuthSession: vi.fn(),
   deleteCurrentAccount: vi.fn(),
@@ -66,6 +70,133 @@ async function renderAccount() {
 }
 
 describe('Account synchronization', () => {
+  it('waits for membership to be saved before claiming an organization', async () => {
+    const { result } = await renderAccount();
+    const joining = deferred<StoredAccount>();
+    vi.mocked(authService.addAccountOrganization).mockReturnValueOnce(joining.promise);
+    vi.mocked(authService.claimAccountOrganization).mockResolvedValueOnce(accountFixture());
+    await act(async () => {
+      await result.current.addOrganization('group');
+      await result.current.claimOrganization('group');
+    });
+    let flush!: Promise<void>;
+    act(() => { flush = result.current.flushPendingMutations(); });
+    expect(authService.addAccountOrganization).toHaveBeenCalledExactlyOnceWith('GROUP', 'live');
+    expect(authService.claimAccountOrganization).not.toHaveBeenCalled();
+    await act(async () => { joining.resolve(accountFixture()); await flush; });
+    expect(authService.claimAccountOrganization).toHaveBeenCalledExactlyOnceWith('GROUP', 'live');
+    expect(result.current.pendingMutationCount).toBe(0);
+  });
+
+  it('backs off after a partial bulk failure and retries only outstanding decisions', async () => {
+    const { result } = await renderAccount();
+    const bulk = vi.mocked(authService.respondToOrganizationCraftRequestsBulk);
+    const account = accountFixture();
+    const storageKey = buildMutationStorageKey(account.accountId, resolveClientStorageScope(window.location.origin)) + ':live';
+    const pending = ['saved', 'busy', 'missing', 'invalid'].map((requestId): PersistedAccountMutation => ({
+      id: requestId, accountId: account.accountId, kind: 'craft-request-decision', scope: 'command',
+      createdAt: Date.now() - 10_000, flushAfterMs: 1, payload: { requestId, decision: 'accepted' },
+    }));
+    bulk.mockResolvedValueOnce({ account, results: [
+      { requestId: 'saved', ok: true },
+      { requestId: 'busy', ok: false, errorStatus: 429 },
+      { requestId: 'invalid', ok: false, errorStatus: 400, error: 'Invalid request' },
+    ] }).mockResolvedValueOnce({ account, results: [
+      { requestId: 'busy', ok: false, errorStatus: 503 },
+      { requestId: 'missing', ok: true },
+    ] }).mockResolvedValueOnce({ account, results: [{ requestId: 'busy', ok: true }] });
+    vi.useFakeTimers();
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(pending));
+      act(() => { window.dispatchEvent(new StorageEvent('storage', { key: storageKey })); });
+      const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+      await advance(0);
+      expect(bulk).toHaveBeenCalledOnce();
+      expect(result.current.pendingMutationCount).toBe(2);
+      await advance(1_999);
+      expect(bulk).toHaveBeenCalledOnce();
+      await advance(1);
+      expect(bulk).toHaveBeenNthCalledWith(2, [pending[1].payload, pending[2].payload], 'live');
+      await advance(3_999);
+      expect(bulk).toHaveBeenCalledTimes(2);
+      await advance(1);
+      expect(bulk).toHaveBeenNthCalledWith(3, [pending[1].payload], 'live');
+      expect(result.current.pendingMutationCount).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('hides the previous inventory while a different user’s account is loading', async () => {
+    const { result } = await renderAccount();
+    const incoming = deferred<StoredAccount>();
+    const user = { ...accountFixture().profile, id: 'another' };
+    vi.mocked(authService.fetchAuthSession).mockResolvedValueOnce({ enabled: true, provider: 'discord', user });
+    vi.mocked(authService.fetchCurrentAccount).mockReturnValueOnce(incoming.promise);
+    let refresh!: Promise<void>;
+    act(() => { refresh = result.current.refreshSession(); });
+    await waitFor(() => expect(result.current.user?.id).toBe('another'));
+    expect(result.current.account).toBeNull();
+    await act(async () => {
+      incoming.resolve({ ...accountFixture(), accountId: 'discord_another', providerUserId: user.id, profile: user });
+      await refresh;
+    });
+    expect(result.current.account?.accountId).toBe('discord_another');
+  });
+
+  it('resumes overdue PTU changes only once the PTU account is available', async () => {
+    const { result } = await renderAccount();
+    const storageKey = buildMutationStorageKey('discord_test', resolveClientStorageScope(window.location.origin));
+    const pending: PersistedAccountMutation = {
+      id: 'offline-ptu', kind: 'account-snapshot', scope: 'snapshot', accountId: 'discord_test',
+      createdAt: Date.now() - 10_000, flushAfterMs: 1,
+      payload: { favoriteBlueprintIds: ['ptu-only'], inventoryBlueprintIds: [], planner: accountFixture().planner },
+    };
+    localStorage.setItem(`${storageKey}:ptu`, JSON.stringify([pending]));
+    const incoming = deferred<StoredAccount>();
+    vi.mocked(authService.fetchCurrentAccount).mockReturnValueOnce(incoming.promise);
+    act(() => result.current.setAccountDatasetScope('ptu'));
+    await waitFor(() => expect(authService.fetchCurrentAccount).toHaveBeenLastCalledWith('ptu'));
+    expect(authService.saveCurrentAccountState).not.toHaveBeenCalled();
+    await act(async () => incoming.resolve(accountFixture('ptu')));
+    await waitFor(() => expect(authService.saveCurrentAccountState).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ favoriteBlueprintIds: ['ptu-only'] }), 'ptu',
+    ));
+    expect(result.current.pendingMutationCount).toBe(0);
+    expect(localStorage.getItem(`${storageKey}:ptu`)).toBeNull();
+  });
+
+  it('keeps the active PTU account when a LIVE onboarding request finishes late', async () => {
+    const { result } = await renderAccount();
+    const delayed = deferred<StoredAccount>();
+    vi.mocked(authService.saveAccountOnboardingState).mockReturnValueOnce(delayed.promise);
+    const save = result.current.updateOnboardingState({ completed: true });
+    act(() => result.current.setAccountDatasetScope('ptu'));
+    await waitFor(() => expect(result.current.account?.datasetScope).toBe('ptu'));
+    await act(async () => {
+      delayed.resolve({ ...accountFixture(), onboardingCompletedAt: '2026-12-01T10:00:00Z' });
+      await save;
+    });
+    expect(result.current.account?.datasetScope).toBe('ptu');
+  });
+
+  it('preserves new inventory edits acknowledged while onboarding is pending', async () => {
+    const { result } = await renderAccount();
+    const delayed = deferred<StoredAccount>();
+    vi.mocked(authService.saveAccountOnboardingState).mockReturnValueOnce(delayed.promise);
+    const save = result.current.updateOnboardingState({ completed: true });
+    act(() => result.current.queueAccountStateUpdate(
+      snapshot => ({ ...snapshot, inventoryBlueprintIds: ['new-item'] }), { flushAfterMs: 60_000 },
+    ));
+    await act(() => result.current.flushPendingMutations());
+    await act(async () => {
+      delayed.resolve({ ...accountFixture(), onboardingCompletedAt: '2026-12-01T10:00:00Z' });
+      await save;
+    });
+    expect(result.current.account?.inventoryBlueprintIds).toEqual(['new-item']);
+    expect(result.current.account?.onboardingCompletedAt).toBe('2026-12-01T10:00:00Z');
+  });
+
   it('keeps the collected amount and the method when the HUD queues both before React renders', async () => {
     const { result } = renderHook(() => ({ auth: useAuth(), craft: useCraft() }), {
       wrapper: ({ children }) => <AuthProvider><I18nScope lang="fr"><CraftProvider>
