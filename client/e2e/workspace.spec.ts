@@ -222,7 +222,7 @@ test('the dashboard without acquisition routes keeps all six panels in a 1080p v
 });
 
 
-test('populated reputation routes show complete rank cards and usable mission lists', async ({ page }) => {
+test('populated reputation routes connect mission choices, rank progress and accessible contract links', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   const standings = [
     { displayName: 'Prospective Associate', minReputation: 0 },
@@ -260,36 +260,115 @@ test('populated reputation routes show complete rank cards and usable mission li
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'CQ7 Rifle', exact: true })).toBeVisible();
   const panel = page.locator('#craft-acquire');
-  await expect(panel.getByRole('link', { name: /Mining assignment 1.1/ })).toBeVisible();
-  await expect(panel.locator('.acquisition-rank-card')).toHaveCount(3);
-  const dimensions = await panel.evaluate(element => {
-    const body = element.querySelector('.fabricator-panel-body')!;
-    return { height: element.clientHeight, bodyHeight: body.clientHeight, contentHeight: body.scrollHeight };
-  });
-  expect(dimensions.height).toBeGreaterThan(400);
-  expect(dimensions.bodyHeight).toBeGreaterThanOrEqual(dimensions.contentHeight - 1);
-  for (const list of await panel.locator('.acquisition-rank-missions').all()) {
-    const bounds = await list.boundingBox();
-    expect(bounds!.height).toBeGreaterThanOrEqual(220);
-    expect(bounds!.width).toBeGreaterThan(230);
-    expect(bounds!.width).toBeLessThanOrEqual(268);
-  }
-  await expect(panel.getByRole('link', { name: /Blackbox Retrieval Very Dangerous/ })).toBeVisible();
-  const reached = panel.getByRole('button', { name: 'Prospective Associate — mark as reached', exact: true });
+  const graph = panel.locator('.acq-graph');
+  const targetLink = graph.getByRole('link', { name: /Blackbox Retrieval Very Dangerous/ });
+  const targetPath = '/missions/recco-battaglia-recco-blackbox';
+  await expect(targetLink).toHaveAttribute('href', targetPath);
+  const score = panel.getByRole('spinbutton', { name: /My reputation/ });
+  await score.fill('1200');
+  const progress = graph.getByRole('progressbar', { name: 'Reputation' });
+  await expect(progress).toHaveAttribute('value', '1200');
+  await expect(progress).toHaveAttribute('max', '6000');
+  const options = graph.locator('.acq-option');
+  await expect(options).toHaveCount(2);
+  await expect(graph.locator('.acq-wires')).toBeVisible();
+  await expect(graph.locator('.acq-wires path')).toHaveCount(5);
+  const chosenPath = graph.locator('.acq-wires .acq-chosen path');
+  await expect(chosenPath).toHaveCount(3);
+  const firstBranch = await chosenPath.first().getAttribute('d');
+  await expect(options.first()).toHaveAttribute('aria-pressed', 'true');
+  await options.last().click();
+  await expect(options.last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(options.first()).toHaveAttribute('aria-pressed', 'false');
+  await expect(chosenPath.first()).not.toHaveAttribute('d', firstBranch!);
+  await expect(panel.getByRole('combobox', { name: 'Progression mission' }).locator('option:checked'))
+    .toHaveText('Mining assignment 1.2');
+
+  const directory = panel.locator('details.acq-directory');
+  await directory.locator('summary').click();
+  await expect(directory.locator('.acq-rank')).toHaveCount(3);
+  await expect(directory.getByRole('link', { name: /Mining assignment/ })).toHaveCount(24);
+  await expect(directory.getByRole('link', { name: /Blackbox Retrieval Very Dangerous/ })).toHaveAttribute('href', targetPath);
+  await score.clear();
+  const reached = directory.getByRole('button', { name: 'Prospective Associate — mark as reached', exact: true });
   await reached.click();
-  await expect(panel.getByRole('button', { name: 'Prospective Associate — undo reached rank' })).toHaveAttribute('aria-pressed', 'true');
-  await panel.getByRole('button', { name: 'Prospective Associate — undo reached rank' }).click();
-  const firstList = panel.locator('.acquisition-rank-missions').first();
-  await firstList.getByRole('link', { name: /Mining assignment 1.8/ }).focus();
-  await expect(firstList.getByRole('link', { name: /Mining assignment 1.8/ })).toBeInViewport();
+  await expect(score).toHaveValue('0');
+  const undo = directory.getByRole('button', { name: 'Prospective Associate — undo reached rank' });
+  await expect(undo).toHaveAttribute('aria-pressed', 'true');
+  await undo.click();
+  await expect(score).toHaveValue('');
+  await expect(reached).toHaveAttribute('aria-pressed', 'false');
+  const eighth = directory.getByRole('link', { name: /Mining assignment 1\.8/ });
+  await expect(eighth).toHaveAttribute('href', '/missions/recco-battaglia-recco-rank-0-mission-7');
+  await eighth.focus();
+  await expect(eighth).toBeFocused();
+  await expect(eighth).toBeInViewport();
   const pageScroll = page.locator('#main-content');
-  // Start from the bottom of the page so a wheel-up over the rank rail has
-  // somewhere to go, whatever the height of the panels above.
+  // Wheel events over the open contract directory should scroll the page.
   await pageScroll.evaluate(element => { element.scrollTop = element.scrollHeight; });
-  await panel.getByText('Rank 1', { exact: true }).hover();
-  const beforeRailWheel = await pageScroll.evaluate(element => element.scrollTop);
+  await eighth.hover();
+  const beforeWheel = await pageScroll.evaluate(element => element.scrollTop);
   await page.mouse.wheel(0, -140);
-  await expect.poll(() => pageScroll.evaluate(element => element.scrollTop)).toBeLessThan(beforeRailWheel);
+  await expect.poll(() => pageScroll.evaluate(element => element.scrollTop)).toBeLessThan(beforeWheel);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(targetLink).toBeVisible();
+  await expect(eighth).toBeVisible();
+  for (const region of [panel, graph, directory]) {
+    await expect.poll(() => region.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    const bounds = await region.boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(390);
+  }
+  await targetLink.click();
+  await expect(page).toHaveURL(targetPath);
+});
+
+test('InterSec acquisition requires both the introduction and reputation, without crediting a projected gain', async ({ page }) => {
+  const scope = {
+    guid: 'd31bd373-35ab-4ea4-b0a7-0ccc867ef082', scopeName: 'FactionReputation', displayName: 'Standing',
+    standings: [{ displayName: 'Contractor', minReputation: 750 }, { displayName: 'Sr. Contractor', minReputation: 1650 }],
+  };
+  const contractorDisplayName = 'InterSec Defense Solutions';
+  const target = {
+    contractDebugName: 'InterSec_Nyx_TSG_FullStrikeOnStation', title: { displayText: 'Tactical Strike Group Needed' },
+    minimumRequiredStandings: [{ scopeGuid: scope.guid, standingName: 'Sr. Contractor', minReputation: 1650 }],
+    availability: { localities: ['Nyx'] }, maxChance: 1,
+  };
+  const missionRewards = {
+    reputationScopesDetailed: [scope],
+    factionGroups: [{ id: 'intersec', contractorDisplayName, contracts: [], reputationScopes: [scope] }],
+    blueprintAcquisitionGraph: [{ blueprint, contractCount: 1, factionCount: 1, localityCount: 1,
+      standings: target.minimumRequiredStandings, factions: [{ contractorDisplayName, contracts: [target] }] }],
+  };
+  const populated = { ...dataset, buildNumber: '13468618', hasMissionRewards: true, missionRewards };
+  await page.route('**/api/game-data/public**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/game-data/public') return route.fulfill({ json: { datasets: [populated], defaultChannel: 'live' } });
+    if (path.includes('/factions/')) return route.fulfill({ json: { datasetId: dataset.datasetId, factionId: 'intersec', contracts: [] } });
+    if (path.endsWith('/mission-rewards')) return route.fulfill({ json: { datasetId: dataset.datasetId, missionRewards } });
+    return route.fulfill({ json: { dataset: populated } });
+  });
+  await page.goto('/item/cq7-rifle');
+  const panel = page.locator('#craft-acquire');
+  // The detailed mission snapshot is loaded only as the graph approaches the viewport.
+  await panel.scrollIntoViewIfNeeded();
+  const score = panel.getByRole('spinbutton', { name: /My reputation/ });
+  await score.fill('1450');
+  const intro = panel.getByRole('button', { name: /Introduction/ }).first();
+  await expect(intro).toHaveAttribute('aria-pressed', 'false');
+  await expect(panel.locator('.acq-option').first()).toContainText('Retake Boarded Vessel');
+  await expect(panel.locator('.acq-forecast')).toContainText('1,750');
+  await expect(score).toHaveValue('1450');
+  await score.fill('1650');
+  await expect(panel.getByText('Target locked')).toBeVisible();
+  await intro.click();
+  await expect(panel.getByText('Target accessible')).toBeVisible();
+  await page.reload();
+  await panel.scrollIntoViewIfNeeded();
+  await expect(panel.getByText('Target accessible')).toBeVisible();
+  await score.fill('1649');
+  await expect(panel.getByText('Target locked')).toBeVisible();
 });
 
 test('Fabricator panels let the page scroll instead of trapping the wheel', async ({ page }) => {

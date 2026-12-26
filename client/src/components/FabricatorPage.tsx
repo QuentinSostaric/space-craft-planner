@@ -20,13 +20,12 @@ import { WorkbenchHome } from './fabricator/WorkbenchHome';
 import { BentoHero, BentoPanel } from './fabricator/BentoPanel';
 import { BuildIndexKnob, SlotRow, SlotTableHint, StatMeterRow, buildStatMeters } from './fabricator/CraftBench';
 import { AcquisitionRoutes } from './fabricator/AcquisitionRoutes';
-import type { Lane, LaneTier } from './fabricator/AcquisitionRoutes';
+import { buildLanes, type Lane } from './fabricator/acquisitionLanes';
 import {
   aggregateBlueprintResources,
   formatProbabilityPercent,
   formatResourceQuantity,
   getAcquisitionEntry,
-  contractTopStanding,
   minimumDropStanding,
 } from '../utils/crafting';
 import { itemSlugFromPathname, navigateToPath, toSlug } from '../utils/slug';
@@ -37,13 +36,9 @@ import type {
   AggregatedResource,
   MaterialSourceEntry,
   MaterialSources,
-  AcquisitionFaction,
   AcquisitionGraphEntry,
   Blueprint,
   LocalizedString,
-  MissionContract,
-  MissionReputationScope,
-  MissionStandingTier,
 } from '../types';
 import { CATEGORY_LABELS } from '../types';
 import './fabricator/fabricator-focus.css';
@@ -90,90 +85,6 @@ function writeProgress(map: ProgressMap) {
   } catch {
     // storage unavailable — progress simply won't persist
   }
-}
-
-// ─── Ladder computation ───────────────────────────────────────────────────────
-
-function isRealTier(tier: MissionStandingTier): boolean {
-  const name = tier.displayName ?? '';
-  return name.length > 0 && !name.includes('PLACEHOLDER') && (tier.minReputation ?? -1) >= 0;
-}
-
-function missionContractTopStanding(contract: MissionContract) {
-  const standings = contract.minimumRequiredStandings ?? [];
-  if (standings.length === 0) return null;
-  return [...standings].sort((a, b) => (b.minReputation ?? 0) - (a.minReputation ?? 0))[0];
-}
-
-function buildLane(
-  faction: AcquisitionFaction,
-  entryScopes: MissionReputationScope[],
-  factionGroupId: string | null,
-  factionContracts: MissionContract[] | undefined,
-): Lane | null {
-  const targets = faction.contracts ?? [];
-  if (targets.length === 0) return null;
-
-  // Resolve the reputation scope the target contracts are gated on.
-  const scopeGuids = new Map<string, number>();
-  for (const contract of targets) {
-    const top = contractTopStanding(contract);
-    const guid = top?.scopeGuid ?? top?.scopeName ?? null;
-    if (guid) scopeGuids.set(guid, (scopeGuids.get(guid) ?? 0) + 1);
-  }
-  const mainScopeId = [...scopeGuids.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  const scope = entryScopes.find((s) => s.guid === mainScopeId)
-    ?? entryScopes.find((s) => s.scopeName === mainScopeId)
-    ?? null;
-
-  const ladder = (scope?.standings ?? [])
-    .filter(isRealTier)
-    .sort((a, b) => (a.minReputation ?? 0) - (b.minReputation ?? 0));
-
-  const maxNeededReputation = Math.max(
-    0,
-    ...targets.map((c) => contractTopStanding(c)?.minReputation ?? 0),
-  );
-
-  // Keep the ladder from entry level up to the highest needed tier.
-  const visible = ladder.filter((t) => (t.minReputation ?? 0) <= maxNeededReputation);
-  const tiers: LaneTier[] = (visible.length > 0 ? visible : [{ displayName: null, minReputation: 0 } as MissionStandingTier])
-    .map((tier) => {
-      const rep = tier.minReputation ?? 0;
-      const nextRep = ladder.find((t) => (t.minReputation ?? 0) > rep)?.minReputation ?? Number.POSITIVE_INFINITY;
-      const targetContracts = targets.filter((c) => {
-        const min = contractTopStanding(c)?.minReputation ?? 0;
-        return min >= rep && min < nextRep;
-      });
-      const targetNames = new Set(targetContracts.map((c) => c.contractDebugName));
-      const grindContracts = (factionContracts ?? []).filter((c) => {
-        const top = missionContractTopStanding(c);
-        const scopeId = top?.scopeGuid ?? c.reputationScope?.guid ?? c.reputationScope?.scopeName ?? null;
-        if (mainScopeId && scopeId && scopeId !== mainScopeId) return false;
-        const min = top?.minReputation ?? 0;
-        return min >= rep && min < nextRep && !targetNames.has(c.contractDebugName ?? '');
-      });
-      // Pair each target with its full contract record so the row can show the
-      // same reward pool as a grind row.
-      const targetMissionContracts: Record<string, MissionContract> = {};
-      for (const contract of factionContracts ?? []) {
-        const name = contract.contractDebugName ?? '';
-        if (name && targetNames.has(name)) targetMissionContracts[name] = contract;
-      }
-      return { tier, targetContracts, targetMissionContracts, grindContracts };
-    });
-
-  const bestChance = Math.max(0, ...targets.map((c) => c.maxChance ?? c.blueprintDropChance ?? 0));
-
-  return {
-    faction,
-    factionGroupId,
-    scope,
-    scopeKey: `${factionGroupId ?? faction.contractorDisplayName ?? 'faction'}|${scope?.guid ?? scope?.scopeName ?? 'scope'}`,
-    tiers,
-    maxNeededReputation,
-    bestChance,
-  };
 }
 
 // ─── Material source lookup ──────────────────────────────────────────────────
@@ -537,15 +448,14 @@ export function FabricatorPage() {
 
   const lanes: Lane[] = useMemo(() => {
     if (!entry) return [];
-    const scopes = [...(missionRewards?.reputationScopesDetailed ?? [])];
+    const scopes = missionRewards?.reputationScopesDetailed ?? [];
     return entry.factions
-      .map((faction) => {
+      .flatMap((faction) => {
         const groupId = faction.contractorDisplayName
           ? factionGroupIdByName.get(faction.contractorDisplayName) ?? null
           : null;
-        return buildLane(faction, scopes, groupId, groupId ? factionContractsByFactionId[groupId] : undefined);
+        return buildLanes(faction, scopes, groupId, groupId ? factionContractsByFactionId[groupId] : undefined);
       })
-      .filter((lane): lane is Lane => lane !== null)
       .sort((a, b) => b.bestChance - a.bestChance || a.maxNeededReputation - b.maxNeededReputation);
   }, [entry, factionContractsByFactionId, factionGroupIdByName, missionRewards?.reputationScopesDetailed]);
 
@@ -1156,7 +1066,10 @@ export function FabricatorPage() {
             {/* Acquisition routes */}
             {lanes.length > 0 ? (
               <AcquisitionRoutes
+                key={selected.id}
                 id="craft-acquire"
+                blueprintName={selected.name}
+                dataset={activeDataset}
                 lanes={lanes}
                 progress={progress}
                 onReach={handleReach}

@@ -7,10 +7,11 @@ export { MISSION_REFERENCE_BUILD };
 // They do not replace the selected public dataset or its blueprint catalog.
 const snapshots = new Map<string, unknown>();
 
-export function useMissionSnapshot<T>(kind: 'intelligence' | 'operations') {
+export function useMissionSnapshot<T>(kind: 'intelligence' | 'operations', enabled = true) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<{ data: T | null; loading: boolean; error: boolean }>({ data: null, loading: true, error: false });
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     if (snapshots.has(kind)) {
       setState({ data: snapshots.get(kind) as T, loading: false, error: false });
@@ -34,6 +35,6 @@ export function useMissionSnapshot<T>(kind: 'intelligence' | 'operations') {
         if (!controller.signal.aborted) setState({ data: null, loading: false, error: true });
       });
     return () => controller.abort();
-  }, [kind, attempt]);
+  }, [kind, attempt, enabled]);
   return { ...state, retry: () => setAttempt((value) => value + 1) };
 }

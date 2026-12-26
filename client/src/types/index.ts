@@ -1112,6 +1112,8 @@ export interface AcquisitionStanding {
 }
 
 export interface AcquisitionContract {
+  contractFile?: string | null;
+  handlerDebugName?: string | null;
   contractDebugName: string;
   contractType: string | null;
   title?: MissionText | null;

@@ -1,0 +1,179 @@
+.acq {
+  container: acquisition / inline-size;
+  --route-accent: var(--sc-primary-hover);
+  --route-mint: #57ddc5;
+  --route-gold: #ffbf6b;
+  --route-line: color-mix(in srgb, var(--sc-text-secondary) 32%, var(--sc-surface-1));
+  --route-ground: color-mix(in srgb, var(--sc-surface-2) 74%, var(--sc-surface-1));
+  color: var(--sc-text-secondary);
+  font-size: .75rem;
+  line-height: 1.4;
+}
+
+html[data-theme='light'] .acq {
+  --route-mint: #007366;
+  --route-gold: #985200;
+}
+
+.acq :is(button, input, select) { color: inherit; font: inherit; }
+.acq :is(button, a, input, select, summary):focus-visible {
+  outline: 2px solid var(--route-accent);
+  outline-offset: 2px;
+}
+.acq :is(button, select, summary) { cursor: pointer; }
+.acq i.pi { font-size: 1em; }
+.acq-toolbar, .acq-factions, .acq-score, .acq-selectors, .acq-selectors label,
+.acq-rank header, .acq-legend, .acq-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acq-toolbar, .acq-selectors, .acq-legend, .acq-note { padding: 11px 16px; }
+.acq-selectors { padding-top: 0; gap: 10px 24px; }
+.acq-selectors label { min-width: 0; }
+.acq-factions { min-width: 0; }
+.acq-factions strong, .acq-rank strong { color: var(--sc-text); font-size: .81rem; }
+.acq-factions i { color: var(--route-accent); margin-right: 9px; }
+.acq-score { margin-left: auto; }
+.acq-score input, .acq-selectors select, .acq-factions button, .acq-rank header button {
+  min-height: 32px;
+  max-width: 100%;
+  border-radius: var(--sc-radius-panel);
+  border: 1px solid var(--sc-border-strong);
+  padding: 5px 10px;
+  background: var(--sc-bg-elevated);
+  color: var(--sc-text);
+}
+.acq-score input { width: 7.5em; font-variant-numeric: tabular-nums; }
+.acq-selectors select { text-overflow: ellipsis; max-width: min(100%, 340px); }
+.acq-factions button[aria-pressed=true], .acq-factions button:hover {
+  color: var(--route-accent);
+  border-color: var(--sc-border-accent);
+  background: var(--sc-primary-soft);
+}
+.acq-graph {
+  display: grid;
+  grid-template-columns: minmax(0, .93fr) minmax(0, 1.08fr) minmax(0, 1fr) minmax(0, 1.11fr);
+  gap: clamp(22px, 3.4cqi, 60px);
+  position: relative;
+  padding: 15px clamp(12px, 1.6cqi, 24px) 22px;
+  background-color: var(--route-ground);
+  background-image: radial-gradient(circle, var(--sc-border-strong) .75px, transparent .9px);
+  background-size: 15px 15px;
+  border-block: 1px solid var(--sc-border);
+}
+.acq-graph.acq-short { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.acq-graph.acq-direct { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.acq-graph section { display: flex; flex-direction: column; min-width: 0; }
+.acq-graph h3 {
+  font: 600 .68rem/1.35 'JetBrains Mono', monospace;
+  color: var(--sc-text-secondary);
+  margin: 0 0 13px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.acq-stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  flex: 1;
+}
+.acq-node {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  min-height: 100px;
+  width: 100%;
+  padding: clamp(10px, 1.2cqi, 18px);
+  text-align: left;
+  border-radius: 10px;
+  background: var(--sc-surface-1);
+  border: 1px solid var(--route-line);
+  text-decoration: none;
+  color: var(--sc-text-secondary);
+  overflow-wrap: anywhere;
+}
+.acq .acq-node:disabled { cursor: default; }
+.acq :is(button,a).acq-node:not(:disabled):hover { border-color: var(--route-accent); }
+.acq .acq-option[aria-pressed=true] {
+  background: color-mix(in srgb, var(--sc-primary) 16%, var(--sc-surface-1));
+  border-color: var(--route-accent);
+  box-shadow: 0 0 0 2px var(--sc-primary-soft);
+}
+.acq-node span, .acq-legend span, .acq-rank header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.acq-node strong {
+  font: 750 clamp(.8rem, 1.22cqi, .94rem)/1.28 Manrope, var(--font-family);
+  color: var(--sc-text);
+}
+.acq-node small { color: var(--sc-text-secondary); font-size: .735rem; }
+.acq-node .pi-arrow-up-right { margin-left: auto; font-size: .85em; }
+.acq .acq-chosen { color: var(--route-accent); }
+.acq .acq-done { color: var(--route-mint); }
+.acq .acq-needed { color: var(--route-gold); }
+.acq-gate { gap: 10px; padding-block: 18px; }
+.acq-gate progress {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sc-surface-3);
+  accent-color: var(--route-accent);
+}
+.acq-gate progress::-webkit-progress-bar { border-radius: 8px; background: var(--sc-surface-3); }
+.acq-gate progress::-webkit-progress-value { border-radius: 8px; background: var(--route-accent); }
+.acq-gate progress::-moz-progress-bar { border-radius: 8px; background: var(--route-accent); }
+.acq-wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.acq-wires path { stroke-width: 1.6; }
+.acq-wires .acq-chosen path { stroke-width: 2; }
+.acq-wires .acq-other { color: var(--route-line); }
+.acq-wires .acq-other path, .acq-wires .acq-needed path { stroke-dasharray: 4 4; }
+.acq-legend { background: var(--sc-bg-elevated); gap: 9px 22px; font-size: .72rem; }
+.acq-legend b { width: 20px; border-top: 2px solid var(--route-accent); }
+.acq-legend b.acq-other { border-color: var(--route-line); border-top-style: dashed; }
+.acq-forecast { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--sc-text); }
+.acq-note { padding-block: 8px; }
+.acq-directory { border-top: 1px solid var(--sc-border); }
+.acq-directory summary { padding: 13px 16px; font-weight: 600; }
+.acq-directory summary:hover, .acq-directory summary::marker { color: var(--route-accent); }
+.acq-directory summary:focus-visible { outline-offset: -3px; }
+.acq-rank { padding: 12px 16px; border-top: 1px solid var(--sc-border); }
+.acq-rank header { justify-content: space-between; margin-bottom: 10px; }
+.acq-rank header button:hover { border-color: var(--route-accent); }
+.acq-rank header button[aria-pressed=true] { color: var(--route-mint); }
+.acq-contracts {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+}
+.acq-contracts > * { min-width: 0; }
+
+@container acquisition (max-width: 635px) {
+  .acq .acq-graph { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 14px; }
+  .acq-wires { display: none; }
+  .acq-stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr)); gap: 8px; }
+  .acq-node { min-height: 0; padding: 12px 10px; }
+  .acq-node span, .acq-node small { font-size: .72rem; }
+  .acq-graph h3 { margin-bottom: 8px; }
+  .acq-graph section + section h3::before {
+    content: '↓';
+    margin-right: 7px;
+    color: var(--route-accent);
+  }
+  .acq-score, .acq-forecast { margin-left: 0; }
+  .acq-legend { gap: 9px 16px; }
+  .acq-legend span:last-child { flex-basis: 100%; }
+  .acq-selectors label, .acq-selectors select { width: 100%; max-width: 100%; }
+  .acq-selectors label { gap: 4px; }
+  .acq :is(input, select), .acq-factions button { min-height: 38px; }
+}
