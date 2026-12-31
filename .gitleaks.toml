@@ -81,9 +81,9 @@ tags = ["secret", "signing"]
 [[rules]]
 id = "generic-api-key"
 [[rules.allowlists]]
-description = "Verified Star Citizen localization identifiers, builds 12519617 and 13468618"
+description = "Verified Star Citizen localization identifiers, builds 12519617, 13468618 and 13486822"
 condition = "AND"
-paths = ['''(^|/)client/public/data/mission-operations-(12519617|13468618)\.json$''']
+paths = ['''(^|/)client/public/data/mission-operations-(12519617|13468618|13486822)\.json$''']
 regexTarget = "secret"
 regexes = [
   '''^Foxwell_HaulCargo_AToB_PAF_desc_01$''',
