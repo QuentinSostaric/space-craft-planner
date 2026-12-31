@@ -3,7 +3,7 @@ import { catalog } from './catalog';
 import { placeKey, resourceArea } from './starMap';
 import { questPlaces } from './questPlaces';
 
-describe('LIVE 13468618', () => {
+describe('LIVE 13486822', () => {
   for (const [name, id] of [
     ['Lone Ridge', '47a2d72c-46c0-5c73-53a2-4a6d6f4952aa'],
     ["Razor's Edge Storage", '40e5b112-a21b-a301-f431-884a80cbb0ba'],
@@ -34,7 +34,7 @@ it('separates live pickup and delivery on the same planet and clears previous st
 it('resolves a transient ID only via a unique generated name, never via a previous target', async () => {
   const { mapTarget } = await import('./starMap');
   const { DEFAULT_MAP } = await import('./preferences');
-  const frame = { contract: null, locations: [], build: '13468618', channel: 'live', destination: { id: '990905163017', name: "Razor’s Edge Storage" } };
+  const frame = { contract: null, locations: [], build: '13486822', channel: 'live', destination: { id: '990905163017', name: "Razor’s Edge Storage" } };
   expect(mapTarget(frame, { ...DEFAULT_MAP, pinned: null })?.key).toBe('40e5b112-a21b-a301-f431-884a80cbb0ba');
   expect(mapTarget({ ...frame, destination: { id: '990905163017', name: 'Campsite' } }, { ...DEFAULT_MAP, pinned: null })).toBeNull();
   expect(questPlaces("Visit Lone Ridge or Gutter's Survey Site", 'en').ambiguous).toBe(true);

@@ -6,7 +6,7 @@
 // Enable the HUD with local-overlay-demo, with persistence disabled. Foreground
 // a synthetic window named StarCitizen.exe (e.g. an X11 xmessage test binary in
 // a temporary LIVE/Bin64 directory with WM_CLASS StarCitizen.exe). To test the
-// bundled catalog, use {"BuildNumber":"13468618"} in LIVE/build_manifest.id.
+// bundled catalog, use {"BuildNumber":"13486822"} in LIVE/build_manifest.id.
 // In a second terminal, echo a name from 'scenes' below into .tmp/scene.
 // Try ingame → menu → loading → foot → pause → ingame. Only menu and pause
 // should display the compact pause notice. Loading must clear all data.

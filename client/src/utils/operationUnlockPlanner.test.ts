@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import snapshot from '../../public/data/mission-intelligence-13468618.json';
-import operations from '../../public/data/mission-operations-13468618.json';
+import snapshot from '../../public/data/mission-intelligence-13486822.json';
+import operations from '../../public/data/mission-operations-13486822.json';
 import type { MissionIntelligenceData, MissionIntelligenceMission } from '../types/missionIntelligence';
 import type { MissionOperation } from '../types/missionOperations';
 import { planOperationUnlockRoute, type OperationUnlockInput } from './operationUnlockPlanner';

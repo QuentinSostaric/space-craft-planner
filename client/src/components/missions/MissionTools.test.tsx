@@ -78,9 +78,9 @@ beforeEach(() => {
 describe('mission reputation controls', () => {
   it('shows the reference build and the manifest date in the planner', () => {
     renderWithProviders(<MissionProgressionPanel />);
-    expect(screen.getByText('LIVE 5.0 · 13468618')).toBeInTheDocument();
+    expect(screen.getByText('LIVE 5.0 · 13486822')).toBeInTheDocument();
     expect(screen.getByText('5.0 LIVE')).toBeInTheDocument();
-    expect(screen.getByText(/Game data · Dec 18, 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Game data · Dec 22, 2026/)).toBeInTheDocument();
   });
 
   it('invalidates the old route after time edits and computes a different route in count mode', () => {

@@ -1,4 +1,4 @@
-import snapshotText from '../../public/data/mission-intelligence-13468618.json?raw';
+import snapshotText from '../../public/data/mission-intelligence-13486822.json?raw';
 import { describe, expect, it } from 'vitest';
 import type { MissionIntelligenceData, MissionIntelligenceMission } from '../types/missionIntelligence';
 import type { MissionContract, MissionRewardsData } from '../types';

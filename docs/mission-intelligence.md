@@ -1,8 +1,8 @@
 # Missions et réputation
 
-## LIVE 5.0 du 18 décembre 2026
+## LIVE 5.0 du 22 décembre 2026
 
-Le build `13468618` (version interne `5.0.205.33738`) contient 2 952 définitions de missions et 50 axes de réputation. Le répertoire affiche par défaut les 2 090 définitions sans indicateur de développement ou de non-publication. Les sept guides couvrent 37 étapes et 39 contrats, avec 12 autres définitions écartées. La présence d’un contrat dans ces fichiers ne garantit pas sa disponibilité sur un serveur.
+Le build `13486822` (version interne `5.0.205.51942`) contient 2 952 définitions de missions et 50 axes de réputation. Le répertoire affiche par défaut les 2 090 définitions sans indicateur de développement ou de non-publication. Les sept guides couvrent 37 étapes et 39 contrats, avec 12 autres définitions écartées. La présence d’un contrat dans ces fichiers ne garantit pas sa disponibilité sur un serveur.
 
 Les seuils de la progression Contractor sont désormais de 0, 350, 750, 1 650, 4 800, 10 250 et 21 150 points. Le premier rang porte le nom Applicant. Pour les contrats accessibles en fonction du rang et des introductions, les tests du planificateur vérifient les exemples suivants en supposant la réussite complète des missions proposées.
 

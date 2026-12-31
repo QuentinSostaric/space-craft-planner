@@ -117,7 +117,7 @@ Dans **F8 → Quête**, cochez **Ressources sur le lieu de quête**. La carte Co
 
 ## Comprendre les indications
 
-Le jeu détecté doit correspondre à l’index embarqué (**LIVE 13468618**) et le planificateur doit utiliser le même canal. Si la version ou un identifiant manque, le HUD garde les données du jeu sans deviner le contrat d’après son titre.
+Le jeu détecté doit correspondre à l’index embarqué (**LIVE 13486822**) et le planificateur doit utiliser le même canal. Si la version ou un identifiant manque, le HUD garde les données du jeu sans deviner le contrat d’après son titre.
 
 - **Reste à collecter** — La carte Planificateur utilise les besoins de l’objectif épinglé. Quand les versions correspondent et que les suggestions sont activées, les sources sont classées en privilégiant la zone actuelle puis la cible quantique et les autres sites connus. Aucun gisement n’est garanti.
 - **Contrat** — Selon la mission, le HUD indique un guide, les seuils de réputation et les gains en cas de succès. La projection utilise le score connu dans ItemFab uniquement si les versions correspondent. Sinon, seul le gain potentiel ou le seuil est affiché. Le pourcentage concerne le tirage du lot, sans garantie d’un plan particulier.
